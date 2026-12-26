@@ -1,0 +1,3393 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Arrow Cube</title>
+    <meta name="description" content="Peel the 3D ink-on-paper cube one ribbon strip at a time. 200 campaign levels, Endless mode, Random cubes, and Daily Challenges." />
+    <meta property="og:title" content="Arrow Cube" />
+    <meta property="og:description" content="Peel the 3D ink-on-paper cube one ribbon strip at a time. 200 campaign levels, Endless mode, Random cubes, and Daily Challenges." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      /* ARROW CUBE — ink on paper. */
+      * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { height: 100%; overflow: hidden; }
+      body {
+        font-family: "Avenir Next", Avenir, Futura, "Trebuchet MS", -apple-system, "Segoe UI", sans-serif;
+        background: radial-gradient(120% 90% at 50% 38%, #dbeaf7 0%, #cbe0f1 46%, #a9c7de 100%);
+        color: #151515;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+      }
+      #app { position: fixed; inset: 0; }
+      #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+      .hidden { display: none !important; }
+
+      /* ---------- screens ---------- */
+      .screen {
+        position: absolute; inset: 0; z-index: 10;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 18px; padding: 24px calc(16px + env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom));
+        background: rgba(235, 240, 244, 0.55);
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+      }
+
+      .wordmark { position: relative; text-align: center; }
+      .wordmark h1 {
+        font-size: clamp(52px, 13vw, 92px);
+        line-height: 0.92; letter-spacing: 0.04em; font-weight: 800; color: #151515;
+      }
+      .wm-strip {
+        position: absolute; left: 50%; top: -26px; transform: translateX(-50%) rotate(-4deg);
+        width: 74%; height: 14px; background: #e1953d; border-radius: 3px; display: block;
+        box-shadow: 0 3px 0 rgba(21, 21, 21, 0.18);
+      }
+      .wm-arrow {
+        position: absolute; right: -16px; top: 50%; transform: translateY(-50%);
+        border-left: 18px solid #e1953d; border-top: 13px solid transparent; border-bottom: 13px solid transparent;
+      }
+      #subtitle { font-size: 15px; color: #54606a; text-align: center; }
+
+      .menu { display: flex; flex-direction: column; gap: 12px; width: min(320px, 78vw); }
+      button {
+        font: inherit; font-weight: 700; letter-spacing: 0.06em;
+        border: 2.5px solid #151515; border-radius: 12px;
+        background: #f6fafd; color: #151515; cursor: pointer;
+        padding: 13px 22px; font-size: 17px;
+        box-shadow: 0 4px 0 rgba(21, 21, 21, 0.85);
+        transition: transform 0.06s, box-shadow 0.06s;
+      }
+      button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(21, 21, 21, 0.85); }
+      button.big { background: #151515; color: #f3f9fd; font-size: 20px; padding: 16px 22px; }
+      button:disabled { opacity: 0.45; cursor: default; box-shadow: 0 4px 0 rgba(21, 21, 21, 0.35); font-size: 14px; }
+      button.mini { font-size: 13px; padding: 8px 14px; border-width: 2px; box-shadow: 0 3px 0 rgba(21, 21, 21, 0.7); }
+      .settings { display: flex; gap: 10px; }
+
+      /* ---------- creator credit badge ---------- */
+      .credit {
+        display: inline-block;
+        padding: 5px 14px;
+        border: 2px solid #151515;
+        border-radius: 999px;
+        background: rgba(246, 250, 253, 0.92);
+        color: #151515;
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        box-shadow: 0 2px 0 rgba(21, 21, 21, 0.55);
+      }
+
+      /* ---------- level grid ---------- */
+      .panelhead { width: min(520px, 92vw); display: flex; justify-content: flex-start; }
+      #levelGrid {
+        width: min(520px, 92vw); max-height: 62vh; overflow-y: auto;
+        display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; padding: 4px;
+      }
+      .lvbtn { padding: 0; height: 46px; font-size: 15px; border-radius: 10px; position: relative; }
+      .lvbtn.done { background: #e3ecf3; }
+      .lvbtn.now { background: #e1953d; }
+      .lvbtn.stamped::after {
+        content: "●"; position: absolute; right: 4px; top: 1px; font-size: 9px; color: #c0392b;
+      }
+
+      @media (max-width: 480px) {
+        #levelGrid { grid-template-columns: repeat(5, 1fr); }
+        .screen { gap: 14px; padding: 18px calc(12px + env(safe-area-inset-left)) calc(18px + env(safe-area-inset-bottom)); }
+        .wm-strip { top: -20px; height: 12px; }
+      }
+
+      /* ---------- HUD ---------- */
+      #hud { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+      .hudrow {
+        position: absolute; top: calc(10px + env(safe-area-inset-top));
+        left: calc(12px + env(safe-area-inset-left)); right: calc(12px + env(safe-area-inset-right));
+        display: flex; justify-content: space-between; align-items: center;
+      }
+      .hudright { display: flex; gap: 8px; align-items: center; }
+      .chip {
+        background: rgba(248, 245, 238, 0.92); border: 2px solid #151515; border-radius: 999px;
+        font-weight: 800; font-size: 14px; letter-spacing: 0.08em; padding: 7px 14px;
+        box-shadow: 0 2px 0 rgba(21, 21, 21, 0.5);
+      }
+      .chip.small { font-size: 13px; padding: 6px 12px; min-width: 40px; text-align: center; }
+      .chipbtn {
+        pointer-events: auto; font-size: 13px; padding: 7px 13px; border-radius: 999px;
+        border-width: 2px; box-shadow: 0 2px 0 rgba(21, 21, 21, 0.5);
+      }
+      #progress {
+        position: absolute; top: calc(54px + env(safe-area-inset-top)); left: 50%;
+        transform: translateX(-50%);
+        width: min(240px, 56vw); height: 6px; border-radius: 999px;
+        background: rgba(21, 21, 21, 0.12); overflow: hidden;
+      }
+      #progressFill { height: 100%; width: 0; background: #e1953d; border-radius: 999px; transition: width 0.25s; }
+
+      #tutorial {
+        position: absolute; bottom: calc(64px + env(safe-area-inset-bottom)); left: 50%;
+        transform: translateX(-50%);
+        font-size: 15px; font-weight: 600; color: #48535c; text-align: center; width: 86vw;
+      }
+      #toast {
+        position: absolute; bottom: calc(26px + env(safe-area-inset-bottom)); left: 50%;
+        transform: translateX(-50%) translateY(8px);
+        background: rgba(21, 21, 21, 0.88); color: #f3f9fd; font-size: 13.5px; font-weight: 600;
+        border-radius: 999px; padding: 8px 16px; opacity: 0; transition: opacity 0.25s, transform 0.25s;
+        white-space: nowrap;
+      }
+      #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+      /* ---------- congrats stamp ---------- */
+      #congrats {
+        position: absolute; inset: 0; z-index: 9; pointer-events: none;
+        display: flex; align-items: center; justify-content: center;
+      }
+      #congratsText {
+        font-size: clamp(44px, 14vw, 96px); font-weight: 800; letter-spacing: 0.04em;
+        color: #151515; transform: rotate(-6deg);
+        text-shadow: 0 4px 0 rgba(21, 21, 21, 0.12);
+        border-bottom: 10px solid #e1953d;
+        animation: stampIn 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+      }
+      @keyframes stampIn {
+        0% { transform: rotate(-6deg) scale(2.4); opacity: 0; }
+        60% { transform: rotate(-6deg) scale(0.94); opacity: 1; }
+        100% { transform: rotate(-6deg) scale(1); opacity: 1; }
+      }
+
+      /* ---------- clear card ---------- */
+      .card {
+        background: #f6fafd; border: 3px solid #151515; border-radius: 18px;
+        padding: 30px 34px; text-align: center; width: min(340px, 84vw);
+        box-shadow: 0 8px 0 rgba(21, 21, 21, 0.75);
+        display: flex; flex-direction: column; gap: 10px; align-items: center;
+      }
+      .cardlevel { font-size: 13px; font-weight: 800; letter-spacing: 0.14em; color: #8b98a2; }
+      .card h2 { font-size: 30px; letter-spacing: 0.05em; }
+      .stamp {
+        font-size: 15px; font-weight: 800; letter-spacing: 0.12em; color: #c0392b;
+        border: 2.5px solid #c0392b; border-radius: 8px; padding: 5px 12px;
+        transform: rotate(-6deg); margin: 4px 0;
+      }
+      .cardtaps { font-size: 15px; color: #54606a; }
+      .cardsub { font-size: 13px; color: #8b98a2; min-height: 16px; }
+      .cardbtns { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 8px; }
+    </style>
+  </head>
+  <body data-state="title">
+    <div id="app">
+      <canvas id="gl" aria-label="Arrow Cube 3D puzzle board"></canvas>
+
+      <!-- Title Screen -->
+      <div id="title" class="screen">
+        <div class="wordmark">
+          <span class="wm-strip" aria-hidden="true"><span class="wm-arrow"></span></span>
+          <h1>ARROW<br />CUBE</h1>
+        </div>
+        <p id="subtitle">Peel the cube, one pull at a time.</p>
+        <div class="menu">
+          <button id="btnPlay" class="big" data-start="true">PLAY</button>
+          <button id="btnLevels">LEVELS</button>
+          <button id="btnEndless" disabled>Endless unlocks at level 13</button>
+          <button id="btnRandom">RANDOM CUBE</button>
+          <button id="btnDaily">DAILY CHALLENGE</button>
+        </div>
+        <div class="settings">
+          <button id="btnSound" class="mini">Sound: ON</button>
+          <button id="btnLang" class="mini">中文</button>
+        </div>
+        <div class="credit">Created by [Pankaj tiwati]</div>
+      </div>
+
+      <!-- Level Select Screen -->
+      <div id="levels" class="screen hidden">
+        <div class="panelhead">
+          <button id="btnBack" class="mini">BACK</button>
+        </div>
+        <div id="levelGrid"></div>
+      </div>
+
+      <!-- Active Gameplay HUD -->
+      <div id="hud" class="hidden">
+        <div class="hudrow">
+          <div id="chipLevel" class="chip">LEVEL 1</div>
+          <div class="hudright">
+            <div id="tapsN" class="chip small">0</div>
+            <button id="btnHint" class="chipbtn">HINT</button>
+            <button id="btnMenu" class="chipbtn">MENU</button>
+          </div>
+        </div>
+        <div id="progress"><div id="progressFill"></div></div>
+        <div id="tutorial"></div>
+        <div id="toast"></div>
+      </div>
+
+      <!-- Celebration Stamp Overlay -->
+      <div id="congrats" class="hidden">
+        <div id="congratsText">SOLVED!</div>
+      </div>
+
+      <!-- Level Clear Card -->
+      <div id="clear" class="screen hidden">
+        <div class="card">
+          <div id="clearLevel" class="cardlevel">LEVEL 1</div>
+          <h2 id="clearTitle">CUBE CLEARED</h2>
+          <div id="stamp" class="stamp hidden">CLEAN PEEL</div>
+          <div id="clearTaps" class="cardtaps">0 taps</div>
+          <div id="clearSub" class="cardsub"></div>
+          <div class="cardbtns">
+            <button id="btnNext" class="big">NEXT</button>
+            <button id="btnReplay">REPLAY</button>
+            <button id="btnClearMenu">MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js';
+
+      /* =====================================================================
+       * SaveStore — localStorage persistence
+       * ===================================================================== */
+      const SAVE_KEY = 'arrowcube.save';
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) return null;
+          return JSON.parse(raw);
+        } catch {
+          return null;
+        }
+      }
+
+      function storeSave(data) {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+        } catch {
+          // Ignore storage quota or privacy mode errors
+        }
+      }
+
+      /* =====================================================================
+       * Geom — 3D discrete cube facelet geometry & seeded PRNG (geom.js)
+       * ===================================================================== */
+      const Geom = (() => {
+        const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+        const neg = (a) => [-a[0], -a[1], -a[2]];
+        const eq = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+        const axisOf = (n) => (n[0] !== 0 ? 0 : n[1] !== 0 ? 1 : 2);
+        const key = (cell) =>
+          cell.c[0] + ',' + cell.c[1] + ',' + cell.c[2] + '|' +
+          cell.n[0] + ',' + cell.n[1] + ',' + cell.n[2];
+
+        const AXES = [
+          [1, 0, 0], [-1, 0, 0],
+          [0, 1, 0], [0, -1, 0],
+          [0, 0, 1], [0, 0, -1],
+        ];
+
+        function inBounds(coord, N) {
+          return (
+            coord[0] >= 0 && coord[0] < N &&
+            coord[1] >= 0 && coord[1] < N &&
+            coord[2] >= 0 && coord[2] < N
+          );
+        }
+
+        function step(cell, dir, N) {
+          const nextCoord = add(cell.c, dir);
+          if (inBounds(nextCoord, N)) {
+            return { cell: { c: nextCoord, n: cell.n }, d: dir, folded: false };
+          }
+          return {
+            cell: { c: cell.c.slice(), n: dir.slice() },
+            d: neg(cell.n),
+            folded: true,
+          };
+        }
+
+        function arrivalDir(prev, curr) {
+          if (eq(prev.c, curr.c)) return neg(prev.n);
+          return [curr.c[0] - prev.c[0], curr.c[1] - prev.c[1], curr.c[2] - prev.c[2]];
+        }
+
+        function departureDir(curr, next) {
+          if (eq(curr.c, next.c)) return next.n.slice();
+          return [next.c[0] - curr.c[0], next.c[1] - curr.c[1], next.c[2] - curr.c[2]];
+        }
+
+        function tangentDirs(normal) {
+          const ax = axisOf(normal);
+          return AXES.filter((dir) => axisOf(dir) !== ax);
+        }
+
+        function ringIndex(cell, N) {
+          const ax = axisOf(cell.n);
+          const dists = [];
+          for (let i = 0; i < 3; i++) {
+            if (i === ax) continue;
+            dists.push(Math.min(cell.c[i], N - 1 - cell.c[i]));
+          }
+          return Math.min(dists[0], dists[1]);
+        }
+
+        function allFacelets(N) {
+          const out = [];
+          for (const normal of AXES) {
+            const ax = axisOf(normal);
+            const fixed = normal[ax] > 0 ? N - 1 : 0;
+            for (let u = 0; u < N; u++) {
+              for (let v = 0; v < N; v++) {
+                const coord = [0, 0, 0];
+                coord[ax] = fixed;
+                coord[(ax + 1) % 3] = u;
+                coord[(ax + 2) % 3] = v;
+                out.push({ c: coord, n: normal.slice() });
+              }
+            }
+          }
+          return out;
+        }
+
+        function faceletCenter(cell, N, lift = 0) {
+          const s = 2 / N;
+          const p = [
+            -1 + (cell.c[0] + 0.5) * s,
+            -1 + (cell.c[1] + 0.5) * s,
+            -1 + (cell.c[2] + 0.5) * s,
+          ];
+          const ax = axisOf(cell.n);
+          p[ax] = (cell.n[ax] > 0 ? 1 : -1) * (1 + lift);
+          return p;
+        }
+
+        function rng(seed) {
+          let state = seed >>> 0;
+          return function () {
+            state += 0x6d2b79f5;
+            let t = Math.imul(state ^ (state >>> 15), 1 | state);
+            t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+
+        return {
+          add, neg, eq, axisOf, key, AXES, inBounds, step,
+          arrivalDir, departureDir, tangentDirs, ringIndex,
+          allFacelets, faceletCenter, rng,
+        };
+      })();
+
+      /* =====================================================================
+       * Engine — peel simulation, collision rays & strip validation (engine.js)
+       * ===================================================================== */
+      const Engine = (() => {
+        const { step, arrivalDir, departureDir, key, eq } = Geom;
+
+        function heading(strip) {
+          const len = strip.cells.length;
+          return arrivalDir(strip.cells[len - 2], strip.cells[len - 1]);
+        }
+
+        function exitRay(strip, N) {
+          let curCell = strip.cells[strip.cells.length - 1];
+          let curDir = heading(strip);
+          const ray = [];
+          for (;;) {
+            const nxt = step(curCell, curDir, N);
+            if (nxt.folded) {
+              return { ray, exitCell: curCell, exitDir: curDir };
+            }
+            curCell = nxt.cell;
+            curDir = nxt.d;
+            ray.push(curCell);
+          }
+        }
+
+        function makeState(N, strips) {
+          const state = { N, strips: new Map(), occ: new Map() };
+          for (const strip of strips) {
+            state.strips.set(strip.id, strip);
+            for (const cell of strip.cells) {
+              const k = key(cell);
+              if (state.occ.has(k)) throw new Error('overlap at ' + k);
+              state.occ.set(k, strip.id);
+            }
+          }
+          return state;
+        }
+
+        function check(state, stripId) {
+          const strip = state.strips.get(stripId);
+          if (!strip) return { ok: false, reason: 'gone' };
+          const { ray, exitCell, exitDir } = exitRay(strip, state.N);
+          for (const cell of ray) {
+            const blocker = state.occ.get(key(cell));
+            if (blocker !== undefined) {
+              return { ok: false, reason: 'blocked', blocker, at: cell, ray };
+            }
+          }
+          return { ok: true, ray, exitCell, exitDir };
+        }
+
+        function pull(state, stripId) {
+          const res = check(state, stripId);
+          if (!res.ok) return res;
+          const strip = state.strips.get(stripId);
+          for (const cell of strip.cells) {
+            state.occ.delete(key(cell));
+          }
+          state.strips.delete(stripId);
+          return { ...res, strip };
+        }
+
+        function cleared(state) {
+          return state.strips.size === 0;
+        }
+
+        function solve(state) {
+          const order = [];
+          let progressed = true;
+          while (state.strips.size > 0 && progressed) {
+            progressed = false;
+            for (const id of [...state.strips.keys()]) {
+              if (pull(state, id).ok) {
+                order.push(id);
+                progressed = true;
+              }
+            }
+          }
+          return state.strips.size === 0 ? order : null;
+        }
+
+        function validStrip(strip, N) {
+          if (strip.cells.length < 2) return false;
+          const seen = new Set();
+          for (const cell of strip.cells) {
+            const k = key(cell);
+            if (seen.has(k)) return false;
+            seen.add(k);
+          }
+          for (let i = 0; i + 1 < strip.cells.length; i++) {
+            const a = strip.cells[i];
+            const b = strip.cells[i + 1];
+            const d = departureDir(a, b);
+            if (Math.abs(d[0]) + Math.abs(d[1]) + Math.abs(d[2]) !== 1) return false;
+            if (d[0] * a.n[0] + d[1] * a.n[1] + d[2] * a.n[2] !== 0) return false;
+            const res = step(a, d, N);
+            if (!eq(res.cell.c, b.c) || !eq(res.cell.n, b.n)) return false;
+          }
+          return true;
+        }
+
+        return { heading, exitRay, makeState, check, pull, cleared, solve, validStrip };
+      })();
+
+      /* =====================================================================
+       * LevelGen — shell, chain & onion level generator (levelgen.js)
+       * ===================================================================== */
+      const LevelGen = (() => {
+        const { step, key, tangentDirs, ringIndex, allFacelets, rng, eq } = Geom;
+        const { exitRay, validStrip, makeState, check, pull } = Engine;
+
+        function shuffled(arr, rnd) {
+          const out = arr.slice();
+          for (let i = out.length - 1; i > 0; i--) {
+            const j = Math.floor(rnd() * (i + 1));
+            [out[i], out[j]] = [out[j], out[i]];
+          }
+          return out;
+        }
+
+        function momentumWalk(start, targetLen, N, occupied, rnd, opts) {
+          const { momentum = 0.6, edgeCross = 0.7, wobble = 0.35 } = opts;
+          const path = [start];
+          const visited = new Set([key(start)]);
+          let curr = start;
+          let prevDir = null;
+          let straightRun = 0;
+
+          while (path.length < targetLen) {
+            const cands = [];
+            for (const dir of tangentDirs(curr.n)) {
+              const nxt = step(curr, dir, N);
+              const k = key(nxt.cell);
+              if (occupied.has(k) || visited.has(k)) continue;
+              if (nxt.folded && rnd() > edgeCross) continue;
+              const isStraight = prevDir && eq(dir, prevDir);
+              let score = isStraight ? 1.6 + momentum - (straightRun >= 4 ? 1.4 : 0) : 0.8;
+              if (nxt.folded) score += 0.5;
+              const ringDiff = Math.abs(ringIndex(nxt.cell, N) - ringIndex(curr, N));
+              if (ringDiff === 1 && rnd() < wobble) score += 0.4;
+              score += rnd() * 0.7;
+              cands.push({ s: nxt, score, straight: isStraight });
+            }
+            if (!cands.length) break;
+            cands.sort((a, b) => b.score - a.score);
+            const pick = cands[0];
+            straightRun = pick.straight ? straightRun + 1 : 0;
+            curr = pick.s.cell;
+            prevDir = pick.s.d;
+            path.push(curr);
+            visited.add(key(curr));
+          }
+          return path;
+        }
+
+        function rayClear(cells, N, occupied) {
+          const { ray } = exitRay({ cells }, N);
+          const own = new Set(cells.map(key));
+          for (const cell of ray) {
+            const k = key(cell);
+            if (occupied.has(k) || own.has(k)) return false;
+          }
+          return true;
+        }
+
+        function bandOf(cells, N) {
+          const rings = cells.map((cell) => ringIndex(cell, N));
+          const avg = rings.reduce((a, b) => a + b, 0) / rings.length;
+          const maxRing = Math.max(1, Math.floor((N - 1) / 2));
+          const frac = avg / maxRing;
+          return frac < 0.22 ? 0 : frac < 0.5 ? 1 : frac < 0.78 ? 2 : 3;
+        }
+
+        const REST_VISIBLE = new Set(['-1,0,0', '0,1,0', '0,0,1']);
+
+        function measureShell(strips, N) {
+          const state = makeState(N, strips.map((s) => ({ ...s })));
+          let maxFree = 0;
+          let sumFree = 0;
+          let steps = 0;
+          let hiddenSteps = 0;
+          let startFree = -1;
+
+          while (state.strips.size > 0) {
+            const free = [...state.strips.keys()].filter((id) => check(state, id).ok);
+            if (!free.length) {
+              return { wedged: true, maxFree: Infinity, avgFree: Infinity, hiddenFrac: 0 };
+            }
+            if (startFree < 0) startFree = free.length;
+            maxFree = Math.max(maxFree, free.length);
+            sumFree += free.length;
+            if (!free.some((id) => {
+              const cells = state.strips.get(id).cells;
+              return REST_VISIBLE.has(cells[cells.length - 1].n.join(','));
+            })) {
+              hiddenSteps++;
+            }
+            steps++;
+            pull(state, free[0]);
+          }
+          return {
+            wedged: false,
+            maxFree,
+            avgFree: sumFree / steps,
+            hiddenFrac: hiddenSteps / steps,
+            startFree,
+          };
+        }
+
+        function generateShell(opts) {
+          const {
+            N, minLen = 3, maxLen = 10, fill = 0.85,
+            maxStrips = Infinity, edgeCross = 0.45, wobble = 0.35, momentum = 0.5,
+          } = opts;
+          const rnd = opts.rnd || rng(opts.seed >>> 0);
+          const totalFacelets = 6 * N * N;
+          const occupied = new Map();
+          const strips = [];
+
+          const candidates = allFacelets(N)
+            .map((cell) => ({ cell, r: ringIndex(cell, N), t: rnd() }))
+            .sort((a, b) => b.r - a.r || a.t - b.t)
+            .map((item) => item.cell);
+
+          for (let pass = 0; pass < 3; pass++) {
+            const effMin = Math.max(2, minLen - pass);
+            for (const cell of candidates) {
+              if (occupied.size >= fill * totalFacelets || strips.length >= maxStrips) break;
+              if (occupied.has(key(cell))) continue;
+              const targetLen = effMin + Math.floor(rnd() * (maxLen - effMin + 1));
+              const walked = momentumWalk(cell, targetLen, N, occupied, rnd, {
+                momentum, edgeCross, wobble,
+              });
+              if (walked.length < effMin || walked.length < 2) continue;
+
+              let chosen = null;
+              if (rayClear(walked, N, occupied)) {
+                chosen = walked;
+              } else {
+                const rev = walked.slice().reverse();
+                if (rayClear(rev, N, occupied)) chosen = rev;
+              }
+              if (!chosen) continue;
+
+              const strip = { id: strips.length, cells: chosen, band: bandOf(chosen, N) };
+              if (!validStrip(strip, N)) continue;
+              strips.push(strip);
+              for (const c of chosen) occupied.set(key(c), strip.id);
+            }
+          }
+          return { strips, fill: occupied.size / totalFacelets };
+        }
+
+        function addFillers(shell, N, fillerBudget, seed, walkOpts, threadBudget = 3) {
+          if (!fillerBudget) return shell;
+          let freeRayAllowance = Math.max(0, 3 - threadBudget);
+          const baseStrips = shell.strips;
+          const occ = new Map();
+          for (const s of baseStrips) {
+            for (const c of s.cells) occ.set(key(c), s.id);
+          }
+
+          const blockedByMainRays = new Set();
+          for (const s of baseStrips) {
+            for (const c of exitRay(s, N).ray) {
+              const k = key(c);
+              if (!occ.has(k)) blockedByMainRays.add(k);
+            }
+          }
+
+          const rnd = rng((seed ^ 1597463007) >>> 0);
+          const fillerOcc = new Map();
+          const fillerRays = new Map();
+          const activeFillers = new Set();
+          const busy = { has: (k) => occ.has(k) || blockedByMainRays.has(k) };
+
+          let nextId = baseStrips.length;
+          const fillers = [];
+
+          const commitFiller = (cells, ray) => {
+            const own = new Set(cells.map(key));
+            const blockedOld = [...activeFillers].filter((id) =>
+              fillerRays.get(id).some((rk) => own.has(rk))
+            );
+            if (activeFillers.size - blockedOld.length + 1 > fillerBudget) return false;
+            const strip = { id: nextId++, cells, band: bandOf(cells, N), filler: true };
+            fillers.push(strip);
+            for (const c of cells) {
+              const k = key(c);
+              occ.set(k, strip.id);
+              fillerOcc.set(k, strip.id);
+            }
+            for (const id of blockedOld) activeFillers.delete(id);
+            fillerRays.set(strip.id, ray.map(key));
+            activeFillers.add(strip.id);
+            return true;
+          };
+
+          const pickOrientation = (cells, allowNoHit) => {
+            let best = null;
+            let bestScore = -1;
+            for (const cand of [cells, cells.slice().reverse()]) {
+              if (cand.length < 2) continue;
+              const { ray } = exitRay({ cells: cand }, N);
+              if (ray.length === 0 && !allowNoHit) continue;
+              const own = new Set(cand.map(key));
+              let ok = true;
+              let mainHit = false;
+              for (const rc of ray) {
+                const k = key(rc);
+                if (own.has(k) || fillerOcc.has(k)) {
+                  ok = false;
+                  break;
+                }
+                if (occ.has(k)) mainHit = true;
+              }
+              if (!ok) continue;
+              if (!mainHit && (!allowNoHit || freeRayAllowance <= 0)) continue;
+              const score = (mainHit ? 100 : 0) + ray.length;
+              if (score > bestScore) {
+                best = { cells: cand, ray, mainHit };
+                bestScore = score;
+              }
+            }
+            return best;
+          };
+
+          for (const allowNoHit of [false, true]) {
+            for (let iter = 0; iter < 40; iter++) {
+              let placed = false;
+              const freeCells = shuffled(
+                allFacelets(N).filter((c) => !busy.has(key(c))),
+                rnd
+              );
+              for (const start of freeCells) {
+                if (busy.has(key(start))) continue;
+                for (const len of [3 + Math.floor(rnd() * 4), 3, 2]) {
+                  const walked = momentumWalk(start, len, N, busy, rnd, walkOpts);
+                  if (walked.length < 2) continue;
+                  const picked = pickOrientation(walked, allowNoHit);
+                  if (picked && commitFiller(picked.cells, picked.ray)) {
+                    if (!picked.mainHit) freeRayAllowance--;
+                    placed = true;
+                    break;
+                  }
+                }
+              }
+              if (!placed) break;
+            }
+          }
+
+          for (let iter = 0; iter < 12; iter++) {
+            let extended = false;
+            const rayCells = new Set();
+            for (const rlist of fillerRays.values()) {
+              for (const k of rlist) rayCells.add(k);
+            }
+            for (const f of fillers) {
+              const tail = f.cells[0];
+              for (const dir of tangentDirs(tail.n)) {
+                const nxt = step(tail, dir, N);
+                const k = key(nxt.cell);
+                if (busy.has(k) || rayCells.has(k)) continue;
+                f.cells.unshift(nxt.cell);
+                occ.set(k, f.id);
+                fillerOcc.set(k, f.id);
+                rayCells.delete(k);
+                extended = true;
+                break;
+              }
+            }
+            if (!extended) break;
+          }
+
+          shell.strips = baseStrips.concat(fillers);
+          shell.fillerCount = fillers.length;
+          shell.fill =
+            new Set(shell.strips.flatMap((s) => s.cells.map(key))).size / (6 * N * N);
+          const m = measureShell(shell.strips, N);
+          shell.maxFree = m.maxFree;
+          shell.avgFree = m.avgFree;
+          shell.hiddenFrac = m.hiddenFrac;
+          shell.startFree = m.startFree;
+          return shell;
+        }
+
+        function generateChainShell(opts) {
+          const {
+            N, chains = 1, minLen = 3, maxLen = 12,
+            serpentMix = 0.15, serpentLen = [2.2, 3.6],
+            targetFill = 0.86, minFill = 0.48, maxStrips = 400, minStrips = 12,
+            edgeCross = 0.7, momentum = 0.6, wobble = 0.35,
+            threadBudget = chains, headBias = 0, fillerBudget = 0,
+          } = opts;
+
+          const budget = threadBudget;
+          const seed = (opts.seed ?? 1) >>> 0;
+          const finalize = (sh) =>
+            addFillers(sh, N, fillerBudget, seed, { momentum, edgeCross, wobble }, budget);
+          const baseRnd = opts.rnd || rng(seed);
+          const totalFacelets = 6 * N * N;
+          let bestCandidate = null;
+          const maxAttempts = budget === 1 ? 130 : 90;
+
+          for (let attempt = 0; attempt < maxAttempts; attempt++) {
+            const rnd = attempt === 0 ? baseRnd : rng((seed + attempt * 2654435769) >>> 0);
+            const occ = new Map();
+            const strips = [];
+            const rays = new Map();
+            const active = new Set();
+            const walkOpts = { momentum, edgeCross, wobble };
+
+            const nextLen = () => {
+              if (rnd() < serpentMix) {
+                const lo = Math.round(serpentLen[0] * N);
+                const hi = Math.round(serpentLen[1] * N);
+                return lo + Math.floor(rnd() * (hi - lo + 1));
+              }
+              return minLen + Math.floor(rnd() * (maxLen - minLen + 1));
+            };
+
+            const commit = (cells, ray) => {
+              const own = new Set(cells.map(key));
+              const blocked = [...active].filter((id) =>
+                rays.get(id).some((rk) => own.has(rk))
+              );
+              if (active.size - blocked.length + 1 > budget) return false;
+              const strip = { id: strips.length, cells, band: bandOf(cells, N) };
+              strips.push(strip);
+              for (const c of cells) occ.set(key(c), strip.id);
+              for (const id of blocked) active.delete(id);
+              rays.set(strip.id, ray.map(key));
+              active.add(strip.id);
+              return true;
+            };
+
+            const orient = (cells, allowEmptyRay) => {
+              const preferHidden = rnd() < headBias;
+              let best = null;
+              let bestScore = -1;
+              for (const cand of [cells, cells.slice().reverse()]) {
+                if (cand.length < 2) continue;
+                const { ray } = exitRay({ cells: cand }, N);
+                const own = new Set(cand.map(key));
+                let ok = true;
+                for (const rc of ray) {
+                  if (occ.has(key(rc)) || own.has(key(rc))) {
+                    ok = false;
+                    break;
+                  }
+                }
+                if (!ok) continue;
+                if (!allowEmptyRay && ray.length === 0) continue;
+                const isHidden = !REST_VISIBLE.has(cand[cand.length - 1].n.join(','));
+                const score = ray.length + (preferHidden && isHidden ? 1000 : 0);
+                if (score > bestScore) {
+                  best = { cells: cand, ray };
+                  bestScore = score;
+                }
+              }
+              return best;
+            };
+
+            const tryPlace = (cells, allowEmptyRay) => {
+              const picked = orient(cells, allowEmptyRay);
+              return picked ? commit(picked.cells, picked.ray) : false;
+            };
+
+            const openCellsByRing = () =>
+              shuffled(allFacelets(N).filter((c) => !occ.has(key(c))), rnd)
+                .sort((a, b) => ringIndex(b, N) - ringIndex(a, N));
+
+            const startNewThread = () => {
+              const faceLoad = new Map();
+              for (const [k] of occ) {
+                const fk = k.split('|')[1];
+                faceLoad.set(fk, (faceLoad.get(fk) ?? 0) + 1);
+              }
+              const candidates = openCellsByRing()
+                .map((c) => ({ c, load: faceLoad.get(c.n.join(',')) ?? 0 }))
+                .sort((a, b) => a.load - b.load || ringIndex(b.c, N) - ringIndex(a.c, N))
+                .map((item) => item.c);
+              for (const len of [nextLen(), nextLen(), 7, 4]) {
+                for (const start of candidates.slice(0, 50)) {
+                  const walked = momentumWalk(start, len, N, occ, rnd, walkOpts);
+                  if (walked.length >= 2 && tryPlace(walked, false)) return true;
+                }
+              }
+              return false;
+            };
+
+            const rayCellsOf = (id) =>
+              rays
+                .get(id)
+                .map((k) => {
+                  const [cs, ns] = k.split('|');
+                  return { c: cs.split(',').map(Number), n: ns.split(',').map(Number) };
+                })
+                .filter((c) => !occ.has(key(c)));
+
+            const extendActiveThread = () => {
+              const faceLoad = new Map();
+              for (const [k] of occ) {
+                const fk = k.split('|')[1];
+                faceLoad.set(fk, (faceLoad.get(fk) ?? 0) + 1);
+              }
+              const minFaceLoad = (id) => {
+                const list = rays.get(id);
+                if (!list.length) return 1000000000;
+                return Math.min(...list.map((rk) => faceLoad.get(rk.split('|')[1]) ?? 0));
+              };
+              const orderedActive = shuffled([...active], rnd).sort(
+                (a, b) => minFaceLoad(a) - minFaceLoad(b)
+              );
+
+              for (const id of orderedActive) {
+                if (rays.get(id).length === 0) continue;
+                const openRay = rayCellsOf(id);
+                if (!openRay.length) {
+                  active.delete(id);
+                  continue;
+                }
+                for (const len of [nextLen(), 6, 3]) {
+                  for (const seedCell of shuffled(openRay, rnd).slice(0, 6)) {
+                    const walked = momentumWalk(seedCell, len, N, occ, rnd, walkOpts);
+                    if (walked.length >= 2 && tryPlace(walked, false)) return true;
+                  }
+                }
+                if (openRay.length >= 3) {
+                  const cut = Math.min(openRay.length - 1, Math.max(2, nextLen()));
+                  if (commit(openRay.slice(0, cut), openRay.slice(cut))) return true;
+                }
+              }
+
+              for (const id of orderedActive) {
+                if (!active.has(id) || rays.get(id).length === 0) continue;
+                const openRay = rayCellsOf(id);
+                if (openRay.length === 2 && commit(openRay, [])) return true;
+                if (openRay.length === 1) {
+                  for (const dir of tangentDirs(openRay[0].n)) {
+                    const nxt = step(openRay[0], dir, N);
+                    if (occ.has(key(nxt.cell))) continue;
+                    if (tryPlace([nxt.cell, openRay[0]], true)) return true;
+                  }
+                }
+              }
+              return false;
+            };
+
+            let stall = 0;
+            while (occ.size < targetFill * totalFacelets && strips.length < maxStrips && stall < 3) {
+              let ok = false;
+              if (active.size < budget && rnd() < 0.75) ok = startNewThread();
+              if (!ok) ok = extendActiveThread();
+              if (!ok && active.size < budget) ok = startNewThread();
+              if (!ok) stall++;
+              else stall = 0;
+            }
+
+            for (const s of strips) {
+              if (!validStrip(s, N)) {
+                strips.length = 0;
+                break;
+              }
+            }
+            if (!strips.length) continue;
+
+            const metrics = measureShell(strips, N);
+            const result = {
+              strips,
+              fill: occ.size / totalFacelets,
+              chain: true,
+              chains,
+              maxFree: metrics.maxFree,
+              avgFree: metrics.avgFree,
+              hiddenFrac: metrics.hiddenFrac,
+            };
+
+            const faceSets = strips.map((s) => new Set(s.cells.map((c) => c.n.join(','))));
+            const multiFaceFrac = faceSets.filter((fs) => fs.size > 1).length / strips.length;
+            let minFaceMulti = 1;
+            const ALL_FACES = ['1,0,0', '-1,0,0', '0,1,0', '0,-1,0', '0,0,1', '0,0,-1'];
+            for (const fk of ALL_FACES) {
+              let total = 0;
+              let multi = 0;
+              for (let i = 0; i < strips.length; i++) {
+                if (!faceSets[i].has(fk)) continue;
+                total++;
+                if (faceSets[i].size > 1) multi++;
+              }
+              if (total) minFaceMulti = Math.min(minFaceMulti, multi / total);
+            }
+
+            const serpentOk =
+              Math.max(...strips.map((s) => s.cells.length)) >= 2.2 * N &&
+              Math.max(...faceSets.map((fs) => fs.size)) >= 4 &&
+              multiFaceFrac >= 0.5 &&
+              minFaceMulti >= 0.35;
+
+            const faceCounts = new Map();
+            for (const s of strips) {
+              for (const c of s.cells) {
+                const fk = c.n.join(',');
+                faceCounts.set(fk, (faceCounts.get(fk) ?? 0) + 1);
+              }
+            }
+            let minFaceFill = 1;
+            for (const fk of ALL_FACES) {
+              minFaceFill = Math.min(minFaceFill, (faceCounts.get(fk) ?? 0) / (N * N));
+            }
+            result.minFaceFill = minFaceFill;
+
+            const reqFaceFill = budget === 1 ? 0.32 : 0.42;
+            const meetsAll =
+              !metrics.wedged &&
+              metrics.maxFree <= budget &&
+              serpentOk &&
+              result.fill >= minFill &&
+              minFaceFill >= reqFaceFill;
+
+            if (meetsAll && strips.length >= minStrips && result.fill >= (budget === 1 ? 0.54 : 0.62)) {
+              return finalize(result);
+            }
+            if (!metrics.wedged) {
+              result.serpentOk = serpentOk;
+              const scoreOf = (cand) =>
+                (cand.maxFree <= budget ? 1000000 : 0) +
+                (cand.serpentOk ? 500000 : 0) +
+                (cand.strips.length >= minStrips ? 300000 : 0) +
+                Math.round((cand.minFaceFill ?? 0) * 100) * 3000 +
+                Math.round(cand.fill * 100) * 1000 +
+                cand.strips.length;
+              if (!bestCandidate || scoreOf(result) > scoreOf(bestCandidate)) {
+                bestCandidate = result;
+              }
+            }
+          }
+
+          if (bestCandidate) return finalize(bestCandidate);
+          const fallback = generateShell({ ...opts, rnd: rng(seed) });
+          const metrics = measureShell(fallback.strips, N);
+          return finalize({
+            ...fallback,
+            chain: true,
+            chains,
+            maxFree: metrics.maxFree,
+            avgFree: metrics.avgFree,
+            hiddenFrac: metrics.hiddenFrac,
+          });
+        }
+
+        function generateOnionShell(opts) {
+          const {
+            N, groups = 3, minArc = 3, maxArc = 9, maxFreeCap = null,
+          } = opts;
+          const seed = (opts.seed ?? 1) >>> 0;
+          const baseRnd = opts.rnd || rng(seed);
+          const groupCount = Math.max(3, Math.min(6, groups));
+          const cap = maxFreeCap ?? groupCount + 2;
+          const axOf = (n) => (n[0] !== 0 ? 0 : n[1] !== 0 ? 1 : 2);
+
+          const makeFacelet = (normal, u, v) => {
+            const ax = axOf(normal);
+            const a1 = (ax + 1) % 3;
+            const a2 = (ax + 2) % 3;
+            const c = [0, 0, 0];
+            c[ax] = normal[ax] > 0 ? N - 1 : 0;
+            c[a1] = u;
+            c[a2] = v;
+            return { c, n: normal.slice() };
+          };
+
+          const ringCoords = (r, dir) => {
+            const lo = r;
+            const hi = N - 1 - r;
+            const pts = [];
+            if (lo > hi) return pts;
+            if (lo === hi) return pts.push([lo, lo]), pts;
+            for (let x = lo; x < hi; x++) pts.push([x, lo]);
+            for (let y = lo; y < hi; y++) pts.push([hi, y]);
+            for (let x = hi; x > lo; x--) pts.push([x, hi]);
+            for (let y = hi; y > lo; y--) pts.push([lo, y]);
+            if (dir < 0) pts.reverse();
+            return pts;
+          };
+
+          const isCornerOnRing = (pt, r) => {
+            const lo = r;
+            const hi = N - 1 - r;
+            return (pt[0] === lo || pt[0] === hi) && (pt[1] === lo || pt[1] === hi);
+          };
+
+          for (let attempt = 0; attempt < 40; attempt++) {
+            const rnd = attempt === 0 ? baseRnd : rng((seed + attempt * 2654435769) >>> 0);
+            const perm = shuffled([0, 1, 2], rnd);
+            const signs = [rnd() < 0.5 ? 1 : -1, rnd() < 0.5 ? 1 : -1, rnd() < 0.5 ? 1 : -1];
+            const axisVec = (idx, s) => {
+              const v = [0, 0, 0];
+              v[perm[idx]] = s * signs[idx];
+              return v;
+            };
+            const faces = [
+              axisVec(2, 1), axisVec(0, 1), axisVec(1, 1),
+              axisVec(0, -1), axisVec(1, -1), axisVec(2, -1),
+            ];
+            const pairsCount = 6 - groupCount;
+            const groupsList = [];
+            {
+              let idx = 0;
+              for (let p = 0; p < pairsCount; p++) {
+                groupsList.push(faces.slice(idx, idx + 2));
+                idx += 2;
+              }
+              while (idx < 6) {
+                groupsList.push([faces[idx]]);
+                idx++;
+              }
+            }
+
+            const arcs = [];
+            const reserved = new Map();
+            for (const f of faces) reserved.set(f.join(','), new Set());
+            const bridges = [];
+            let failed = false;
+            const maxRing = Math.floor((N - 1) / 2);
+
+            const uvOf = (cell) => {
+              const ax = axOf(cell.n);
+              return [cell.c[(ax + 1) % 3], cell.c[(ax + 2) % 3]];
+            };
+            const ringDir = (baseDir, r) => (r % 2 ? -baseDir : baseDir);
+            const faceDirs = new Map();
+            for (const f of faces) faceDirs.set(f.join(','), rnd() < 0.5 ? 1 : -1);
+
+            for (const grp of groupsList) {
+              if (grp.length < 2) continue;
+              const f1 = grp[0];
+              const f2 = grp[1];
+              let bridgeCfg = null;
+              const corners = [[0, 0], [0, N - 1], [N - 1, 0], [N - 1, N - 1]];
+              const edgeCorners = [];
+              for (const [cu, cv] of corners) {
+                const b2 = makeFacelet(f2, cu, cv);
+                const nxt = step(b2, f1, N);
+                if (nxt.folded && nxt.cell.n.join(',') === f1.join(',')) edgeCorners.push(b2);
+              }
+              for (const b2 of edgeCorners) {
+                const kCell = { c: b2.c.slice(), n: f1.slice() };
+                const inward = step(b2, [-f1[0], -f1[1], -f1[2]], N);
+                if (inward.folded || ringIndex(inward.cell, N) !== 0) continue;
+                const b1 = inward.cell;
+                let aCell = null;
+                for (const td of tangentDirs(f2)) {
+                  if (eq(td, f1) || eq(td, [-f1[0], -f1[1], -f1[2]])) continue;
+                  const nxt = step(b1, td, N);
+                  if (!nxt.folded && ringIndex(nxt.cell, N) === 1) {
+                    aCell = nxt.cell;
+                    break;
+                  }
+                }
+                if (!aCell) continue;
+
+                const touchesF2 = (uv) => {
+                  const testCell = makeFacelet(f1, uv[0], uv[1]);
+                  const nxt = step(testCell, f2, N);
+                  return nxt.folded && nxt.cell.n.join(',') === f2.join(',');
+                };
+
+                let dirP = null;
+                for (const d of [1, -1]) {
+                  const ring = ringCoords(0, d);
+                  const kuv = uvOf(kCell);
+                  const idx = ring.findIndex((p) => p[0] === kuv[0] && p[1] === kuv[1]);
+                  const prev = ring[(idx - 1 + ring.length) % ring.length];
+                  if (touchesF2(prev)) {
+                    dirP = d;
+                    break;
+                  }
+                }
+                if (dirP === null) continue;
+
+                let dirJ = null;
+                for (const d of [1, -1]) {
+                  const ring = ringCoords(0, d);
+                  const b1uv = uvOf(b1);
+                  const b2uv = uvOf(b2);
+                  const idx = ring.findIndex((p) => p[0] === b1uv[0] && p[1] === b1uv[1]);
+                  const nxt = ring[(idx + 1) % ring.length];
+                  if (nxt[0] === b2uv[0] && nxt[1] === b2uv[1]) {
+                    dirJ = d;
+                    break;
+                  }
+                }
+                if (dirJ === null) continue;
+
+                bridgeCfg = { A: aCell, B1: b1, B2: b2, K: kCell, dirP, dirJ };
+                break;
+              }
+
+              if (!bridgeCfg) {
+                failed = true;
+                break;
+              }
+              faceDirs.set(f1.join(','), bridgeCfg.dirP);
+              faceDirs.set(f2.join(','), bridgeCfg.dirJ);
+              reserved.get(f1.join(',')).add(uvOf(bridgeCfg.K).join(','));
+              const r2 = reserved.get(f2.join(','));
+              for (const cell of [bridgeCfg.A, bridgeCfg.B1, bridgeCfg.B2]) {
+                r2.add(uvOf(cell).join(','));
+              }
+              bridges.push({
+                cells: [bridgeCfg.A, bridgeCfg.B1, bridgeCfg.B2, bridgeCfg.K],
+                faceKey: f2.join(','),
+                prevKey: f1.join(','),
+              });
+            }
+            if (failed) continue;
+
+            for (const grp of groupsList) {
+              for (let fi = 0; fi < grp.length; fi++) {
+                const normal = grp[fi];
+                const fk = normal.join(',');
+                const resSet = reserved.get(fk);
+                const hasBridge = bridges.some((br) => br.faceKey === fk);
+                const baseDir = faceDirs.get(fk);
+                const uvKey = (p) => p[0] + ',' + p[1];
+                let centerPt = null;
+                const blocked = new Set(resSet);
+                const inFace = (p) => p[0] >= 0 && p[0] < N && p[1] >= 0 && p[1] < N;
+                const rayPoints = (pt, d) => {
+                  const list = [];
+                  let cur = [pt[0] + d[0], pt[1] + d[1]];
+                  while (inFace(cur)) {
+                    list.push(cur);
+                    cur = [cur[0] + d[0], cur[1] + d[1]];
+                  }
+                  return list;
+                };
+
+                const faceArcs = [];
+                for (let r = 0; r <= maxRing; r++) {
+                  let ring = ringCoords(r, ringDir(baseDir, r)).filter((p) => !resSet.has(uvKey(p)));
+                  if (!ring.length) continue;
+                  if (ring.length === 1) {
+                    centerPt = ring[0];
+                    continue;
+                  }
+                  const len = ring.length;
+                  const adj = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) === 1;
+                  const gaps = [];
+                  for (let i = 0; i < len; i++) {
+                    if (!adj(ring[i], ring[(i + 1) % len])) gaps.push(i);
+                  }
+                  const isOpen = gaps.length > 0;
+                  const skipMouth = hasBridge && r === 0;
+                  let mouth = null;
+
+                  if (!skipMouth) {
+                    const mouthCands = [];
+                    for (let i = 0; i < len; i++) {
+                      const pt = ring[i];
+                      if (!isCornerOnRing(pt, r)) continue;
+                      const prev = ring[(i - 1 + len) % len];
+                      if (!adj(prev, pt)) continue;
+                      const d = [pt[0] - prev[0], pt[1] - prev[1]];
+                      const rpts = rayPoints(pt, d);
+                      if (rpts.some((rp) => blocked.has(uvKey(rp)))) continue;
+                      mouthCands.push(i);
+                    }
+                    if (!mouthCands.length) {
+                      failed = true;
+                      break;
+                    }
+                    const chosenIdx = isOpen
+                      ? mouthCands.reduce((best, cand) => {
+                          const g0 = gaps[0];
+                          const db = (g0 - best + len) % len;
+                          const dc = (g0 - cand + len) % len;
+                          return dc < db ? cand : best;
+                        }, mouthCands[0])
+                      : mouthCands[Math.floor(rnd() * mouthCands.length)];
+                    mouth = ring[chosenIdx];
+                  }
+
+                  let rot = 0;
+                  if (isOpen) rot = (gaps[0] + 1) % len;
+                  else if (mouth) rot = (ring.findIndex((p) => p === mouth) + 1) % len;
+                  ring = ring.slice(rot).concat(ring.slice(0, rot));
+                  const mouthPos = mouth
+                    ? ring.findIndex((p) => p[0] === mouth[0] && p[1] === mouth[1])
+                    : -1;
+                  if (!skipMouth && mouthPos < 0) {
+                    failed = true;
+                    break;
+                  }
+
+                  const segs = [];
+                  let cur = [];
+                  let target = minArc + Math.floor(rnd() * (maxArc - minArc + 1));
+                  for (let i = 0; i < ring.length; i++) {
+                    cur.push(ring[i]);
+                    const discont = i < ring.length - 1 && !adj(ring[i], ring[i + 1]);
+                    const atMouth = i === mouthPos;
+                    const atEnd = i === ring.length - 1;
+                    const cutLen = cur.length >= target && !isCornerOnRing(ring[i], r);
+                    if (discont || atMouth || atEnd || cutLen) {
+                      segs.push(cur);
+                      cur = [];
+                      target = minArc + Math.floor(rnd() * (maxArc - minArc + 1));
+                    }
+                  }
+                  if (cur.length) segs.push(cur);
+
+                  for (let i = segs.length - 1; i >= 0; i--) {
+                    if (segs[i].length >= 2) continue;
+                    const solo = segs[i][0];
+                    const prev = segs[i - 1];
+                    const next = segs[i + 1];
+                    const adjSolo = (other) => Math.abs(solo[0] - other[0]) + Math.abs(solo[1] - other[1]) === 1;
+                    if (next && adjSolo(next[0])) {
+                      next.unshift(solo);
+                      segs.splice(i, 1);
+                    } else if (
+                      prev &&
+                      adjSolo(prev[prev.length - 1]) &&
+                      !(mouthPos >= 0 && prev.includes(ring[mouthPos]))
+                    ) {
+                      prev.push(solo);
+                      segs.splice(i, 1);
+                    } else {
+                      failed = true;
+                      break;
+                    }
+                  }
+                  if (failed) break;
+                  if (isOpen && !hasBridge && mouthPos >= 0) {
+                    for (let j = mouthPos + 1; j < ring.length; j++) {
+                      blocked.add(uvKey(ring[j]));
+                    }
+                  }
+                  for (const seg of segs) faceArcs.push({ n: normal, r, arc: seg });
+                }
+                if (failed) break;
+
+                if (centerPt) {
+                  let attached = false;
+                  for (const fa of faceArcs) {
+                    if (fa.r !== maxRing - 1) continue;
+                    const head = fa.arc[0];
+                    if (Math.abs(centerPt[0] - head[0]) + Math.abs(centerPt[1] - head[1]) === 1) {
+                      fa.arc.unshift(centerPt);
+                      attached = true;
+                      break;
+                    }
+                  }
+                  if (!attached) {
+                    failed = true;
+                    break;
+                  }
+                }
+                for (const fa of faceArcs) {
+                  fa.faceKey = fk;
+                  arcs.push(fa);
+                }
+              }
+              if (failed) break;
+            }
+            if (failed) continue;
+
+            const rawStrips = arcs.map((fa) => ({
+              cells: fa.arc.map((uv) => makeFacelet(fa.n, uv[0], uv[1])),
+            }));
+            for (const br of bridges) rawStrips.push({ cells: br.cells });
+
+            const strips = rawStrips.map((s, id) => ({
+              id,
+              cells: s.cells,
+              band: bandOf(s.cells, N),
+            }));
+
+            let bad = false;
+            const seen = new Set();
+            for (const s of strips) {
+              if (!validStrip(s, N)) {
+                bad = true;
+                break;
+              }
+              for (const c of s.cells) {
+                const k = key(c);
+                if (seen.has(k)) {
+                  bad = true;
+                  break;
+                }
+                seen.add(k);
+              }
+              if (bad) break;
+            }
+            if (bad || seen.size !== 6 * N * N) continue;
+
+            const metrics = measureShell(strips, N);
+            if (metrics.wedged || metrics.maxFree > cap) continue;
+            return {
+              strips,
+              fill: 1,
+              chain: true,
+              chains: groupCount,
+              maxFree: metrics.maxFree,
+              avgFree: metrics.avgFree,
+              hiddenFrac: metrics.hiddenFrac,
+              onion: true,
+            };
+          }
+          return null;
+        }
+
+        function generateLevel(params) {
+          const rnd = rng(params.seed >>> 0);
+          const shells = params.shells.map((cfg, idx) => {
+            const shellSeed = (params.seed ^ (2246822507 * (idx + 1))) >>> 0;
+            if (cfg.onion) {
+              const onion = generateOnionShell({ ...cfg, seed: shellSeed, rnd });
+              if (onion) return onion;
+              return generateChainShell({
+                ...cfg,
+                chains: 2,
+                threadBudget: (cfg.groups ?? 3) + 2,
+                seed: shellSeed,
+                rnd,
+              });
+            }
+            return cfg.chain
+              ? generateChainShell({ ...cfg, seed: shellSeed, rnd })
+              : generateShell({ ...cfg, seed: shellSeed, rnd });
+          });
+          return { N: params.shells[0].N, seed: params.seed, shells };
+        }
+
+        return {
+          REST_VISIBLE, measureShell, generateShell,
+          generateChainShell, generateOnionShell, generateLevel,
+        };
+      })();
+
+      /* =====================================================================
+       * Levels — campaign (200), daily challenge & endless params (levels.js)
+       * ===================================================================== */
+      const Levels = (() => {
+        const CAMPAIGN_COUNT = 200;
+        const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+        const stepOf = (lv) => Math.floor((lv - 3) / 3);
+        const budgetOf = (s) => (s >= 44 ? 1 : s >= 22 ? 2 : 3);
+        const isWall = (lv) => lv >= 3 && budgetOf(stepOf(lv)) === 1;
+
+        function one(lv, N, extra) {
+          return { seed: (2754 + lv * 7919) >>> 0, shells: [{ N, ...extra }] };
+        }
+
+        function campaignParams(lv) {
+          if (lv === 1) {
+            return one(lv, 4, {
+              maxStrips: 3, minLen: 4, maxLen: 6, fill: 0.42,
+              edgeCross: 0.5, momentum: 0.5, wobble: 0.1,
+            });
+          }
+          if (lv === 2) {
+            return one(lv, 5, {
+              maxStrips: 18, minLen: 3, maxLen: 9, fill: 0.7,
+              edgeCross: 0.7, momentum: 0.6, wobble: 0.25,
+            });
+          }
+          const k = stepOf(lv);
+          const budget = budgetOf(k);
+          const N = budget === 1 ? 8 : clamp(7 + Math.floor(k / 16), 7, 9);
+          const shell = {
+            N, chain: true, chains: budget, threadBudget: budget,
+            minLen: 3, maxLen: 14,
+            serpentMix: Math.min(budget === 1 ? 0.4 : 0.5, 0.35 + k * 0.004),
+            serpentLen: [2.5, Math.min(budget === 1 ? 4.2 : 5, 4 + k * 0.02)],
+            targetFill: 0.85, minStrips: 12,
+            minFill: budget === 1 ? 0.45 : 0.51,
+            fillerBudget: 10,
+            headBias: 0.5 + Math.min(0.4, k * 0.008),
+            edgeCross: 0.85, momentum: 0.7, wobble: 0.3,
+          };
+          return { seed: (2754 + lv * 7919) >>> 0, shells: [shell], wall: budget === 1 };
+        }
+
+        function dailyParams(dayNum) {
+          const shells = [{
+            N: 8, chain: true, chains: 2, threadBudget: 2,
+            minLen: 3, maxLen: 14, serpentMix: 0.4, serpentLen: [2.5, 4.5],
+            targetFill: 0.85, minStrips: 10, headBias: 0.7,
+            edgeCross: 0.85, momentum: 0.7, wobble: 0.3,
+          }];
+          return { seed: (0xda111e ^ (dayNum * 2654435761)) >>> 0, shells, wall: false };
+        }
+
+        function endlessParams(idx) {
+          const budget = Math.max(1, 3 - Math.floor(idx / 7));
+          const shells = [{
+            N: budget === 1 ? 8 : 8 + (idx % 2),
+            chain: true, chains: budget, threadBudget: budget,
+            minLen: 3, maxLen: 14,
+            serpentMix: budget === 1 ? 0.4 : 0.4 + Math.min(0.1, idx * 0.005),
+            serpentLen: [2.5, budget === 1 ? 4.2 : 4.5 + Math.min(0.5, idx * 0.02)],
+            targetFill: 0.85, minStrips: 12,
+            minFill: budget === 1 ? 0.45 : 0.51,
+            fillerBudget: 10,
+            headBias: Math.min(0.9, 0.6 + idx * 0.01),
+            edgeCross: 0.85, momentum: 0.7, wobble: 0.3,
+          }];
+          return { seed: (243080789 ^ (idx * 2654435761)) >>> 0, shells, wall: budget === 1 };
+        }
+
+        return { CAMPAIGN_COUNT, isWall, campaignParams, dailyParams, endlessParams };
+      })();
+
+      /* =====================================================================
+       * I18n — English & Simplified Chinese UI strings (i18n.js)
+       * ===================================================================== */
+      const I18n = (() => {
+        const STRINGS = {
+          en: {
+            title: 'ARROW CUBE',
+            subtitle: 'Peel the cube, one pull at a time.',
+            play: 'PLAY',
+            continue_: 'CONTINUE',
+            levels: 'LEVELS',
+            endless: 'ENDLESS',
+            endlessLocked: 'Endless unlocks at level 13',
+            random: 'RANDOM CUBE',
+            randomN: 'RANDOM',
+            onePath: 'ONE PATH',
+            congrats: 'SOLVED!',
+            daily: 'DAILY CHALLENGE',
+            dailyN: 'DAILY',
+            dailyDone: 'done today',
+            streak: 'day streak',
+            level: 'LEVEL',
+            endlessN: 'ENDLESS',
+            taps: 'taps',
+            hint: 'HINT',
+            layerCleared: 'Layer peeled!',
+            cubeCleared: 'CUBE CLEARED',
+            cleanPeel: 'CLEAN PEEL',
+            blockedTip: 'Pinned — clear its path first',
+            next: 'NEXT',
+            replay: 'REPLAY',
+            menu: 'MENU',
+            settings: 'SETTINGS',
+            sound: 'Sound',
+            language: 'Language',
+            on: 'ON',
+            off: 'OFF',
+            back: 'BACK',
+            tut1: 'Tap a strip to pull it off the cube',
+            tut2: 'It slides the way its arrow points — the path must be clear',
+            tut3: 'Drag anywhere to spin the cube',
+            perfect: 'No blocked pulls — a perfect peel',
+            progress: 'peeled',
+          },
+          'zh-Hans': {
+            title: '箭头方块',
+            subtitle: '一次一抽,拆空整个方块。',
+            play: '开始',
+            continue_: '继续',
+            levels: '选关',
+            endless: '无尽模式',
+            endlessLocked: '通过第 13 关解锁无尽模式',
+            random: '随机方块',
+            randomN: '随机',
+            onePath: '一条路',
+            congrats: '拆空了!',
+            daily: '每日挑战',
+            dailyN: '每日',
+            dailyDone: '今日已完成',
+            streak: '天连胜',
+            level: '第',
+            endlessN: '无尽',
+            taps: '次点击',
+            hint: '提示',
+            layerCleared: '剥掉一层!',
+            cubeCleared: '方块拆空',
+            cleanPeel: '完美剥离',
+            blockedTip: '被压住了 —— 先清出它前面的路',
+            next: '下一关',
+            replay: '重玩',
+            menu: '菜单',
+            settings: '设置',
+            sound: '音效',
+            language: '语言',
+            on: '开',
+            off: '关',
+            back: '返回',
+            tut1: '点一条墨带,把它抽出方块',
+            tut2: '它会顺着箭头方向滑出——前方必须无阻挡',
+            tut3: '拖动任意处旋转方块',
+            perfect: '零阻挡——完美一局',
+            progress: '已剥离',
+          },
+        };
+
+        let lang = 'en';
+
+        function detectLang() {
+          try {
+            const nav = navigator.language || '';
+            if (/^zh/i.test(nav)) return 'zh-Hans';
+          } catch {}
+          return 'en';
+        }
+
+        function setLang(l) {
+          lang = STRINGS[l] ? l : 'en';
+        }
+
+        function getLang() {
+          return lang;
+        }
+
+        function t(key) {
+          return STRINGS[lang][key] ?? STRINGS.en[key] ?? key;
+        }
+
+        return { STRINGS, detectLang, setLang, getLang, t };
+      })();
+
+      /* =====================================================================
+       * AudioSFX — procedural Web Audio foley synthesizer (audio.js)
+       * ===================================================================== */
+      const AudioSFX = (() => {
+        let ctx = null;
+        let master = null;
+        let enabled = true;
+        let noiseCache = null;
+        const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+
+        function setSound(on) { enabled = on; }
+        function soundOn() { return enabled; }
+
+        function unlock() {
+          if (ctx) {
+            if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+            return;
+          }
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            ctx = new AudioCtx();
+            master = ctx.createGain();
+            master.gain.value = 0.5;
+            master.connect(ctx.destination);
+          } catch {
+            ctx = null;
+          }
+        }
+
+        function env(gainNode, startTime, attack, peak, decay) {
+          gainNode.gain.setValueAtTime(0.0001, startTime);
+          gainNode.gain.linearRampToValueAtTime(peak, startTime + attack);
+          gainNode.gain.exponentialRampToValueAtTime(0.0001, startTime + attack + decay);
+        }
+
+        function getNoiseBuf() {
+          const buf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+          return buf;
+        }
+
+        function slide(len = 6) {
+          if (!ctx || !enabled) return;
+          const now = ctx.currentTime;
+          noiseCache = noiseCache || getNoiseBuf();
+
+          const src = ctx.createBufferSource();
+          src.buffer = noiseCache;
+          src.loop = true;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.Q.value = 1.2;
+          const dur = Math.min(0.5, 0.25 + len * 0.02);
+          filter.frequency.setValueAtTime(900, now);
+          filter.frequency.exponentialRampToValueAtTime(2600, now + dur);
+          const g = ctx.createGain();
+          env(g, now, 0.02, 0.5, dur);
+          src.connect(filter).connect(g).connect(master);
+          src.start(now);
+          src.stop(now + dur + 0.1);
+
+          const osc = ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(240 + len * 14, now);
+          osc.frequency.exponentialRampToValueAtTime(720 + len * 20, now + dur);
+          const g2 = ctx.createGain();
+          env(g2, now, 0.03, 0.06, dur);
+          osc.connect(g2).connect(master);
+          osc.start(now);
+          osc.stop(now + dur + 0.1);
+        }
+
+        function thunk() {
+          if (!ctx || !enabled) return;
+          const now = ctx.currentTime;
+          for (const [delay, freq, peak] of [[0, 130, 0.5], [0.07, 96, 0.3]]) {
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + delay);
+            osc.frequency.exponentialRampToValueAtTime(freq * 0.6, now + delay + 0.09);
+            const g = ctx.createGain();
+            env(g, now + delay, 0.004, peak, 0.11);
+            osc.connect(g).connect(master);
+            osc.start(now + delay);
+            osc.stop(now + delay + 0.16);
+          }
+        }
+
+        function plink(combo = 0) {
+          if (!ctx || !enabled) return;
+          const now = ctx.currentTime;
+          const freq = SCALE[Math.min(combo, SCALE.length - 1)];
+          const osc = ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.value = freq;
+          const g = ctx.createGain();
+          env(g, now, 0.005, 0.22, 0.28);
+          osc.connect(g).connect(master);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        }
+
+        function reveal() {
+          if (!ctx || !enabled) return;
+          const now = ctx.currentTime;
+          [261.63, 329.63, 392].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            const g = ctx.createGain();
+            env(g, now + i * 0.05, 0.05, 0.16, 0.9);
+            osc.connect(g).connect(master);
+            osc.start(now + i * 0.05);
+            osc.stop(now + 1.3);
+          });
+        }
+
+        function fanfare() {
+          if (!ctx || !enabled) return;
+          const now = ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            osc.type = i < 3 ? 'triangle' : 'sine';
+            osc.frequency.value = freq;
+            const g = ctx.createGain();
+            env(g, now + i * 0.09, 0.01, 0.2, 0.5);
+            osc.connect(g).connect(master);
+            osc.start(now + i * 0.09);
+            osc.stop(now + i * 0.09 + 0.6);
+          });
+        }
+
+        function click() {
+          if (!ctx || !enabled) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          osc.type = 'square';
+          osc.frequency.value = 880;
+          const g = ctx.createGain();
+          env(g, now, 0.002, 0.06, 0.05);
+          osc.connect(g).connect(master);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+
+        return { setSound, soundOn, unlock, slide, thunk, plink, reveal, fanfare, click };
+      })();
+
+      /* =====================================================================
+       * CubeRenderer — Three.js 3D paper cube, ribbons & animations (render.js)
+       * ===================================================================== */
+      const { arrivalDir, departureDir, faceletCenter, axisOf, neg, step } = Geom;
+
+      const SHELL_PALETTES = [
+        ['#151515', '#7d4c2e', '#f3af50', '#e1953d'],
+        ['#141d2b', '#2f6f6a', '#7cc2b6', '#4c86a8'],
+        ['#1a1013', '#7c3a55', '#d0796f', '#9a5344'],
+      ];
+
+      const PAPER = '#ecf4f9';
+      const PAPER_LINE = '#e6eef5';
+      const PAPER_EDGE = '#c2d2de';
+      const GHOST_INK = ['#d9e0e6', '#e3e9ee'];
+      const RIM = 0x9db1c0;
+      const FLASH = 0xe04a2f;
+
+      const REST_POSE = { x: 0.345, y: 0.435, z: -0.03 };
+      const CENTER_LIFT = 0.2;
+      const CENTER_NUDGE_X = 0.036;
+      const RIBBON_W = 0.265;
+      const INK_T = 0.05;
+      const SIDE_MIX = 0.9;
+      const HEAD_W = 0.755;
+      const HEAD_TIP = 0.505;
+      const HEAD_BACK = 0.115;
+      const SEAM = 0.02;
+
+      function bandColor(shellIdx, band) {
+        const pal = SHELL_PALETTES[shellIdx % SHELL_PALETTES.length];
+        const idx = band === 0 ? 0 : 1 + ((band - 1) % (pal.length - 1));
+        return pal[idx];
+      }
+
+      const toVec3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+      const eqCell = (a, b) => a.c[0] === b.c[0] && a.c[1] === b.c[1] && a.c[2] === b.c[2];
+
+      function pushSlab(out, center, uDir, vDir, nDir, halfU, halfV, thick, topCol, sideCol) {
+        const { pos, col, nor } = out;
+        const top = [
+          center.clone().addScaledVector(uDir, -halfU).addScaledVector(vDir, -halfV),
+          center.clone().addScaledVector(uDir, halfU).addScaledVector(vDir, -halfV),
+          center.clone().addScaledVector(uDir, halfU).addScaledVector(vDir, halfV),
+          center.clone().addScaledVector(uDir, -halfU).addScaledVector(vDir, halfV),
+        ];
+        const bot = top.map((p) => p.clone().addScaledVector(nDir, -thick));
+        const quad = (a, b, c, d, color, normal) => {
+          for (const v of [a, b, c, a, c, d]) {
+            pos.push(v.x, v.y, v.z);
+            col.push(color.r, color.g, color.b);
+            nor.push(normal.x, normal.y, normal.z);
+          }
+        };
+        quad(top[0], top[1], top[2], top[3], topCol, nDir);
+        quad(bot[0], bot[1], top[1], top[0], sideCol, vDir.clone().negate());
+        quad(bot[1], bot[2], top[2], top[1], sideCol, uDir);
+        quad(bot[2], bot[3], top[3], top[2], sideCol, vDir);
+        quad(bot[3], bot[0], top[0], top[3], sideCol, uDir.clone().negate());
+      }
+
+      function pushArrow(out, center, fwd, nDir, scale, thick, topCol, sideCol) {
+        const { pos, col, nor } = out;
+        const side = new THREE.Vector3().crossVectors(nDir, fwd).normalize();
+        const tip = center.clone().addScaledVector(fwd, HEAD_TIP * scale);
+        const left = center.clone()
+          .addScaledVector(fwd, -HEAD_BACK * scale)
+          .addScaledVector(side, (HEAD_W / 2) * scale);
+        const right = center.clone()
+          .addScaledVector(fwd, -HEAD_BACK * scale)
+          .addScaledVector(side, -(HEAD_W / 2) * scale);
+        const bot = [tip, left, right].map((p) => p.clone().addScaledVector(nDir, -thick));
+
+        const tri = (a, b, c, color, normal) => {
+          for (const v of [a, b, c]) {
+            pos.push(v.x, v.y, v.z);
+            col.push(color.r, color.g, color.b);
+            nor.push(normal.x, normal.y, normal.z);
+          }
+        };
+        const quad = (a, b, c, d, color, normal) => {
+          tri(a, b, c, color, normal);
+          tri(a, c, d, color, normal);
+        };
+
+        tri(tip, left, right, topCol, nDir);
+        const nL = new THREE.Vector3().subVectors(left, tip).cross(nDir).normalize().negate();
+        const nR = new THREE.Vector3().subVectors(tip, right).cross(nDir).normalize().negate();
+        quad(bot[0], bot[1], left, tip, sideCol, nL);
+        quad(bot[2], bot[0], tip, right, sideCol, nR);
+        quad(bot[1], bot[2], right, left, sideCol, fwd.clone().negate());
+      }
+
+      function buildStripArrays(strip, N, opts = {}) {
+        const {
+          lift = 0, color = '#151515', arrow = true,
+          widthMul = 1, sideMix = SIDE_MIX,
+        } = opts;
+        const out = { pos: [], col: [], nor: [] };
+        const cellSize = 2 / N;
+        const halfW = (RIBBON_W * widthMul * cellSize) / 2;
+        const thick = Math.min(INK_T * cellSize, lift * 0.5) || INK_T * cellSize;
+        const topCol = new THREE.Color(color);
+        const sideCol = topCol.clone().multiplyScalar(sideMix);
+        const cells = strip.cells;
+
+        for (let i = 0; i < cells.length; i++) {
+          const cell = cells[i];
+          const nVec = toVec3(cell.n);
+          const center = toVec3(faceletCenter(cell, N, lift));
+          const arms = [];
+          if (i > 0) arms.push([neg(arrivalDir(cells[i - 1], cell)), eqCell(cells[i - 1], cell)]);
+          if (i < cells.length - 1) arms.push([departureDir(cell, cells[i + 1]), eqCell(cell, cells[i + 1])]);
+
+          const ax = axisOf(cell.n);
+          const uVec = toVec3(ax === 0 ? [0, 1, 0] : [1, 0, 0]);
+          const vVec = new THREE.Vector3().crossVectors(nVec, uVec).normalize();
+          pushSlab(out, center, uVec, vVec, nVec, halfW, halfW, thick, topCol, sideCol);
+
+          for (const [dir, folded] of arms) {
+            const dVec = toVec3(dir);
+            const reach = cellSize / 2 + (folded ? lift : SEAM * cellSize);
+            const armHalf = (reach - halfW) / 2;
+            if (armHalf <= 0) continue;
+            const armCenter = center.clone().addScaledVector(dVec, halfW + armHalf);
+            const armSide = new THREE.Vector3().crossVectors(nVec, dVec).normalize();
+            pushSlab(out, armCenter, dVec, armSide, nVec, armHalf, halfW, thick, topCol, sideCol);
+          }
+
+          if (arrow && i === cells.length - 1 && cells.length > 1) {
+            const fwd = toVec3(arrivalDir(cells[i - 1], cell));
+            pushArrow(
+              out,
+              center.clone().addScaledVector(nVec, thick * 0.12),
+              fwd, nVec, cellSize, thick, topCol, sideCol
+            );
+          }
+        }
+        return out;
+      }
+
+      function arraysToGeometry(arrays) {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(arrays.pos, 3));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(arrays.col, 3));
+        geo.setAttribute('normal', new THREE.Float32BufferAttribute(arrays.nor, 3));
+        return geo;
+      }
+
+      function makeSink(maxVerts) {
+        const makeAttr = (arr) => ({
+          a: arr,
+          i: 0,
+          push(x, y, z) {
+            const idx = this.i;
+            if (idx + 3 > arr.length) return;
+            arr[idx] = x;
+            arr[idx + 1] = y;
+            arr[idx + 2] = z;
+            this.i = idx + 3;
+          },
+        });
+        const pos = makeAttr(new Float32Array(maxVerts * 3));
+        const col = makeAttr(new Float32Array(maxVerts * 3));
+        const nor = makeAttr(new Float32Array(maxVerts * 3));
+        return {
+          pos, col, nor,
+          reset() { pos.i = 0; col.i = 0; nor.i = 0; },
+          count() { return pos.i / 3; },
+        };
+      }
+
+      function buildRail(cells, N, lift) {
+        const cellSize = 2 / N;
+        const pts = [];
+        const segN = [];
+        const idx = [];
+        for (let i = 0; i < cells.length; i++) {
+          const cell = cells[i];
+          idx.push(pts.length);
+          pts.push(toVec3(faceletCenter(cell, N, lift)));
+          const nxt = cells[i + 1];
+          if (!nxt) break;
+          if (eqCell(cell, nxt)) {
+            const dir = toVec3(departureDir(cell, nxt));
+            pts.push(pts[pts.length - 1].clone().addScaledVector(dir, cellSize / 2 + lift));
+            segN.push(toVec3(cell.n), toVec3(nxt.n));
+          } else {
+            segN.push(toVec3(cell.n));
+          }
+        }
+        return { pts, segN, idx };
+      }
+
+      function finishRail(rail) {
+        const { pts, segN } = rail;
+        const cum = [0];
+        for (let i = 1; i < pts.length; i++) {
+          cum.push(cum[i - 1] + pts[i].distanceTo(pts[i - 1]));
+        }
+        rail.cum = cum;
+        rail.len = cum[cum.length - 1];
+        rail.vn = pts.map((_, i) => {
+          const n0 = segN[i - 1];
+          const n1 = segN[i];
+          if (!n0) return n1.clone();
+          if (!n1) return n0.clone();
+          return n0.clone().add(n1).normalize();
+        });
+        return rail;
+      }
+
+      function railSamples(rail, s0, s1, out) {
+        out.length = 0;
+        const { pts, segN, cum } = rail;
+        const lastSeg = cum.length - 1;
+        s0 = Math.max(s0, 0);
+        s1 = Math.min(s1, rail.len);
+        if (s1 - s0 < 0.000001) return out;
+
+        const segAt = (s) => {
+          let i = 0;
+          while (i < lastSeg - 1 && cum[i + 1] <= s) i++;
+          return i;
+        };
+        const dirAt = (i) => pts[i + 1].clone().sub(pts[i]).normalize();
+        const lerpAt = (i, s) =>
+          pts[i].clone().lerp(pts[i + 1], (s - cum[i]) / Math.max(cum[i + 1] - cum[i], 1e-9));
+
+        const i0 = segAt(s0);
+        const i1 = segAt(s1);
+        const d0 = dirAt(i0);
+        out.push({
+          p: lerpAt(i0, s0),
+          perp: new THREE.Vector3().crossVectors(segN[i0], d0),
+          n: segN[i0].clone(),
+          sc: 1,
+          d: d0,
+        });
+
+        for (let i = i0 + 1; i <= i1; i++) {
+          if (cum[i] <= s0 + 0.000001 || cum[i] >= s1 - 0.000001) continue;
+          const prevD = dirAt(i - 1);
+          const nextD = dirAt(i);
+          const p0 = new THREE.Vector3().crossVectors(segN[i - 1], prevD);
+          const p1 = new THREE.Vector3().crossVectors(segN[i], nextD);
+          let perp = p0;
+          let sc = 1;
+          const bis = p0.clone().add(p1);
+          if (bis.lengthSq() > 1e-8) {
+            bis.normalize();
+            const dot = bis.dot(p0);
+            if (dot > 0.25) {
+              perp = bis;
+              sc = Math.min(1 / dot, 2.6);
+            }
+          }
+          out.push({ p: pts[i].clone(), perp, n: rail.vn[i], sc, d: nextD });
+        }
+
+        const d1 = dirAt(i1);
+        out.push({
+          p: lerpAt(i1, s1),
+          perp: new THREE.Vector3().crossVectors(segN[i1], d1),
+          n: segN[i1].clone(),
+          sc: 1,
+          d: d1,
+        });
+        return out;
+      }
+
+      function emitRibbon(sink, samples, halfW, thick, topCol, sideCol) {
+        const count = samples.length;
+        if (count < 2) return;
+        const { pos, col, nor } = sink;
+        const tri = (a, b, c, color, normal) => {
+          for (const v of [a, b, c]) {
+            pos.push(v.x, v.y, v.z);
+            col.push(color.r, color.g, color.b);
+            nor.push(normal.x, normal.y, normal.z);
+          }
+        };
+        const topL = [];
+        const topR = [];
+        const botL = [];
+        const botR = [];
+        for (const smp of samples) {
+          const off = smp.perp.clone().multiplyScalar(halfW * smp.sc);
+          const l = smp.p.clone().add(off);
+          const r = smp.p.clone().sub(off);
+          topL.push(l);
+          topR.push(r);
+          botL.push(l.clone().addScaledVector(smp.n, -thick));
+          botR.push(r.clone().addScaledVector(smp.n, -thick));
+        }
+        for (let i = 0; i + 1 < count; i++) {
+          const n = samples[i].n;
+          const p = samples[i].perp;
+          const negP = p.clone().negate();
+          tri(topL[i], topR[i], topR[i + 1], topCol, n);
+          tri(topL[i], topR[i + 1], topL[i + 1], topCol, n);
+          tri(botL[i], topL[i], topL[i + 1], sideCol, p);
+          tri(botL[i], topL[i + 1], botL[i + 1], sideCol, p);
+          tri(botR[i], topR[i + 1], topR[i], sideCol, negP);
+          tri(botR[i], botR[i + 1], topR[i + 1], sideCol, negP);
+        }
+      }
+
+      function easeOutQuad(t) { return 1 - (1 - t) * (1 - t); }
+      function easeOutBack(t) {
+        const c1 = 1.70158;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      }
+      function easeOutElastic(t) {
+        const c4 = (2 * Math.PI) / 3;
+        return t === 0 ? 0 : t === 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * c4) + 1;
+      }
+
+      function detectSoftwareWebGL() {
+        try {
+          const c = document.createElement('canvas');
+          const gl = c.getContext('webgl2') || c.getContext('webgl');
+          if (!gl) return false;
+          const ext = gl.getExtension('WEBGL_debug_renderer_info');
+          const r = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '') : '';
+          return /swiftshader|llvmpipe|software/i.test(r);
+        } catch {
+          return false;
+        }
+      }
+
+      class CubeRenderer {
+        constructor(canvas) {
+          this.canvas = canvas;
+          this.isSoftwareGl = detectSoftwareWebGL();
+          this.renderer = new THREE.WebGLRenderer({
+            canvas,
+            antialias: !this.isSoftwareGl,
+            alpha: true,
+          });
+          this.renderer.setPixelRatio(
+            this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2)
+          );
+          this.scene = new THREE.Scene();
+          this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
+          this.camDist = 5;
+          this.camera.position.set(0, 0, this.camDist);
+
+          const pi = Math.PI;
+          this.scene.add(new THREE.AmbientLight(0xffffff, 0.617 * pi));
+          const dirLight = new THREE.DirectionalLight(0xffffff, 0.597 * pi);
+          dirLight.position.set(0.357, 0.573, 0.737).multiplyScalar(10);
+          this.scene.add(dirLight);
+
+          this._buildContactShadow();
+          this.group = new THREE.Group();
+          this.scene.add(this.group);
+
+          this.activeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+          this.dimMat = new THREE.MeshLambertMaterial({
+            vertexColors: true, transparent: true, opacity: 1,
+          });
+          this.flashMat = new THREE.MeshBasicMaterial({ color: FLASH });
+          this.hintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+          this.stripMeshes = new Map();
+          this.dimMeshes = [];
+          this.anims = [];
+          this.flying = [];
+          this.bounceRigs = [];
+          this.particles = null;
+          this._initParticles();
+          this.onResize();
+        }
+
+        onResize() {
+          const w = this.canvas.clientWidth || window.innerWidth;
+          const h = this.canvas.clientHeight || window.innerHeight;
+          this.renderer.setSize(w, h, false);
+          this.camera.aspect = w / h;
+
+          const halfExtent = 2.03;
+          const fovRad = (this.camera.fov * Math.PI) / 180;
+          const distV = halfExtent / Math.tan(fovRad / 2);
+          const hfov = 2 * Math.atan(Math.tan(fovRad / 2) * this.camera.aspect);
+          const distH = halfExtent / Math.tan(hfov / 2);
+          this.baseDist = Math.max(distV, distH);
+          this.camDist = Math.min(Math.max(this.camDist, this.baseDist * 0.55), this.baseDist * 1.35);
+          if (!this._zoomed) this.camDist = this.baseDist;
+          this._applyCam();
+          this.camera.updateProjectionMatrix();
+        }
+
+        _applyCam() {
+          const fovRad = (this.camera.fov * Math.PI) / 180;
+          const halfH = Math.tan(fovRad / 2) * this.camDist;
+          const halfW = halfH * this.camera.aspect;
+          this.camera.position.set(CENTER_NUDGE_X * halfW, -CENTER_LIFT * halfH, this.camDist);
+        }
+
+        zoomBy(factor) {
+          this._zoomed = true;
+          this.camDist = Math.min(
+            Math.max(this.camDist * factor, this.baseDist * 0.55),
+            this.baseDist * 1.35
+          );
+          this._applyCam();
+        }
+
+        _buildContactShadow() {
+          const size = 256;
+          const c = document.createElement('canvas');
+          c.width = c.height = size;
+          const ctx = c.getContext('2d');
+          const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+          grad.addColorStop(0, 'rgba(40,62,80,0.95)');
+          grad.addColorStop(0.42, 'rgba(40,62,80,0.52)');
+          grad.addColorStop(0.72, 'rgba(40,62,80,0.15)');
+          grad.addColorStop(1, 'rgba(40,62,80,0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, size, size);
+
+          const tex = new THREE.CanvasTexture(c);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          const mat = new THREE.MeshBasicMaterial({
+            map: tex, transparent: true, opacity: 0.2,
+            depthWrite: false, toneMapped: false,
+          });
+          this.shadow = new THREE.Mesh(new THREE.PlaneGeometry(3, 0.88), mat);
+          this.shadow.position.set(0.05, -1.41, 0);
+          this.shadow.renderOrder = -1;
+          this.scene.add(this.shadow);
+        }
+
+        loadLevel(level) {
+          for (const rig of this.bounceRigs.slice()) rig.clear();
+          this.bounceRigs = [];
+          for (const mesh of this.stripMeshes.values()) this._dispose(mesh);
+          this.stripMeshes.clear();
+          for (const mesh of this.dimMeshes) this._dispose(mesh);
+          this.dimMeshes = [];
+          for (const rig of this.flying) this._endFlight(rig, false);
+          this.flying = [];
+          this.anims = [];
+          if (this.cubeMesh) {
+            this._dispose(this.cubeMesh);
+            this.cubeMesh = null;
+          }
+
+          this.level = level;
+          this.N = level.N;
+          this.activeShell = 0;
+          this._buildPaperCube(level.N);
+          this._buildActiveShell(0);
+          for (let i = 1; i < level.shells.length; i++) this._buildDimShell(i);
+          this.setRestPose();
+          this.group.scale.setScalar(1);
+        }
+
+        setRestPose(pose = REST_POSE) {
+          this.group.quaternion.set(0, 0, 0, 1);
+          this.group.rotation.set(pose.x, pose.y, pose.z);
+        }
+
+        _lift(shellDelta) {
+          const s = 2 / this.N;
+          return shellDelta === 0 ? 0.075 * s : shellDelta === 1 ? 0.042 * s : 0.02 * s;
+        }
+
+        _buildPaperCube(N) {
+          const c = document.createElement('canvas');
+          c.width = c.height = 512;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = PAPER;
+          ctx.fillRect(0, 0, 512, 512);
+          ctx.strokeStyle = PAPER_LINE;
+          ctx.lineWidth = 1;
+
+          const stepPx = 512 / N;
+          for (let i = 1; i < N; i++) {
+            ctx.beginPath();
+            ctx.moveTo(i * stepPx + 0.5, 0);
+            ctx.lineTo(i * stepPx + 0.5, 512);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(0, i * stepPx + 0.5);
+            ctx.lineTo(512, i * stepPx + 0.5);
+            ctx.stroke();
+          }
+
+          const aoW = Math.round(512 * 0.062);
+          const shadeEdge = (x0, y0, x1, y1, w, h) => {
+            const g = ctx.createLinearGradient(x0, y0, x1, y1);
+            g.addColorStop(0, 'rgba(60,86,108,0.100)');
+            g.addColorStop(0.55, 'rgba(60,86,108,0.028)');
+            g.addColorStop(1, 'rgba(60,86,108,0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(Math.min(x0, x1), Math.min(y0, y1), w, h);
+          };
+          shadeEdge(0, 0, aoW, 0, aoW, 512);
+          shadeEdge(512, 0, 512 - aoW, 0, aoW, 512);
+          shadeEdge(0, 0, 0, aoW, 512, aoW);
+          shadeEdge(0, 512, 0, 512 - aoW, 512, aoW);
+
+          ctx.strokeStyle = PAPER_EDGE;
+          ctx.lineWidth = 4;
+          ctx.strokeRect(2, 2, 508, 508);
+
+          const tex = new THREE.CanvasTexture(c);
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.anisotropy = Math.min(16, this.renderer.capabilities.getMaxAnisotropy());
+          const mat = new THREE.MeshLambertMaterial({ map: tex });
+          this.cubeMesh = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), mat);
+          this.group.add(this.cubeMesh);
+
+          const rim = new THREE.Mesh(
+            new THREE.BoxGeometry(2, 2, 2),
+            new THREE.MeshBasicMaterial({
+              color: RIM, side: THREE.BackSide, toneMapped: false,
+            })
+          );
+          rim.scale.setScalar(1.005);
+          this.cubeMesh.add(rim);
+        }
+
+        _buildActiveShell(shellIdx) {
+          const shell = this.level.shells[shellIdx];
+          for (const strip of shell.strips) {
+            const arrays = buildStripArrays(strip, this.N, {
+              lift: this._lift(0),
+              color: bandColor(shellIdx, strip.band),
+            });
+            const mesh = new THREE.Mesh(arraysToGeometry(arrays), this.activeMat);
+            mesh.userData.stripId = strip.id;
+            mesh.userData.strip = strip;
+            this.group.add(mesh);
+            this.stripMeshes.set(strip.id, mesh);
+          }
+        }
+
+        _buildDimShell(shellIdx) {
+          const shell = this.level.shells[shellIdx];
+          const depth = shellIdx - this.activeShell;
+          const merged = { pos: [], col: [], nor: [] };
+          const ink = GHOST_INK[Math.min(depth, GHOST_INK.length) - 1] || GHOST_INK[GHOST_INK.length - 1];
+          for (const strip of shell.strips) {
+            const arr = buildStripArrays(strip, this.N, {
+              lift: this._lift(Math.min(depth, 2)),
+              color: ink,
+              arrow: false,
+              widthMul: 0.72,
+              sideMix: 0.97,
+            });
+            merged.pos.push(...arr.pos);
+            merged.col.push(...arr.col);
+            merged.nor.push(...arr.nor);
+          }
+          const mesh = new THREE.Mesh(arraysToGeometry(merged), this.dimMat.clone());
+          mesh.userData.shellIdx = shellIdx;
+          this.group.add(mesh);
+          this.dimMeshes.push(mesh);
+        }
+
+        revealShell(shellIdx, onDone) {
+          const ghost = this.dimMeshes.find((m) => m.userData.shellIdx === shellIdx);
+          this.activeShell = shellIdx;
+          this._buildActiveShell(shellIdx);
+          for (const m of this.stripMeshes.values()) m.scale.setScalar(0.985);
+
+          const rebuildDeeper = () => {
+            for (const m of this.dimMeshes.slice()) {
+              if (m.userData.shellIdx > shellIdx) {
+                const idx = m.userData.shellIdx;
+                this._dispose(m);
+                this.dimMeshes = this.dimMeshes.filter((d) => d !== m);
+                this._buildDimShell(idx);
+              }
+            }
+          };
+
+          this.anims.push({
+            t: 0,
+            dur: 0.7,
+            tick: (u) => {
+              if (ghost) ghost.material.opacity = 1 - u;
+              const s = 0.985 + 0.015 * easeOutBack(u);
+              for (const m of this.stripMeshes.values()) m.scale.setScalar(s);
+              this.group.scale.setScalar(1 + 0.03 * Math.sin(u * Math.PI));
+            },
+            done: () => {
+              if (ghost) {
+                this._dispose(ghost);
+                this.dimMeshes = this.dimMeshes.filter((d) => d !== ghost);
+              }
+              this.group.scale.setScalar(1);
+              for (const m of this.stripMeshes.values()) m.scale.setScalar(1);
+              rebuildDeeper();
+              if (onDone) onDone();
+            },
+          });
+        }
+
+        _makeRig(cells, headCellIdx, color, stripId) {
+          const N = this.N;
+          const cellSize = 2 / N;
+          const lift = this._lift(0);
+          const rail = buildRail(cells, N, lift);
+          const dir0 = rail.pts[1].clone().sub(rail.pts[0]).normalize();
+          rail.pts.unshift(rail.pts[0].clone().addScaledVector(dir0, -1.5 * cellSize));
+          rail.segN.unshift(rail.segN[0].clone());
+          for (let i = 0; i < rail.idx.length; i++) rail.idx[i] += 1;
+          const top = new THREE.Color(color);
+          return {
+            rail, s: cellSize, stripId,
+            t3: INK_T * cellSize, top, side: top.clone().multiplyScalar(SIDE_MIX),
+            prog: 0, wScale: 1, smp: [], sink: makeSink(2048), headCellIdx,
+          };
+        }
+
+        _armRig(rig) {
+          finishRail(rig.rail);
+          rig.tailArc = rig.rail.cum[rig.rail.idx[0]];
+          rig.headArc = rig.rail.cum[rig.rail.idx[rig.headCellIdx]];
+          const sink = rig.sink;
+          const geo = new THREE.BufferGeometry();
+          for (const [name, buf] of [['position', sink.pos], ['color', sink.col], ['normal', sink.nor]]) {
+            const attr = new THREE.BufferAttribute(buf.a, 3);
+            attr.setUsage(THREE.DynamicDrawUsage);
+            geo.setAttribute(name, attr);
+          }
+          geo.setDrawRange(0, 0);
+          rig.mat = new THREE.MeshLambertMaterial({
+            vertexColors: true, transparent: true, opacity: 1,
+          });
+          rig.mesh = new THREE.Mesh(geo, rig.mat);
+          rig.mesh.frustumCulled = false;
+          if (rig.stripId !== undefined) rig.mesh.userData.stripId = rig.stripId;
+          this.group.add(rig.mesh);
+          this._drawRig(rig);
+          return rig;
+        }
+
+        _drawRig(rig) {
+          const s = rig.s;
+          const halfW = RIBBON_W * 0.5 * s * rig.wScale;
+          const s0 = rig.tailArc + rig.prog - RIBBON_W * 0.5 * s;
+          const s1 = rig.headArc + rig.prog;
+          const samples = railSamples(rig.rail, s0, s1, rig.smp);
+          const sink = rig.sink;
+          sink.reset();
+          if (samples.length >= 2) {
+            emitRibbon(sink, samples, halfW, rig.t3, rig.top, rig.side);
+            const tip = samples[samples.length - 1];
+            pushArrow(
+              sink,
+              tip.p.clone().addScaledVector(tip.n, rig.t3 * 0.12),
+              tip.d, tip.n, s * rig.wScale, rig.t3, rig.top, rig.side
+            );
+          }
+          const geo = rig.mesh.geometry;
+          geo.attributes.position.needsUpdate = true;
+          geo.attributes.color.needsUpdate = true;
+          geo.attributes.normal.needsUpdate = true;
+          geo.setDrawRange(0, sink.count());
+        }
+
+        _killRig(rig) {
+          this.group.remove(rig.mesh);
+          rig.mesh.geometry.dispose();
+          rig.mat.dispose();
+        }
+
+        rebuildActive() {
+          for (const rig of this.bounceRigs.slice()) if (rig.clear) rig.clear();
+          for (const rig of this.flying.slice()) {
+            this.flying = this.flying.filter((f) => f !== rig);
+            this._killRig(rig);
+          }
+          for (const mesh of this.stripMeshes.values()) this._dispose(mesh);
+          this.stripMeshes.clear();
+          this._buildActiveShell(this.activeShell);
+        }
+
+        celebrationSpin(dur) {
+          const baseQ = this.group.quaternion.clone();
+          const qY = new THREE.Quaternion();
+          const qX = new THREE.Quaternion();
+          const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+          this.anims.push({
+            t: 0,
+            dur,
+            tick: (u) => {
+              qY.setFromAxisAngle(new THREE.Vector3(0, 1, 0), easeInOutCubic(u) * Math.PI * 2);
+              qX.setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.sin(u * Math.PI) * 0.22);
+              this.group.quaternion.copy(qY).multiply(qX).multiply(baseQ);
+            },
+            done: () => {
+              this.group.quaternion.copy(baseQ);
+            },
+          });
+        }
+
+        fly(strip, res, onDone, opts = {}) {
+          for (const rig of this.bounceRigs.slice()) {
+            if (rig.mesh.userData.stripId === strip.id) rig.clear();
+          }
+          const mesh = this.stripMeshes.get(strip.id);
+          if (mesh) {
+            this._dispose(mesh);
+            this.stripMeshes.delete(strip.id);
+          }
+          const cellSize = 2 / this.N;
+          const bodyLen = strip.cells.length;
+          const allCells = strip.cells.concat(res.ray);
+          const rig = this._makeRig(allCells, bodyLen - 1, bandColor(this.activeShell, strip.band));
+          const rail = rig.rail;
+          const lastIdx = rail.idx[allCells.length - 1];
+          const exitPt = rail.pts[lastIdx].clone();
+          const exitNormal = toVec3(res.exitCell.n);
+          const exitDir = toVec3(res.exitDir);
+          for (let i = 1; i <= bodyLen + res.ray.length + 6; i++) {
+            rail.pts.push(
+              exitPt.clone()
+                .addScaledVector(exitDir, i * cellSize)
+                .addScaledVector(exitNormal, i * i * cellSize * 0.02)
+            );
+            rail.segN.push(exitNormal.clone());
+          }
+          this._armRig(rig);
+          const exitArc = rail.cum[lastIdx];
+          rig.exitArc = exitArc;
+          rig.lipArc = exitArc + cellSize * 0.5;
+          rig.fadeSpan = cellSize * 6;
+          const tailStart = rig.tailArc - RIBBON_W * 0.5 * cellSize;
+          rig.progEnd = rig.lipArc + rig.fadeSpan - tailStart;
+          rig.ant = opts.quick ? 0 : 0.11 * cellSize;
+          rig.antDur = opts.quick ? 0 : 0.06;
+          rig.dur = Math.min(Math.max(0.3 + 0.018 * (rig.progEnd / cellSize), 0.42), 0.66);
+          if (opts.quick) rig.dur *= 0.45;
+          rig.t = 0;
+          rig.done = onDone;
+          rig.burstP = exitPt.clone().addScaledVector(exitDir, cellSize * 0.5);
+          this.flying.push(rig);
+        }
+
+        _endFlight(rig, runCallback = true) {
+          this._killRig(rig);
+          if (runCallback && rig.done) rig.done();
+        }
+
+        bounce(stripId, blockerId) {
+          const mesh = this.stripMeshes.get(stripId);
+          if (mesh && !mesh.userData.bouncing) {
+            const strip = mesh.userData.strip;
+            const len = strip.cells.length;
+            const cellSize = 2 / this.N;
+            const cells = strip.cells.slice();
+            let cur = cells[len - 1];
+            let dir = arrivalDir(strip.cells[len - 2], cur);
+            for (let i = 0; i < 2; i++) {
+              const nxt = step(cur, dir, this.N);
+              cells.push(nxt.cell);
+              cur = nxt.cell;
+              dir = nxt.d;
+            }
+            const rig = this._makeRig(cells, len - 1, bandColor(this.activeShell, strip.band), stripId);
+            this._armRig(rig);
+            this.bounceRigs.push(rig);
+            mesh.visible = false;
+            mesh.userData.bouncing = true;
+            const clear = () => {
+              this.bounceRigs = this.bounceRigs.filter((r) => r !== rig);
+              this._killRig(rig);
+              mesh.visible = true;
+              mesh.userData.bouncing = false;
+            };
+            rig.clear = clear;
+            this.anims.push({
+              t: 0,
+              dur: 0.32,
+              tick: (u) => {
+                const k = u < 0.3 ? easeOutQuad(u / 0.3) : 1 - easeOutElastic((u - 0.3) / 0.7);
+                rig.prog = 0.2 * cellSize * k;
+                this._drawRig(rig);
+              },
+              done: clear,
+            });
+          }
+          const blockerMesh = this.stripMeshes.get(blockerId);
+          if (blockerMesh && blockerMesh !== mesh) {
+            this.blink(blockerMesh, this.flashMat, 2, 0.36);
+          }
+        }
+
+        blink(mesh, mat, pulses, dur) {
+          const orig = this.activeMat;
+          this.anims.push({
+            t: 0,
+            dur,
+            tick: (u) => {
+              mesh.material = Math.floor(u * pulses * 2) % 2 === 0 ? mat : orig;
+            },
+            done: () => {
+              mesh.material = orig;
+            },
+          });
+        }
+
+        hint(stripId) {
+          const mesh = this.stripMeshes.get(stripId);
+          if (mesh) this.blink(mesh, this.hintMat, 3, 0.7);
+        }
+
+        _initParticles() {
+          const geo = new THREE.BoxGeometry(0.05, 0.014, 0.014);
+          this.particleMat = new THREE.MeshBasicMaterial({
+            color: 0xffffff, transparent: true, opacity: 0.9,
+          });
+          this.particles = new THREE.InstancedMesh(geo, this.particleMat, 200);
+          this.particles.frustumCulled = false;
+          this.pdata = [];
+          const zero = new THREE.Matrix4().makeScale(0, 0, 0);
+          const white = new THREE.Color(1, 1, 1);
+          for (let i = 0; i < 200; i++) {
+            this.particles.setMatrixAt(i, zero);
+            this.particles.setColorAt(i, white);
+            this.pdata.push(null);
+          }
+          this.scene.add(this.particles);
+        }
+
+        burst(origin, color, opts = {}) {
+          const { count = 10, speed = 1, life = 1, world = false } = opts;
+          const pos = world ? origin.clone() : origin.clone().applyQuaternion(this.group.quaternion);
+          const col = color.clone().multiplyScalar(0.85);
+          let spawned = 0;
+          for (let i = 0; i < this.pdata.length && spawned < count; i++) {
+            if (this.pdata[i]) continue;
+            const vel = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5)
+              .normalize()
+              .multiplyScalar((0.6 + Math.random() * 1.2) * speed);
+            this.pdata[i] = {
+              p: pos.clone(), v: vel, t: 0,
+              dur: (0.45 + Math.random() * 0.2) * life,
+              drag: life > 1 ? 0.9 : 1,
+            };
+            this.particles.setColorAt(i, col);
+            spawned++;
+          }
+          if (this.particles.instanceColor) this.particles.instanceColor.needsUpdate = true;
+        }
+
+        fireworks(span = 1.6) {
+          const colors = SHELL_PALETTES[this.activeShell % SHELL_PALETTES.length]
+            .concat(['#e04a2f', '#2d6e69', '#e1953d'])
+            .map((hex) => new THREE.Color(hex));
+          const bursts = 8;
+          for (let i = 0; i < bursts; i++) {
+            this.anims.push({
+              t: 0,
+              dur: (i / bursts) * span + 0.01,
+              tick: () => {},
+              done: () => {
+                const pos = new THREE.Vector3(
+                  Math.random() - 0.5,
+                  Math.random() - 0.35,
+                  Math.random() * 0.5
+                )
+                  .normalize()
+                  .multiplyScalar(1.5 + Math.random() * 0.6);
+                this.burst(pos, colors[i % colors.length], {
+                  count: 18, speed: 2.2, life: 2.2, world: true,
+                });
+              },
+            });
+          }
+        }
+
+        _tickParticles(dt) {
+          const mat = new THREE.Matrix4();
+          let dirty = false;
+          for (let i = 0; i < this.pdata.length; i++) {
+            const p = this.pdata[i];
+            if (!p) continue;
+            dirty = true;
+            p.t += dt;
+            if (p.t >= p.dur) {
+              this.pdata[i] = null;
+              this.particles.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0));
+              continue;
+            }
+            if (p.drag !== 1) p.v.multiplyScalar(Math.pow(p.drag, (dt * 60) / 60 + dt));
+            p.p.addScaledVector(p.v, dt);
+            const s = 1 - p.t / p.dur;
+            mat.makeScale(s, s, s);
+            mat.setPosition(p.p);
+            this.particles.setMatrixAt(i, mat);
+          }
+          if (dirty) this.particles.instanceMatrix.needsUpdate = true;
+        }
+
+        update(dt) {
+          if (this.timeScale !== undefined) dt *= this.timeScale;
+          for (const anim of this.anims.slice()) {
+            anim.t += dt;
+            const u = Math.min(anim.t / anim.dur, 1);
+            anim.tick(u);
+            if (u >= 1) {
+              this.anims = this.anims.filter((a) => a !== anim);
+              if (anim.done) anim.done();
+            }
+          }
+          for (const rig of this.flying.slice()) {
+            rig.t += dt;
+            if (rig.t < rig.antDur) {
+              rig.prog = -rig.ant * easeOutQuad(rig.t / rig.antDur);
+            } else {
+              const u = Math.min((rig.t - rig.antDur) / rig.dur, 1);
+              if (u >= 1) {
+                this.flying = this.flying.filter((f) => f !== rig);
+                this._endFlight(rig);
+                continue;
+              }
+              rig.prog = -rig.ant + (rig.progEnd + rig.ant) * (0.18 * u + 0.82 * u * u);
+            }
+            const tail = rig.tailArc + rig.prog;
+            const fade = Math.min(Math.max((tail - rig.lipArc) / rig.fadeSpan, 0), 1);
+            rig.wScale = 1 - 0.28 * fade;
+            rig.mat.opacity = 1 - fade * fade * fade;
+            if (!rig.bursted && rig.headArc + rig.prog >= rig.lipArc) {
+              rig.bursted = true;
+              this.burst(rig.burstP, rig.top);
+            }
+            this._drawRig(rig);
+          }
+          this._tickParticles(dt);
+        }
+
+        render() {
+          this.renderer.render(this.scene, this.camera);
+        }
+
+        raycast(ndcX, ndcY) {
+          const targets = [...this.stripMeshes.values()].filter((m) => m.visible);
+          for (const rig of this.bounceRigs) targets.push(rig.mesh);
+          if (this.cubeMesh) targets.push(this.cubeMesh);
+          const rc = new THREE.Raycaster();
+          const hitAt = (x, y) => {
+            rc.setFromCamera(new THREE.Vector2(x, y), this.camera);
+            const hits = rc.intersectObjects(targets, false);
+            if (!hits.length) return null;
+            const obj = hits[0].object;
+            return obj === this.cubeMesh ? null : obj.userData.stripId;
+          };
+          const w = this.canvas.clientWidth || 1;
+          const h = this.canvas.clientHeight || 1;
+          const offset = (px, py) => [ndcX + (px / w) * 2, ndcY - (py / h) * 2];
+
+          const direct = hitAt(ndcX, ndcY);
+          if (direct !== null && direct !== undefined) return direct;
+          for (const radius of [8, 14, 20]) {
+            for (let i = 0; i < 8; i++) {
+              const ang = (i / 8) * Math.PI * 2;
+              const [ox, oy] = offset(Math.cos(ang) * radius, Math.sin(ang) * radius);
+              const hit = hitAt(ox, oy);
+              if (hit !== null && hit !== undefined) return hit;
+            }
+          }
+          return null;
+        }
+
+        _dispose(obj) {
+          this.group.remove(obj);
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material && obj.material.map) obj.material.map.dispose();
+          if (obj.material && obj.material !== this.activeMat && obj.material !== this.dimMat) {
+            if (obj.material.dispose) obj.material.dispose();
+          }
+        }
+      }
+
+      /* =====================================================================
+       * Input — pointer drag, pinch/wheel zoom, inertia & tap (input.js)
+       * ===================================================================== */
+      const TAP_MS = 550;
+      const TAP_PX_MOUSE = 9;
+      const TAP_PX_TOUCH = 18;
+
+      class Input {
+        constructor(canvas, renderer, onTap, onFirstGesture) {
+          this.canvas = canvas;
+          this.r = renderer;
+          this.onTap = onTap;
+          this.onFirstGesture = onFirstGesture;
+          this.enabled = true;
+          this.vel = { x: 0, y: 0 };
+          this.lastInputAt = performance.now();
+          this._pointers = new Map();
+          this._pinchDist = 0;
+          this._gestured = false;
+
+          canvas.addEventListener('pointerdown', (e) => this._down(e));
+          canvas.addEventListener('pointermove', (e) => this._move(e));
+          canvas.addEventListener('pointerup', (e) => this._up(e));
+          canvas.addEventListener('pointercancel', (e) => this._cancel(e));
+          canvas.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            this._gesture();
+            this.r.zoomBy(e.deltaY > 0 ? 1.07 : 0.93);
+          }, { passive: false });
+        }
+
+        _gesture() {
+          this.lastInputAt = performance.now();
+          if (!this._gestured) {
+            this._gestured = true;
+            if (this.onFirstGesture) this.onFirstGesture();
+          }
+        }
+
+        _down(e) {
+          this._gesture();
+          try {
+            this.canvas.setPointerCapture(e.pointerId);
+          } catch {}
+          this._pointers.set(e.pointerId, {
+            x: e.clientX, y: e.clientY,
+            x0: e.clientX, y0: e.clientY,
+            t0: performance.now(), moved: 0,
+            touch: e.pointerType === 'touch',
+          });
+          if (this._pointers.size === 2) {
+            const [p1, p2] = [...this._pointers.values()];
+            this._pinchDist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+          }
+          this.vel.x = 0;
+          this.vel.y = 0;
+        }
+
+        _move(e) {
+          const p = this._pointers.get(e.pointerId);
+          if (!p) return;
+          this._gesture();
+          const dx = e.clientX - p.x;
+          const dy = e.clientY - p.y;
+          p.moved += Math.abs(dx) + Math.abs(dy);
+          p.x = e.clientX;
+          p.y = e.clientY;
+          if (this._pointers.size === 2) {
+            const [p1, p2] = [...this._pointers.values()];
+            const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+            if (this._pinchDist > 0) this.r.zoomBy(this._pinchDist / Math.max(dist, 1));
+            this._pinchDist = dist;
+            return;
+          }
+          if (!this.enabled) return;
+          const sens = 0.0052;
+          this._rotate(dx * sens, dy * sens);
+          this.vel.x = dx * sens;
+          this.vel.y = dy * sens;
+        }
+
+        _rotate(yaw, pitch) {
+          const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0, 'XYZ'));
+          this.r.group.quaternion.premultiply(q);
+        }
+
+        _up(e) {
+          const p = this._pointers.get(e.pointerId);
+          this._pointers.delete(e.pointerId);
+          this._pinchDist = 0;
+          if (!p) return;
+          const elapsed = performance.now() - p.t0;
+          const dist = Math.hypot(e.clientX - p.x0, e.clientY - p.y0);
+          const tol = p.touch ? TAP_PX_TOUCH : TAP_PX_MOUSE;
+          if (this.enabled && elapsed < TAP_MS && dist < tol && p.moved < tol * 2.5) {
+            const rect = this.canvas.getBoundingClientRect();
+            const ndcX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            const ndcY = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            this.onTap(ndcX, ndcY);
+            this.vel.x = 0;
+            this.vel.y = 0;
+          }
+        }
+
+        _cancel(e) {
+          this._pointers.delete(e.pointerId);
+          this._pinchDist = 0;
+        }
+
+        update(dt, now) {
+          if (this._pointers.size === 0) {
+            const damp = Math.pow(0.004, dt);
+            this.vel.x *= damp;
+            this.vel.y *= damp;
+            if (Math.abs(this.vel.x) > 0.00001 || Math.abs(this.vel.y) > 0.00001) {
+              this._rotate(this.vel.x, this.vel.y);
+            } else if (now - this.lastInputAt > 5000) {
+              this._rotate(0.0157 * dt, 0);
+            }
+          }
+        }
+      }
+
+      /* =====================================================================
+       * UI — screens, level grid, HUD, toast & clear card (ui.js)
+       * ===================================================================== */
+      const $ = (id) => document.getElementById(id);
+
+      class UI {
+        constructor(handlers) {
+          this.h = handlers;
+          this._toastTimer = 0;
+          $('btnPlay').addEventListener('click', () => { AudioSFX.click(); this.h.onPlay(); });
+          $('btnLevels').addEventListener('click', () => { AudioSFX.click(); this.showLevels(); });
+          $('btnEndless').addEventListener('click', () => { AudioSFX.click(); this.h.onEndless(); });
+          $('btnRandom').addEventListener('click', () => { AudioSFX.click(); this.h.onRandom(); });
+          $('btnDaily').addEventListener('click', () => { AudioSFX.click(); this.h.onDaily(); });
+          $('btnNext').addEventListener('click', () => { AudioSFX.click(); this.h.onNext(); });
+          $('btnReplay').addEventListener('click', () => { AudioSFX.click(); this.h.onReplay(); });
+          $('btnClearMenu').addEventListener('click', () => { AudioSFX.click(); this.h.onMenu(); });
+          $('btnHint').addEventListener('click', () => { AudioSFX.click(); this.h.onHint(); });
+          $('btnMenu').addEventListener('click', () => { AudioSFX.click(); this.h.onMenu(); });
+          $('btnBack').addEventListener('click', () => { AudioSFX.click(); this.showTitle(this._titleState); });
+          $('btnSound').addEventListener('click', () => { AudioSFX.click(); this.h.onSound(); });
+          $('btnLang').addEventListener('click', () => { this.h.onLang(); });
+        }
+
+        applyLang() {
+          const { t, getLang } = I18n;
+          if (this._titleState) {
+            const s = this._titleState;
+            $('btnPlay').textContent = s.lv > 1 ? t('continue_') + ' · ' + s.lv : t('play');
+            $('btnEndless').textContent = s.lv > 12 ? t('endless') : t('endlessLocked');
+            const streak = s.dailyStreak > 1 ? ' 🔥' + s.dailyStreak : '';
+            $('btnDaily').textContent = s.dailyDoneToday
+              ? t('daily') + ' ✓' + streak
+              : t('daily') + streak;
+          }
+          $('btnRandom').textContent = t('random');
+          $('subtitle').textContent = t('subtitle');
+          $('btnLevels').textContent = t('levels');
+          $('btnHint').textContent = t('hint');
+          $('clearTitle').textContent = t('cubeCleared');
+          $('btnNext').textContent = t('next');
+          $('btnReplay').textContent = t('replay');
+          $('btnClearMenu').textContent = t('menu');
+          $('btnBack').textContent = t('back');
+          $('btnLang').textContent = getLang() === 'en' ? '中文' : 'EN';
+          this.syncSound();
+        }
+
+        syncSound() {
+          const { t } = I18n;
+          $('btnSound').textContent = t('sound') + ': ' + (AudioSFX.soundOn() ? t('on') : t('off'));
+        }
+
+        _show(screenId) {
+          for (const el of document.querySelectorAll('.screen')) el.classList.add('hidden');
+          if (screenId) $(screenId).classList.remove('hidden');
+        }
+
+        showTitle(state) {
+          document.body.dataset.state = 'title';
+          this._titleState = state;
+          this._show('title');
+          $('hud').classList.add('hidden');
+          const { t } = I18n;
+          $('btnPlay').textContent = state.lv > 1 ? t('continue_') + ' · ' + state.lv : t('play');
+          const endless = $('btnEndless');
+          if (state.lv > 12) {
+            endless.disabled = false;
+            endless.textContent = t('endless');
+          } else {
+            endless.disabled = true;
+            endless.textContent = t('endlessLocked');
+          }
+          this.applyLang();
+        }
+
+        showLevels() {
+          const state = this._titleState;
+          this._show('levels');
+          const grid = $('levelGrid');
+          grid.innerHTML = '';
+          for (let i = 1; i <= Levels.CAMPAIGN_COUNT; i++) {
+            const btn = document.createElement('button');
+            btn.className = 'lvbtn' + (i < state.lv ? ' done' : i === state.lv ? ' now' : '');
+            btn.textContent = i;
+            if (state.stamps.includes(i)) btn.classList.add('stamped');
+            if (i <= state.lv) {
+              btn.addEventListener('click', () => { AudioSFX.click(); this.h.onLevel(i); });
+            } else {
+              btn.disabled = true;
+            }
+            grid.appendChild(btn);
+          }
+        }
+
+        showGame(label) {
+          document.body.dataset.state = 'playing';
+          this._show(null);
+          $('hud').classList.remove('hidden');
+          $('chipLevel').textContent = label;
+          this.setProgress(0, 1);
+          this.setTaps(0);
+          $('tutorial').textContent = '';
+        }
+
+        setTaps(n) { $('tapsN').textContent = n; }
+
+        setProgress(done, total) {
+          $('progressFill').style.width = Math.min(100, (done / Math.max(total, 1)) * 100) + '%';
+        }
+
+        toast(msg, dur = 1600) {
+          const el = $('toast');
+          el.textContent = msg;
+          el.classList.add('show');
+          clearTimeout(this._toastTimer);
+          this._toastTimer = setTimeout(() => el.classList.remove('show'), dur);
+        }
+
+        tutorial(msg) { $('tutorial').textContent = msg || ''; }
+
+        showClear({ label, taps, clean, isLast }) {
+          document.body.dataset.state = 'gameover';
+          this.hideCongrats();
+          this._show('clear');
+          $('hud').classList.add('hidden');
+          const { t } = I18n;
+          $('clearLevel').textContent = label;
+          $('clearTaps').textContent = taps + ' ' + t('taps');
+          const stamp = $('stamp');
+          if (clean) {
+            stamp.classList.remove('hidden');
+            stamp.textContent = t('cleanPeel');
+            $('clearSub').textContent = t('perfect');
+          } else {
+            stamp.classList.add('hidden');
+            $('clearSub').textContent = '';
+          }
+          $('btnNext').style.display = isLast ? 'none' : '';
+        }
+
+        layerToast() { this.toast(I18n.t('layerCleared'), 1200); }
+
+        congrats() {
+          const el = $('congrats');
+          $('congratsText').textContent = I18n.t('congrats');
+          el.classList.remove('hidden');
+          const text = $('congratsText');
+          text.style.animation = 'none';
+          void text.offsetWidth;
+          text.style.animation = '';
+        }
+
+        hideCongrats() { $('congrats').classList.add('hidden'); }
+      }
+
+      /* =====================================================================
+       * Main — game lifecycle, save state, celebration & render loop (main.js)
+       * ===================================================================== */
+      const save = {
+        v: 1, lv: 1, stamps: [], endlessBest: 0,
+        clearedTotal: 0, sound: true, lang: null,
+        dailyLast: 0, dailyStreak: 0,
+      };
+
+      function todayNum() {
+        const d = new Date();
+        return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+      }
+
+      function yesterdayNum() {
+        const d = new Date(Date.now() - 86400000);
+        return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+      }
+
+      const view = {
+        lv: 1,
+        get stamps() { return save.stamps; },
+        get dailyDoneToday() { return save.dailyLast === todayNum(); },
+        get dailyStreak() { return save.dailyStreak; },
+      };
+
+      let R, IN, ui;
+      let cur = null;
+      let combo = 0;
+      let lastPullAt = 0;
+
+      function persist() { storeSave(save); }
+
+      function levelLabel() {
+        const { t, getLang } = I18n;
+        if (cur.mode === 'r') return t('randomN');
+        if (cur.mode === 'd') return t('dailyN');
+        if (getLang() === 'zh-Hans') {
+          return cur.mode === 'c' ? '第 ' + cur.idx + ' 关' : '无尽 ' + cur.idx;
+        }
+        return cur.mode === 'c' ? t('level') + ' ' + cur.idx : t('endlessN') + ' ' + cur.idx;
+      }
+
+      function start(mode, idx) {
+        const params = mode === 'c'
+          ? Levels.campaignParams(idx)
+          : mode === 'd'
+            ? Levels.dailyParams(idx)
+            : Levels.endlessParams(idx);
+        const level = LevelGen.generateLevel(params);
+        cur = {
+          mode, idx, level,
+          states: level.shells.map((sh) => Engine.makeState(level.N, sh.strips)),
+          active: 0, taps: 0, blocked: 0, removed: 0,
+          total: level.shells.reduce((sum, sh) => sum + sh.strips.length, 0),
+          busy: false, done: false, solution: [], celTimers: [],
+        };
+        combo = 0;
+        R.loadLevel(level);
+        ui.showGame(levelLabel());
+        if (mode === 'c' && idx === 1) ui.tutorial(I18n.t('tut1'));
+        ui.setProgress(0, cur.total);
+      }
+
+      function onTap(ndcX, ndcY) {
+        if (!cur) return;
+        if (cur.done) {
+          if (cur.celTimers.length && $('clear').classList.contains('hidden')) {
+            skipCelebration();
+          }
+          return;
+        }
+        if (cur.busy) return;
+        const stripId = R.raycast(ndcX, ndcY);
+        if (stripId === null || stripId === undefined) return;
+        const state = cur.states[cur.active];
+        cur.taps++;
+        ui.setTaps(cur.taps);
+
+        const res = Engine.pull(state, stripId);
+        if (!res.ok) {
+          cur.blocked++;
+          combo = 0;
+          AudioSFX.thunk();
+          R.bounce(stripId, res.blocker);
+          if (cur.mode === 'c' && cur.idx === 1) ui.tutorial(I18n.t('tut2'));
+          else ui.toast(I18n.t('blockedTip'), 1100);
+          return;
+        }
+
+        const now = performance.now();
+        if (now - lastPullAt > 2500) combo = 0;
+        lastPullAt = now;
+        AudioSFX.slide(res.strip.cells.length);
+        AudioSFX.plink(combo++);
+        cur.removed++;
+        ui.setProgress(cur.removed, cur.total);
+        if (cur.mode === 'c' && cur.idx === 1 && cur.removed === 1) ui.tutorial(I18n.t('tut3'));
+        if (cur.mode === 'c' && cur.idx === 1 && cur.removed === 2) ui.tutorial('');
+
+        cur.solution.push({
+          strip: res.strip,
+          res: { ray: res.ray, exitCell: res.exitCell, exitDir: res.exitDir },
+        });
+        R.fly(res.strip, res, () => {});
+        if (Engine.cleared(state)) {
+          cur.busy = true;
+          setTimeout(() => shellCleared(), 620);
+        }
+      }
+
+      function shellCleared() {
+        if (cur.active + 1 < cur.level.shells.length) {
+          cur.active++;
+          ui.layerToast();
+          AudioSFX.reveal();
+          R.revealShell(cur.active, () => {
+            cur.busy = false;
+          });
+        } else {
+          levelComplete();
+        }
+      }
+
+      function levelComplete() {
+        cur.done = true;
+        AudioSFX.fanfare();
+        const clean = cur.blocked === 0;
+        if (cur.mode === 'c') {
+          if (cur.idx === save.lv && save.lv <= Levels.CAMPAIGN_COUNT) {
+            save.lv++;
+            save.clearedTotal++;
+          }
+          view.lv = Math.min(Math.max(view.lv, cur.idx + 1, save.lv), Levels.CAMPAIGN_COUNT);
+          if (clean && !save.stamps.includes(cur.idx)) save.stamps.push(cur.idx);
+        } else if (cur.mode === 'e') {
+          if (cur.idx > save.endlessBest) {
+            save.endlessBest = cur.idx;
+            save.clearedTotal++;
+          }
+        } else if (cur.mode === 'd') {
+          if (save.dailyLast !== todayNum()) {
+            save.dailyStreak = save.dailyLast === yesterdayNum() ? save.dailyStreak + 1 : 1;
+            save.dailyLast = todayNum();
+            save.clearedTotal++;
+          }
+        }
+        persist();
+        celebrate(clean);
+      }
+
+      function celebrate(clean) {
+        const later = (ms, fn) => cur.celTimers.push(setTimeout(fn, ms));
+        const showCard = () =>
+          ui.showClear({
+            label: levelLabel(),
+            taps: cur.taps,
+            clean,
+            isLast: (cur.mode === 'c' && cur.idx >= Levels.CAMPAIGN_COUNT) || cur.mode === 'd',
+          });
+        const sol = cur.solution;
+        if (!sol.length) {
+          later(700, showCard);
+          return;
+        }
+        const stepMs = Math.min(160, Math.max(34, 2400 / sol.length));
+        const spanMs = sol.length * stepMs;
+        later(520, () => {
+          R.rebuildActive();
+          R.celebrationSpin((spanMs + 900) / 1000);
+          sol.forEach((entry, idx) => {
+            later(560 + idx * stepMs, () => {
+              R.fly(entry.strip, entry.res, () => {}, { quick: true });
+              if (idx % Math.ceil(sol.length / 6) === 0) {
+                AudioSFX.plink(Math.min(5, Math.floor((idx / sol.length) * 6)));
+              }
+            });
+          });
+        });
+        later(560 + spanMs + 500, () => {
+          R.fireworks(1.5);
+          AudioSFX.fanfare();
+          ui.congrats();
+        });
+        later(560 + spanMs + 1900, showCard);
+      }
+
+      function skipCelebration() {
+        for (const id of cur.celTimers) clearTimeout(id);
+        cur.celTimers = [];
+        ui.hideCongrats();
+        ui.showClear({
+          label: levelLabel(),
+          taps: cur.taps,
+          clean: cur.blocked === 0,
+          isLast: (cur.mode === 'c' && cur.idx >= Levels.CAMPAIGN_COUNT) || cur.mode === 'd',
+        });
+      }
+
+      function onHint() {
+        if (!cur || cur.busy || cur.done) return;
+        const state = cur.states[cur.active];
+        for (const id of state.strips.keys()) {
+          if (Engine.check(state, id).ok) {
+            R.hint(id);
+            return;
+          }
+        }
+      }
+
+      function cellWorldLocal(cell, N) {
+        const s = 2 / N;
+        const p = [
+          -1 + (cell.c[0] + 0.5) * s,
+          -1 + (cell.c[1] + 0.5) * s,
+          -1 + (cell.c[2] + 0.5) * s,
+        ];
+        const ax = cell.n[0] !== 0 ? 0 : cell.n[1] !== 0 ? 1 : 2;
+        p[ax] = (cell.n[ax] > 0 ? 1 : -1) * (1 + R._lift(0));
+        return p;
+      }
+
+      function boot() {
+        const canvas = $('gl');
+        R = new CubeRenderer(canvas);
+
+        const loaded = loadSave();
+        if (loaded && loaded.v === 1) Object.assign(save, loaded);
+
+        const search = new URLSearchParams(location.search);
+        const lvParam = Number(search.get('lv'));
+        view.lv = Math.min(Math.max(save.lv, lvParam >= 1 ? Math.floor(lvParam) : 1), Levels.CAMPAIGN_COUNT);
+        I18n.setLang(save.lang || I18n.detectLang());
+        AudioSFX.setSound(save.sound !== false);
+
+        ui = new UI({
+          onPlay: () => start('c', Math.min(view.lv, Levels.CAMPAIGN_COUNT)),
+          onLevel: (lv) => start('c', lv),
+          onEndless: () => start('e', save.endlessBest + 1),
+          onRandom: () => start('r', 1 + Math.floor(Math.random() * 2147483647)),
+          onDaily: () => start('d', todayNum()),
+          onNext: () => {
+            if (cur.mode === 'c') start('c', Math.min(cur.idx + 1, Levels.CAMPAIGN_COUNT));
+            else if (cur.mode === 'r') start('r', 1 + Math.floor(Math.random() * 2147483647));
+            else if (cur.mode === 'd') ui.showTitle(view);
+            else start('e', save.endlessBest + 1);
+          },
+          onReplay: () => start(cur.mode, cur.idx),
+          onMenu: () => ui.showTitle(view),
+          onHint,
+          onSound: () => {
+            AudioSFX.setSound(!AudioSFX.soundOn());
+            save.sound = AudioSFX.soundOn();
+            persist();
+            ui.syncSound();
+          },
+          onLang: () => {
+            I18n.setLang(I18n.getLang() === 'en' ? 'zh-Hans' : 'en');
+            save.lang = I18n.getLang();
+            persist();
+            ui.applyLang();
+            if (!$('levels').classList.contains('hidden')) ui.showLevels();
+          },
+        });
+
+        IN = new Input(canvas, R, onTap, () => AudioSFX.unlock());
+        window.addEventListener('resize', () => R.onResize());
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            if (document.body.dataset.state === 'title' && !$('title').classList.contains('hidden')) {
+              e.preventDefault();
+              AudioSFX.unlock();
+              AudioSFX.click();
+              start('c', Math.min(view.lv, Levels.CAMPAIGN_COUNT));
+            }
+          }
+        });
+
+        if (search.get('autostart') === '1') {
+          start('c', Math.min(view.lv, Levels.CAMPAIGN_COUNT));
+        } else {
+          ui.showTitle(view);
+          const preview = LevelGen.generateLevel(
+            Levels.campaignParams(Math.min(view.lv, Levels.CAMPAIGN_COUNT))
+          );
+          R.loadLevel(preview);
+        }
+
+        let lastTime = performance.now();
+        function scheduleNext(fn) {
+          if (!R.isSoftwareGl) {
+            requestAnimationFrame(fn);
+            return;
+          }
+          const gl = R.renderer.getContext();
+          if (gl && typeof gl.fenceSync === 'function') {
+            const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+            gl.flush();
+            const poll = () => {
+              const status = gl.clientWaitSync(sync, 0, 0);
+              if (status === gl.ALREADY_SIGNALED || status === gl.CONDITION_SATISFIED || status === gl.WAIT_FAILED) {
+                gl.deleteSync(sync);
+                requestAnimationFrame(fn);
+              } else {
+                setTimeout(poll, 16);
+              }
+            };
+            setTimeout(poll, 16);
+          } else {
+            setTimeout(() => requestAnimationFrame(fn), 32);
+          }
+        }
+
+        function tick(now) {
+          const dt = Math.min((now - lastTime) / 1000, 0.05);
+          lastTime = now;
+          IN.update(dt, now);
+          R.update(dt);
+          R.render();
+          scheduleNext(tick);
+        }
+        requestAnimationFrame(tick);
+
+        window.__render = R;
+        window.__game = {
+          ready: true,
+          levelLabel: () => (cur ? levelLabel() : null),
+          stripCount: () => (cur ? cur.states[cur.active].strips.size : -1),
+          activeShell: () => (cur ? cur.active : -1),
+          shellCount: () => (cur ? cur.level.shells.length : 0),
+          taps: () => (cur ? cur.taps : 0),
+          blocked: () => (cur ? cur.blocked : 0),
+          done: () => (cur ? cur.done : false),
+          busy: () => (cur ? cur.busy : false),
+          freeStrips: () => {
+            if (!cur) return [];
+            const st = cur.states[cur.active];
+            return [...st.strips.keys()].filter((id) => Engine.check(st, id).ok);
+          },
+          blockedStrips: () => {
+            if (!cur) return [];
+            const st = cur.states[cur.active];
+            return [...st.strips.keys()].filter((id) => !Engine.check(st, id).ok);
+          },
+          stripScreenPos: (stripId) => {
+            if (!cur) return null;
+            const st = cur.states[cur.active];
+            const strip = st.strips.get(stripId);
+            if (!strip) return null;
+            const head = strip.cells[strip.cells.length - 1];
+            const worldPt = R.group.localToWorld(
+              new THREE.Vector3(...cellWorldLocal(head, cur.level.N))
+            );
+            const normalZ = new THREE.Vector3(...head.n).applyQuaternion(R.group.quaternion).z;
+            const proj = worldPt.clone().project(R.camera);
+            const rect = canvas.getBoundingClientRect();
+            return {
+              x: rect.left + ((proj.x + 1) / 2) * rect.width,
+              y: rect.top + ((1 - proj.y) / 2) * rect.height,
+              facing: normalZ,
+            };
+          },
+          spin: (dx, dy) => IN._rotate(dx, dy),
+        };
+      }
+
+      boot();
+    </script>
+  </body>
+</html>

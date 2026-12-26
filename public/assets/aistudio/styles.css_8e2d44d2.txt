@@ -1,0 +1,145 @@
+/* ARROW CUBE — ink on paper. */
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: "Avenir Next", Avenir, Futura, "Trebuchet MS", -apple-system, "Segoe UI", sans-serif;
+  background: radial-gradient(120% 90% at 50% 38%, #dbeaf7 0%, #cbe0f1 46%, #a9c7de 100%);
+  color: #151515;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+#app { position: fixed; inset: 0; }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+.hidden { display: none !important; }
+
+/* ---------- screens ---------- */
+.screen {
+  position: absolute; inset: 0; z-index: 10;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 18px; padding: 24px calc(16px + env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom));
+  background: rgba(235, 240, 244, 0.55);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.wordmark { position: relative; text-align: center; }
+.wordmark h1 {
+  font-size: clamp(52px, 13vw, 92px);
+  line-height: 0.92; letter-spacing: 0.04em; font-weight: 800; color: #151515;
+}
+.wm-strip {
+  position: absolute; left: 50%; top: -26px; transform: translateX(-50%) rotate(-4deg);
+  width: 74%; height: 14px; background: #e1953d; border-radius: 3px; display: block;
+  box-shadow: 0 3px 0 rgba(21, 21, 21, 0.18);
+}
+.wm-arrow {
+  position: absolute; right: -16px; top: 50%; transform: translateY(-50%);
+  border-left: 18px solid #e1953d; border-top: 13px solid transparent; border-bottom: 13px solid transparent;
+}
+#subtitle { font-size: 15px; color: #54606a; }
+
+.menu { display: flex; flex-direction: column; gap: 12px; width: min(320px, 78vw); }
+button {
+  font: inherit; font-weight: 700; letter-spacing: 0.06em;
+  border: 2.5px solid #151515; border-radius: 12px;
+  background: #f6fafd; color: #151515; cursor: pointer;
+  padding: 13px 22px; font-size: 17px;
+  box-shadow: 0 4px 0 rgba(21, 21, 21, 0.85);
+  transition: transform 0.06s, box-shadow 0.06s;
+}
+button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(21, 21, 21, 0.85); }
+button.big { background: #151515; color: #f3f9fd; font-size: 20px; padding: 16px 22px; }
+button:disabled { opacity: 0.45; cursor: default; box-shadow: 0 4px 0 rgba(21, 21, 21, 0.35); font-size: 14px; }
+button.mini { font-size: 13px; padding: 8px 14px; border-width: 2px; box-shadow: 0 3px 0 rgba(21, 21, 21, 0.7); }
+.settings { display: flex; gap: 10px; }
+
+/* ---------- level grid ---------- */
+.panelhead { width: min(520px, 92vw); display: flex; justify-content: flex-start; }
+#levelGrid {
+  width: min(520px, 92vw); max-height: 62vh; overflow-y: auto;
+  display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; padding: 4px;
+}
+.lvbtn { padding: 0; height: 46px; font-size: 15px; border-radius: 10px; position: relative; }
+.lvbtn.done { background: #e3ecf3; }
+.lvbtn.now { background: #e1953d; }
+.lvbtn.stamped::after {
+  content: "●"; position: absolute; right: 4px; top: 1px; font-size: 9px; color: #c0392b;
+}
+
+/* ---------- HUD ---------- */
+#hud { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.hudrow {
+  position: absolute; top: calc(10px + env(safe-area-inset-top));
+  left: calc(12px + env(safe-area-inset-left)); right: calc(12px + env(safe-area-inset-right));
+  display: flex; justify-content: space-between; align-items: center;
+}
+.hudright { display: flex; gap: 8px; align-items: center; }
+.chip {
+  background: rgba(248, 245, 238, 0.92); border: 2px solid #151515; border-radius: 999px;
+  font-weight: 800; font-size: 14px; letter-spacing: 0.08em; padding: 7px 14px;
+  box-shadow: 0 2px 0 rgba(21, 21, 21, 0.5);
+}
+.chip.small { font-size: 13px; padding: 6px 12px; min-width: 40px; text-align: center; }
+.chipbtn {
+  pointer-events: auto; font-size: 13px; padding: 7px 13px; border-radius: 999px;
+  border-width: 2px; box-shadow: 0 2px 0 rgba(21, 21, 21, 0.5);
+}
+#progress {
+  position: absolute; top: calc(54px + env(safe-area-inset-top)); left: 50%;
+  transform: translateX(-50%);
+  width: min(240px, 56vw); height: 6px; border-radius: 999px;
+  background: rgba(21, 21, 21, 0.12); overflow: hidden;
+}
+#progressFill { height: 100%; width: 0; background: #e1953d; border-radius: 999px; transition: width 0.25s; }
+
+#tutorial {
+  position: absolute; bottom: calc(64px + env(safe-area-inset-bottom)); left: 50%;
+  transform: translateX(-50%);
+  font-size: 15px; font-weight: 600; color: #48535c; text-align: center; width: 86vw;
+}
+#toast {
+  position: absolute; bottom: calc(26px + env(safe-area-inset-bottom)); left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  background: rgba(21, 21, 21, 0.88); color: #f3f9fd; font-size: 13.5px; font-weight: 600;
+  border-radius: 999px; padding: 8px 16px; opacity: 0; transition: opacity 0.25s, transform 0.25s;
+  white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- congrats stamp ---------- */
+#congrats {
+  position: absolute; inset: 0; z-index: 9; pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+}
+#congratsText {
+  font-size: clamp(44px, 14vw, 96px); font-weight: 800; letter-spacing: 0.04em;
+  color: #151515; transform: rotate(-6deg);
+  text-shadow: 0 4px 0 rgba(21, 21, 21, 0.12);
+  border-bottom: 10px solid #e1953d;
+  animation: stampIn 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+@keyframes stampIn {
+  0% { transform: rotate(-6deg) scale(2.4); opacity: 0; }
+  60% { transform: rotate(-6deg) scale(0.94); opacity: 1; }
+  100% { transform: rotate(-6deg) scale(1); opacity: 1; }
+}
+
+/* ---------- clear card ---------- */
+.card {
+  background: #f6fafd; border: 3px solid #151515; border-radius: 18px;
+  padding: 30px 34px; text-align: center; width: min(340px, 84vw);
+  box-shadow: 0 8px 0 rgba(21, 21, 21, 0.75);
+  display: flex; flex-direction: column; gap: 10px; align-items: center;
+}
+.cardlevel { font-size: 13px; font-weight: 800; letter-spacing: 0.14em; color: #8b98a2; }
+.card h2 { font-size: 30px; letter-spacing: 0.05em; }
+.stamp {
+  font-size: 15px; font-weight: 800; letter-spacing: 0.12em; color: #c0392b;
+  border: 2.5px solid #c0392b; border-radius: 8px; padding: 5px 12px;
+  transform: rotate(-6deg); margin: 4px 0;
+}
+.cardtaps { font-size: 15px; color: #54606a; }
+.cardsub { font-size: 13px; color: #8b98a2; min-height: 16px; }
+.cardbtns { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 8px; }

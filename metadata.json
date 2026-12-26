@@ -1,0 +1,6 @@
+{
+  "name": "Arrow Cube",
+  "description": "Peel the 3D ink-on-paper cube one ribbon strip at a time across 200 campaign levels, Endless mode, Random cubes, and Daily Challenges.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
