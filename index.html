@@ -100,6 +100,84 @@
         .wm-strip { top: -20px; height: 12px; }
       }
 
+      /* ---------- stats & achievements ---------- */
+      #stats { justify-content: flex-start; padding-top: calc(20px + env(safe-area-inset-top)); gap: 14px; }
+      .statshead {
+        width: min(560px, 92vw);
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      }
+      .statstitle { font-size: clamp(18px, 4.5vw, 22px); font-weight: 800; letter-spacing: 0.06em; text-align: center; }
+      .statsbody {
+        width: min(560px, 92vw);
+        max-height: calc(100vh - 110px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        overflow-y: auto;
+        display: flex; flex-direction: column; gap: 14px; padding: 2px 2px 16px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .statsgrid {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      }
+      .statcard {
+        background: #f6fafd; border: 2.5px solid #151515; border-radius: 14px;
+        padding: 12px 10px; text-align: center;
+        box-shadow: 0 3px 0 rgba(21, 21, 21, 0.72);
+        display: flex; flex-direction: column; gap: 3px; align-items: center; justify-content: center;
+      }
+      .statval { font-size: clamp(20px, 5vw, 26px); font-weight: 800; color: #151515; letter-spacing: 0.02em; line-height: 1.1; }
+      .statval.accent { color: #c0392b; }
+      .statval.amber { color: #b76f1c; }
+      .statlbl { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #54606a; }
+      .statsub { font-size: 11px; font-weight: 600; color: #8b98a2; }
+      .seclabel {
+        display: flex; align-items: center; justify-content: space-between;
+        font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: #48535c;
+        padding: 2px 2px 0;
+      }
+      .achlist {
+        display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+      }
+      .achcard {
+        background: rgba(246, 250, 253, 0.72); border: 2px solid #9aa8b4; border-radius: 12px;
+        padding: 11px 12px; display: flex; gap: 10px; align-items: center;
+        transition: transform 0.12s;
+      }
+      .achcard.unlocked {
+        background: #f6fafd; border-color: #151515; border-width: 2.5px;
+        box-shadow: 0 3px 0 rgba(21, 21, 21, 0.7);
+      }
+      .achicon {
+        width: 38px; height: 38px; flex-shrink: 0; border-radius: 10px;
+        background: #e3ecf3; border: 2px solid #9aa8b4; color: #6c7c89;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .achcard.unlocked .achicon {
+        background: #f3af50; border-color: #151515; color: #151515;
+      }
+      .achinfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+      .achrow { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+      .achname { font-size: 13.5px; font-weight: 800; color: #151515; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .achcard:not(.unlocked) .achname { color: #48535c; }
+      .achbadge {
+        font-size: 9.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+        color: #c0392b; border: 1.5px solid #c0392b; border-radius: 4px; padding: 1px 5px;
+        transform: rotate(-3deg); flex-shrink: 0;
+      }
+      .achdesc { font-size: 11.5px; color: #54606a; line-height: 1.25; }
+      .achbarwrap { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+      .achbar {
+        flex: 1; height: 5px; border-radius: 999px; background: rgba(21, 21, 21, 0.1); overflow: hidden;
+      }
+      .achfill { height: 100%; background: #e1953d; border-radius: 999px; }
+      .achcard.unlocked .achfill { background: #2d6e69; }
+      .achprog { font-size: 10.5px; font-weight: 700; color: #6c7c89; flex-shrink: 0; }
+      .statsfoot { display: flex; justify-content: center; padding-top: 4px; }
+      .btn-danger { border-color: #9e2f24; color: #9e2f24; }
+      .btn-danger.confirming { background: #c0392b; color: #f6fafd; border-color: #151515; }
+      @media (max-width: 520px) {
+        .statsgrid { grid-template-columns: repeat(2, 1fr); }
+        .achlist { grid-template-columns: 1fr; }
+      }
+
       /* ---------- HUD ---------- */
       #hud { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
       .hudrow {
@@ -197,9 +275,10 @@
         </div>
         <div class="settings">
           <button id="btnSound" class="mini">Sound: ON</button>
+          <button id="btnStats" class="mini">STATS</button>
           <button id="btnLang" class="mini">中文</button>
         </div>
-        <div class="credit">Created by [Pankaj tiwati]</div>
+        <div class="credit">Created by Pankaj Tiwari</div>
       </div>
 
       <!-- Level Select Screen -->
@@ -208,6 +287,26 @@
           <button id="btnBack" class="mini">BACK</button>
         </div>
         <div id="levelGrid"></div>
+      </div>
+
+      <!-- Statistics & Achievements Screen -->
+      <div id="stats" class="screen hidden">
+        <div class="statshead">
+          <button id="btnStatsBack" class="mini">BACK</button>
+          <h2 id="statsTitle" class="statstitle">STATS &amp; ACHIEVEMENTS</h2>
+          <div id="achCount" class="chip small">0/10</div>
+        </div>
+        <div class="statsbody">
+          <div id="statsGrid" class="statsgrid"></div>
+          <div class="seclabel">
+            <span id="achSecTitle">ACHIEVEMENTS</span>
+            <span id="achSecSub">0%</span>
+          </div>
+          <div id="achList" class="achlist"></div>
+          <div class="statsfoot">
+            <button id="btnResetStats" class="mini btn-danger">RESET STATS</button>
+          </div>
+        </div>
       </div>
 
       <!-- Active Gameplay HUD -->
@@ -272,6 +371,169 @@
           // Ignore storage quota or privacy mode errors
         }
       }
+
+      /* =====================================================================
+       * Stats — pure stat normalization, formatting & achievement rules
+       * ===================================================================== */
+      const Stats = (() => {
+        const DEFAULT_SAVE = {
+          v: 1,
+          lv: 1,
+          stamps: [],
+          endlessBest: 0,
+          clearedTotal: 0,
+          cubesPeeled: 0,
+          stripsPeeled: 0,
+          timePlayedMs: 0,
+          randomCleared: 0,
+          dailyCleared: 0,
+          bestStreak: 0,
+          achievements: [],
+          sound: true,
+          lang: null,
+          dailyLast: 0,
+          dailyStreak: 0,
+        };
+
+        const ICONS = {
+          cube: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="m3 7 9 5 9-5"/><path d="M12 22V12"/></svg>',
+          star: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+          zap: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+          flag: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
+          infinity: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg>',
+          award: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>',
+          sun: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>',
+          shuffle: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>',
+          trophy: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+          clock: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+        };
+
+        const ACHIEVEMENTS = [
+          {
+            id: 'first_peel', icon: 'cube', target: 1,
+            value: (s) => s.cubesPeeled,
+            titleKey: 'achFirstPeel', descKey: 'achFirstPeelDesc',
+          },
+          {
+            id: 'clean_start', icon: 'star', target: 1,
+            value: (s) => s.stamps.length,
+            titleKey: 'achCleanStart', descKey: 'achCleanStartDesc',
+          },
+          {
+            id: 'strip_50', icon: 'zap', target: 50,
+            value: (s) => s.stripsPeeled,
+            titleKey: 'achStrip50', descKey: 'achStrip50Desc',
+          },
+          {
+            id: 'campaign_5', icon: 'flag', target: 5,
+            value: (s) => Math.max(0, s.lv - 1),
+            titleKey: 'achCampaign5', descKey: 'achCampaign5Desc',
+          },
+          {
+            id: 'endless_unlock', icon: 'infinity', target: 12,
+            value: (s) => Math.max(0, s.lv - 1),
+            titleKey: 'achEndlessUnlock', descKey: 'achEndlessUnlockDesc',
+          },
+          {
+            id: 'stamps_5', icon: 'award', target: 5,
+            value: (s) => s.stamps.length,
+            titleKey: 'achStamps5', descKey: 'achStamps5Desc',
+          },
+          {
+            id: 'daily_1', icon: 'sun', target: 1,
+            value: (s) => Math.max(s.dailyCleared, s.dailyLast > 0 ? 1 : 0),
+            titleKey: 'achDaily1', descKey: 'achDaily1Desc',
+          },
+          {
+            id: 'random_1', icon: 'shuffle', target: 1,
+            value: (s) => s.randomCleared,
+            titleKey: 'achRandom1', descKey: 'achRandom1Desc',
+          },
+          {
+            id: 'cubes_10', icon: 'trophy', target: 10,
+            value: (s) => s.cubesPeeled,
+            titleKey: 'achCubes10', descKey: 'achCubes10Desc',
+          },
+          {
+            id: 'time_10m', icon: 'clock', target: 10,
+            value: (s) => Math.floor(s.timePlayedMs / 60000),
+            titleKey: 'achTime10m', descKey: 'achTime10mDesc',
+          },
+        ];
+
+        function normalizeSave(raw) {
+          const out = {
+            ...DEFAULT_SAVE,
+            stamps: [],
+            achievements: [],
+          };
+          if (raw && typeof raw === 'object' && raw.v === 1) {
+            Object.assign(out, raw);
+            out.stamps = Array.isArray(raw.stamps) ? raw.stamps.slice() : [];
+            out.achievements = Array.isArray(raw.achievements) ? raw.achievements.slice() : [];
+            if (typeof raw.cubesPeeled !== 'number' || !Number.isFinite(raw.cubesPeeled)) {
+              out.cubesPeeled = Math.max(0, Number(raw.clearedTotal) || 0);
+            }
+            if (typeof raw.stripsPeeled !== 'number' || !Number.isFinite(raw.stripsPeeled)) {
+              out.stripsPeeled = 0;
+            }
+            if (typeof raw.timePlayedMs !== 'number' || !Number.isFinite(raw.timePlayedMs)) {
+              out.timePlayedMs = 0;
+            }
+            if (typeof raw.randomCleared !== 'number' || !Number.isFinite(raw.randomCleared)) {
+              out.randomCleared = 0;
+            }
+            if (typeof raw.dailyCleared !== 'number' || !Number.isFinite(raw.dailyCleared)) {
+              out.dailyCleared = raw.dailyLast > 0 ? 1 : 0;
+            }
+            out.bestStreak = Math.max(Number(raw.bestStreak) || 0, Number(raw.dailyStreak) || 0);
+          }
+          return out;
+        }
+
+        function formatDuration(ms) {
+          const totalSec = Math.max(0, Math.floor((ms || 0) / 1000));
+          const hrs = Math.floor(totalSec / 3600);
+          const mins = Math.floor((totalSec % 3600) / 60);
+          const secs = totalSec % 60;
+          if (hrs > 0) return hrs + 'h ' + String(mins).padStart(2, '0') + 'm';
+          if (mins > 0) return mins + 'm ' + String(secs).padStart(2, '0') + 's';
+          return secs + 's';
+        }
+
+        function evaluateAchievements(s) {
+          const unlockedSet = new Set(Array.isArray(s.achievements) ? s.achievements : []);
+          return ACHIEVEMENTS.map((def) => {
+            const rawVal = Math.max(0, Number(def.value(s)) || 0);
+            const curVal = Math.min(rawVal, def.target);
+            const unlocked = unlockedSet.has(def.id) || rawVal >= def.target;
+            return {
+              ...def,
+              current: curVal,
+              unlocked,
+              pct: Math.min(100, Math.round((curVal / def.target) * 100)),
+            };
+          });
+        }
+
+        function syncNewAchievements(s) {
+          if (!Array.isArray(s.achievements)) s.achievements = [];
+          const known = new Set(s.achievements);
+          const newly = [];
+          for (const item of evaluateAchievements(s)) {
+            if (item.unlocked && !known.has(item.id)) {
+              s.achievements.push(item.id);
+              newly.push(item);
+            }
+          }
+          return newly;
+        }
+
+        return {
+          DEFAULT_SAVE, ICONS, ACHIEVEMENTS,
+          normalizeSave, formatDuration, evaluateAchievements, syncNewAchievements,
+        };
+      })();
 
       /* =====================================================================
        * Geom — 3D discrete cube facelet geometry & seeded PRNG (geom.js)
@@ -1544,6 +1806,42 @@
             tut3: 'Drag anywhere to spin the cube',
             perfect: 'No blocked pulls — a perfect peel',
             progress: 'peeled',
+            stats: 'STATS',
+            statsTitle: 'STATS & ACHIEVEMENTS',
+            achievements: 'ACHIEVEMENTS',
+            statCubes: 'Cubes Peeled',
+            statStamps: 'Clean Stamps',
+            statTime: 'Time Played',
+            statStrips: 'Strips Peeled',
+            statCampaign: 'Campaign',
+            statStreak: 'Best Streak',
+            ofTotal: 'of',
+            days: 'days',
+            unlocked: 'UNLOCKED',
+            achToast: 'Achievement unlocked',
+            resetStats: 'RESET STATS',
+            resetConfirm: 'TAP AGAIN TO RESET',
+            statsResetDone: 'Stats cleared',
+            achFirstPeel: 'First Peel',
+            achFirstPeelDesc: 'Peel your first cube',
+            achCleanStart: 'Spotless',
+            achCleanStartDesc: 'Earn 1 Clean Peel stamp',
+            achStrip50: 'Ribbon Runner',
+            achStrip50Desc: 'Peel 50 ribbon strips',
+            achCampaign5: 'Warming Up',
+            achCampaign5Desc: 'Clear 5 campaign levels',
+            achEndlessUnlock: 'Chain Master',
+            achEndlessUnlockDesc: 'Unlock Endless mode (Lv. 13)',
+            achStamps5: 'Stamp Collector',
+            achStamps5Desc: 'Earn 5 Clean Peel stamps',
+            achDaily1: 'Daily Habit',
+            achDaily1Desc: 'Clear a Daily Challenge',
+            achRandom1: 'Wild Card',
+            achRandom1Desc: 'Clear a Random Cube',
+            achCubes10: 'Cube Crusher',
+            achCubes10Desc: 'Peel 10 cubes total',
+            achTime10m: 'Dedicated Peeler',
+            achTime10mDesc: 'Play for 10 minutes',
           },
           'zh-Hans': {
             title: '箭头方块',
@@ -1583,6 +1881,42 @@
             tut3: '拖动任意处旋转方块',
             perfect: '零阻挡——完美一局',
             progress: '已剥离',
+            stats: '统计',
+            statsTitle: '统计与成就',
+            achievements: '成就',
+            statCubes: '已拆方块',
+            statStamps: '完美印章',
+            statTime: '游玩时长',
+            statStrips: '已抽墨带',
+            statCampaign: '关卡进度',
+            statStreak: '最高连胜',
+            ofTotal: '共',
+            days: '天',
+            unlocked: '已解锁',
+            achToast: '解锁成就',
+            resetStats: '重置统计',
+            resetConfirm: '再次点击确认重置',
+            statsResetDone: '统计已重置',
+            achFirstPeel: '初试牛刀',
+            achFirstPeelDesc: '拆空第一个方块',
+            achCleanStart: '零失误',
+            achCleanStartDesc: '获得 1 枚完美印章',
+            achStrip50: '墨带达人',
+            achStrip50Desc: '累计抽出 50 条墨带',
+            achCampaign5: '渐入佳境',
+            achCampaign5Desc: '通过 5 个主线关卡',
+            achEndlessUnlock: '连锁大师',
+            achEndlessUnlockDesc: '解锁无尽模式 (第 13 关)',
+            achStamps5: '印章收藏家',
+            achStamps5Desc: '获得 5 枚完美印章',
+            achDaily1: '每日坚持',
+            achDaily1Desc: '完成一次每日挑战',
+            achRandom1: '随机挑战者',
+            achRandom1Desc: '完成一个随机方块',
+            achCubes10: '拆解专家',
+            achCubes10Desc: '累计拆空 10 个方块',
+            achTime10m: '专注玩家',
+            achTime10mDesc: '累计游玩 10 分钟',
           },
         };
 
@@ -2885,8 +3219,34 @@
           $('btnHint').addEventListener('click', () => { AudioSFX.click(); this.h.onHint(); });
           $('btnMenu').addEventListener('click', () => { AudioSFX.click(); this.h.onMenu(); });
           $('btnBack').addEventListener('click', () => { AudioSFX.click(); this.showTitle(this._titleState); });
+          $('btnStats').addEventListener('click', () => { AudioSFX.click(); this.showStats(); });
+          $('btnStatsBack').addEventListener('click', () => { AudioSFX.click(); this._clearResetConfirm(); this.showTitle(this._titleState); });
+          $('btnResetStats').addEventListener('click', () => {
+            AudioSFX.click();
+            if (!this._resetArmed) {
+              this._resetArmed = true;
+              const btn = $('btnResetStats');
+              btn.classList.add('confirming');
+              btn.textContent = I18n.t('resetConfirm');
+              clearTimeout(this._resetTimer);
+              this._resetTimer = setTimeout(() => this._clearResetConfirm(), 6000);
+              return;
+            }
+            this._clearResetConfirm();
+            if (this.h.onResetStats) this.h.onResetStats();
+          });
           $('btnSound').addEventListener('click', () => { AudioSFX.click(); this.h.onSound(); });
           $('btnLang').addEventListener('click', () => { this.h.onLang(); });
+        }
+
+        _clearResetConfirm() {
+          this._resetArmed = false;
+          clearTimeout(this._resetTimer);
+          const btn = $('btnResetStats');
+          if (btn) {
+            btn.classList.remove('confirming');
+            btn.textContent = I18n.t('resetStats');
+          }
         }
 
         applyLang() {
@@ -2903,6 +3263,11 @@
           $('btnRandom').textContent = t('random');
           $('subtitle').textContent = t('subtitle');
           $('btnLevels').textContent = t('levels');
+          $('btnStats').textContent = t('stats');
+          $('btnStatsBack').textContent = t('back');
+          $('statsTitle').textContent = t('statsTitle');
+          $('achSecTitle').textContent = t('achievements');
+          if (!this._resetArmed) $('btnResetStats').textContent = t('resetStats');
           $('btnHint').textContent = t('hint');
           $('clearTitle').textContent = t('cubeCleared');
           $('btnNext').textContent = t('next');
@@ -2942,6 +3307,7 @@
         }
 
         showLevels() {
+          document.body.dataset.state = 'levels';
           const state = this._titleState;
           this._show('levels');
           const grid = $('levelGrid');
@@ -2957,6 +3323,122 @@
               btn.disabled = true;
             }
             grid.appendChild(btn);
+          }
+        }
+
+        showStats() {
+          document.body.dataset.state = 'stats';
+          this._clearResetConfirm();
+          this._show('stats');
+          $('hud').classList.add('hidden');
+          const data = this.h.getStats ? this.h.getStats() : Stats.DEFAULT_SAVE;
+          const { t } = I18n;
+
+          $('statsTitle').textContent = t('statsTitle');
+          $('achSecTitle').textContent = t('achievements');
+
+          const statItems = [
+            { val: String(data.cubesPeeled), lbl: t('statCubes'), sub: '', cls: '' },
+            {
+              val: String(data.stamps.length),
+              lbl: t('statStamps'),
+              sub: '/ ' + Levels.CAMPAIGN_COUNT,
+              cls: 'accent',
+            },
+            { val: Stats.formatDuration(data.timePlayedMs), lbl: t('statTime'), sub: '', cls: 'amber' },
+            { val: String(data.stripsPeeled), lbl: t('statStrips'), sub: '', cls: '' },
+            {
+              val: String(Math.max(0, data.lv - 1)),
+              lbl: t('statCampaign'),
+              sub: '/ ' + Levels.CAMPAIGN_COUNT,
+              cls: '',
+            },
+            {
+              val: String(data.bestStreak || 0),
+              lbl: t('statStreak'),
+              sub: t('days'),
+              cls: '',
+            },
+          ];
+
+          const grid = $('statsGrid');
+          grid.innerHTML = '';
+          for (const item of statItems) {
+            const card = document.createElement('div');
+            card.className = 'statcard';
+            const valEl = document.createElement('div');
+            valEl.className = 'statval' + (item.cls ? ' ' + item.cls : '');
+            valEl.textContent = item.val;
+            const lblEl = document.createElement('div');
+            lblEl.className = 'statlbl';
+            lblEl.textContent = item.lbl;
+            card.appendChild(valEl);
+            card.appendChild(lblEl);
+            if (item.sub) {
+              const subEl = document.createElement('div');
+              subEl.className = 'statsub';
+              subEl.textContent = item.sub;
+              card.appendChild(subEl);
+            }
+            grid.appendChild(card);
+          }
+
+          const achs = Stats.evaluateAchievements(data);
+          const unlockedCount = achs.filter((a) => a.unlocked).length;
+          $('achCount').textContent = unlockedCount + '/' + achs.length;
+          $('achSecSub').textContent = Math.round((unlockedCount / Math.max(1, achs.length)) * 100) + '%';
+
+          const list = $('achList');
+          list.innerHTML = '';
+          for (const a of achs) {
+            const card = document.createElement('div');
+            card.className = 'achcard' + (a.unlocked ? ' unlocked' : '');
+
+            const icon = document.createElement('div');
+            icon.className = 'achicon';
+            icon.innerHTML = Stats.ICONS[a.icon] || Stats.ICONS.star;
+
+            const info = document.createElement('div');
+            info.className = 'achinfo';
+
+            const row = document.createElement('div');
+            row.className = 'achrow';
+            const name = document.createElement('div');
+            name.className = 'achname';
+            name.textContent = t(a.titleKey);
+            row.appendChild(name);
+            if (a.unlocked) {
+              const badge = document.createElement('span');
+              badge.className = 'achbadge';
+              badge.textContent = t('unlocked');
+              row.appendChild(badge);
+            }
+
+            const desc = document.createElement('div');
+            desc.className = 'achdesc';
+            desc.textContent = t(a.descKey);
+
+            const barWrap = document.createElement('div');
+            barWrap.className = 'achbarwrap';
+            const bar = document.createElement('div');
+            bar.className = 'achbar';
+            const fill = document.createElement('div');
+            fill.className = 'achfill';
+            fill.style.width = (a.unlocked ? 100 : a.pct) + '%';
+            bar.appendChild(fill);
+            const prog = document.createElement('div');
+            prog.className = 'achprog';
+            prog.textContent = a.current + '/' + a.target;
+            barWrap.appendChild(bar);
+            barWrap.appendChild(prog);
+
+            info.appendChild(row);
+            info.appendChild(desc);
+            info.appendChild(barWrap);
+
+            card.appendChild(icon);
+            card.appendChild(info);
+            list.appendChild(card);
           }
         }
 
@@ -3024,11 +3506,7 @@
       /* =====================================================================
        * Main — game lifecycle, save state, celebration & render loop (main.js)
        * ===================================================================== */
-      const save = {
-        v: 1, lv: 1, stamps: [], endlessBest: 0,
-        clearedTotal: 0, sound: true, lang: null,
-        dailyLast: 0, dailyStreak: 0,
-      };
+      let save = Stats.normalizeSave(null);
 
       function todayNum() {
         const d = new Date();
@@ -3117,6 +3595,7 @@
         AudioSFX.slide(res.strip.cells.length);
         AudioSFX.plink(combo++);
         cur.removed++;
+        save.stripsPeeled++;
         ui.setProgress(cur.removed, cur.total);
         if (cur.mode === 'c' && cur.idx === 1 && cur.removed === 1) ui.tutorial(I18n.t('tut3'));
         if (cur.mode === 'c' && cur.idx === 1 && cur.removed === 2) ui.tutorial('');
@@ -3149,6 +3628,7 @@
         cur.done = true;
         AudioSFX.fanfare();
         const clean = cur.blocked === 0;
+        save.cubesPeeled++;
         if (cur.mode === 'c') {
           if (cur.idx === save.lv && save.lv <= Levels.CAMPAIGN_COUNT) {
             save.lv++;
@@ -3162,13 +3642,21 @@
             save.clearedTotal++;
           }
         } else if (cur.mode === 'd') {
+          save.dailyCleared++;
           if (save.dailyLast !== todayNum()) {
             save.dailyStreak = save.dailyLast === yesterdayNum() ? save.dailyStreak + 1 : 1;
             save.dailyLast = todayNum();
             save.clearedTotal++;
           }
+          save.bestStreak = Math.max(save.bestStreak, save.dailyStreak);
+        } else if (cur.mode === 'r') {
+          save.randomCleared++;
         }
+        const newlyUnlocked = Stats.syncNewAchievements(save);
         persist();
+        if (newlyUnlocked.length) {
+          ui.toast(I18n.t('achToast') + ': ' + I18n.t(newlyUnlocked[0].titleKey), 2400);
+        }
         celebrate(clean);
       }
 
@@ -3247,8 +3735,8 @@
         const canvas = $('gl');
         R = new CubeRenderer(canvas);
 
-        const loaded = loadSave();
-        if (loaded && loaded.v === 1) Object.assign(save, loaded);
+        save = Stats.normalizeSave(loadSave());
+        Stats.syncNewAchievements(save);
 
         const search = new URLSearchParams(location.search);
         const lvParam = Number(search.get('lv'));
@@ -3269,8 +3757,20 @@
             else start('e', save.endlessBest + 1);
           },
           onReplay: () => start(cur.mode, cur.idx),
-          onMenu: () => ui.showTitle(view),
+          onMenu: () => { persist(); ui.showTitle(view); },
           onHint,
+          getStats: () => save,
+          onResetStats: () => {
+            const keepSound = save.sound;
+            const keepLang = save.lang;
+            save = Stats.normalizeSave(null);
+            save.sound = keepSound;
+            save.lang = keepLang;
+            view.lv = 1;
+            persist();
+            ui.showStats();
+            ui.toast(I18n.t('statsResetDone'), 1400);
+          },
           onSound: () => {
             AudioSFX.setSound(!AudioSFX.soundOn());
             save.sound = AudioSFX.soundOn();
@@ -3283,11 +3783,16 @@
             persist();
             ui.applyLang();
             if (!$('levels').classList.contains('hidden')) ui.showLevels();
+            if (!$('stats').classList.contains('hidden')) ui.showStats();
           },
         });
 
         IN = new Input(canvas, R, onTap, () => AudioSFX.unlock());
         window.addEventListener('resize', () => R.onResize());
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) persist();
+        });
+        window.addEventListener('pagehide', () => persist());
         window.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             if (document.body.dataset.state === 'title' && !$('title').classList.contains('hidden')) {
@@ -3309,7 +3814,6 @@
           R.loadLevel(preview);
         }
 
-        let lastTime = performance.now();
         function scheduleNext(fn) {
           if (!R.isSoftwareGl) {
             requestAnimationFrame(fn);
@@ -3334,9 +3838,19 @@
           }
         }
 
+        let lastTime = performance.now();
+        let lastPersistAt = performance.now();
         function tick(now) {
-          const dt = Math.min((now - lastTime) / 1000, 0.05);
+          const rawDt = Math.max(0, (now - lastTime) / 1000);
+          const dt = Math.min(rawDt, 0.05);
           lastTime = now;
+          if (cur && !cur.done && document.body.dataset.state === 'playing' && !document.hidden) {
+            save.timePlayedMs += Math.min(rawDt, 0.25) * 1000;
+            if (now - lastPersistAt > 5000) {
+              lastPersistAt = now;
+              persist();
+            }
+          }
           IN.update(dt, now);
           R.update(dt);
           R.render();
