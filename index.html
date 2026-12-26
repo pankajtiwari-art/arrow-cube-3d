@@ -11,15 +11,23 @@
     <meta name="twitter:card" content="summary_large_image" />
     <style>
       /* ARROW CUBE — ink on paper. */
+      :root {
+        --bg: radial-gradient(120% 90% at 50% 38%, #dbeaf7 0%, #cbe0f1 46%, #a9c7de 100%);
+        --accent: #e1953d;
+        --accent-soft: #f3af50;
+        --ink: #151515;
+        --screen-tint: rgba(235, 240, 244, 0.55);
+      }
       * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
       html, body { height: 100%; overflow: hidden; }
       body {
         font-family: "Avenir Next", Avenir, Futura, "Trebuchet MS", -apple-system, "Segoe UI", sans-serif;
-        background: radial-gradient(120% 90% at 50% 38%, #dbeaf7 0%, #cbe0f1 46%, #a9c7de 100%);
+        background: var(--bg);
         color: #151515;
         user-select: none;
         -webkit-user-select: none;
         touch-action: none;
+        transition: background 0.25s ease;
       }
       #app { position: fixed; inset: 0; }
       #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
@@ -30,42 +38,180 @@
       .screen {
         position: absolute; inset: 0; z-index: 10;
         display: flex; flex-direction: column; align-items: center; justify-content: center;
-        gap: 18px; padding: 24px calc(16px + env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom));
-        background: rgba(235, 240, 244, 0.55);
+        gap: 15px; padding: 20px calc(16px + env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom));
+        background: var(--screen-tint);
         backdrop-filter: blur(3px);
         -webkit-backdrop-filter: blur(3px);
       }
 
       .wordmark { position: relative; text-align: center; }
       .wordmark h1 {
-        font-size: clamp(52px, 13vw, 92px);
+        font-size: clamp(48px, 12vw, 88px);
         line-height: 0.92; letter-spacing: 0.04em; font-weight: 800; color: #151515;
       }
       .wm-strip {
-        position: absolute; left: 50%; top: -26px; transform: translateX(-50%) rotate(-4deg);
-        width: 74%; height: 14px; background: #e1953d; border-radius: 3px; display: block;
+        position: absolute; left: 50%; top: -24px; transform: translateX(-50%) rotate(-4deg);
+        width: 74%; height: 14px; background: var(--accent); border-radius: 3px; display: block;
         box-shadow: 0 3px 0 rgba(21, 21, 21, 0.18);
       }
       .wm-arrow {
         position: absolute; right: -16px; top: 50%; transform: translateY(-50%);
-        border-left: 18px solid #e1953d; border-top: 13px solid transparent; border-bottom: 13px solid transparent;
+        border-left: 18px solid var(--accent); border-top: 13px solid transparent; border-bottom: 13px solid transparent;
       }
-      #subtitle { font-size: 15px; color: #54606a; text-align: center; }
+      #subtitle { font-size: 14.5px; color: #1f2830; text-align: center; font-weight: 700; text-shadow: 0 1px 8px rgba(255, 255, 255, 0.85); }
 
-      .menu { display: flex; flex-direction: column; gap: 12px; width: min(320px, 78vw); }
+      /* ---------- animated daily streak badge ---------- */
+      .streak-badge {
+        position: relative;
+        display: inline-flex; align-items: center; gap: 10px;
+        padding: 7px 18px 7px 12px;
+        border: 2.5px solid #151515;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #fff5e1 0%, #ffe0a8 55%, #ffca78 100%);
+        color: #151515;
+        box-shadow: 0 4px 0 rgba(21, 21, 21, 0.8), 0 0 18px rgba(243, 146, 40, 0.42);
+        animation: streakGlow 2.4s ease-in-out infinite;
+        overflow: visible;
+      }
+      .streak-badge.cold {
+        background: rgba(246, 250, 253, 0.9);
+        box-shadow: 0 3px 0 rgba(21, 21, 21, 0.55);
+        animation: none;
+      }
+      .flame-wrap {
+        position: relative; width: 28px; height: 32px;
+        display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      }
+      .flame-svg {
+        width: 28px; height: 30px; overflow: visible;
+        transform-origin: 50% 88%;
+        animation: flameFlicker 1.1s ease-in-out infinite alternate;
+      }
+      .flame-core {
+        transform-origin: 50% 90%;
+        animation: flameCore 0.65s ease-in-out infinite alternate;
+      }
+      .ember {
+        position: absolute; bottom: 18px; width: 4px; height: 4px; border-radius: 50%;
+        background: #ff7b00; opacity: 0; pointer-events: none;
+        animation: emberRise 1.6s ease-out infinite;
+      }
+      .ember.e1 { left: 6px; animation-delay: 0s; background: #ff5722; }
+      .ember.e2 { left: 13px; animation-delay: 0.55s; background: #ffb300; width: 3.5px; height: 3.5px; }
+      .ember.e3 { left: 20px; animation-delay: 1.05s; background: #ff8f00; width: 3px; height: 3px; }
+      .streak-badge.cold .flame-svg,
+      .streak-badge.cold .flame-core,
+      .streak-badge.cold .ember { animation: none; opacity: 0.35; }
+      .streak-badge.cold .ember { display: none; }
+      .streak-text { display: flex; align-items: baseline; gap: 6px; }
+      .streak-num { font-size: 22px; font-weight: 900; line-height: 1; color: #b53214; letter-spacing: 0.02em; }
+      .streak-badge.cold .streak-num { color: #54606a; }
+      .streak-lbl { font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #2d1b0c; }
+      .streak-badge.cold .streak-lbl { color: #54606a; }
+      @keyframes streakGlow {
+        0%, 100% { box-shadow: 0 4px 0 rgba(21, 21, 21, 0.8), 0 0 14px rgba(243, 146, 40, 0.35); transform: scale(1); }
+        50% { box-shadow: 0 4px 0 rgba(21, 21, 21, 0.8), 0 0 26px rgba(235, 98, 28, 0.62); transform: scale(1.025); }
+      }
+      @keyframes flameFlicker {
+        0% { transform: scaleY(1) scaleX(1) rotate(-2deg); }
+        35% { transform: scaleY(1.08) scaleX(0.95) rotate(2deg); }
+        70% { transform: scaleY(0.97) scaleX(1.04) rotate(-1.5deg); }
+        100% { transform: scaleY(1.1) scaleX(0.94) rotate(2.5deg); }
+      }
+      @keyframes flameCore {
+        0% { transform: scale(0.94) translateY(0.5px); }
+        100% { transform: scale(1.08) translateY(-1px); }
+      }
+      @keyframes emberRise {
+        0% { transform: translate(0, 0) scale(1); opacity: 0.95; }
+        50% { transform: translate(3px, -11px) scale(0.8); opacity: 0.7; }
+        100% { transform: translate(-2px, -22px) scale(0.2); opacity: 0; }
+      }
+
+      .menu { display: flex; flex-direction: column; gap: 10px; width: min(320px, 78vw); }
       button {
         font: inherit; font-weight: 700; letter-spacing: 0.06em;
         border: 2.5px solid #151515; border-radius: 12px;
         background: #f6fafd; color: #151515; cursor: pointer;
-        padding: 13px 22px; font-size: 17px;
+        padding: 12px 20px; font-size: 16.5px;
         box-shadow: 0 4px 0 rgba(21, 21, 21, 0.85);
         transition: transform 0.06s, box-shadow 0.06s;
       }
       button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(21, 21, 21, 0.85); }
-      button.big { background: #151515; color: #f3f9fd; font-size: 20px; padding: 16px 22px; }
-      button:disabled { opacity: 0.45; cursor: default; box-shadow: 0 4px 0 rgba(21, 21, 21, 0.35); font-size: 14px; }
-      button.mini { font-size: 13px; padding: 8px 14px; border-width: 2px; box-shadow: 0 3px 0 rgba(21, 21, 21, 0.7); }
-      .settings { display: flex; gap: 10px; }
+      button.big { background: #151515; color: #f3f9fd; font-size: 19.5px; padding: 15px 22px; }
+      button:disabled { opacity: 0.45; cursor: default; box-shadow: 0 4px 0 rgba(21, 21, 21, 0.35); font-size: 13.5px; }
+      button.mini { font-size: 12.5px; padding: 8px 13px; border-width: 2px; box-shadow: 0 3px 0 rgba(21, 21, 21, 0.7); }
+      .settings { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
+      /* ---------- settings & theme picker ---------- */
+      #settingsScreen { justify-content: center; }
+      .set-card {
+        width: min(460px, 92vw);
+        max-height: calc(100vh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        overflow-y: auto;
+        background: rgba(246, 250, 253, 0.96);
+        border: 3px solid #151515;
+        border-radius: 18px;
+        padding: 20px 22px;
+        box-shadow: 0 8px 0 rgba(21, 21, 21, 0.78);
+        display: flex; flex-direction: column; gap: 14px;
+      }
+      .set-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      }
+      .set-head h2 { font-size: 20px; font-weight: 800; letter-spacing: 0.06em; }
+      .set-row {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      }
+      .set-sublabel {
+        font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+        color: #54606a; margin-bottom: -6px;
+      }
+      .theme-grid {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px;
+      }
+      .theme-btn {
+        display: flex; flex-direction: column; align-items: center; gap: 6px;
+        padding: 9px 6px; border-radius: 12px;
+        border: 2px solid #9aa8b4; background: #fff; color: #151515;
+        font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em;
+        box-shadow: 0 2px 0 rgba(21, 21, 21, 0.25);
+      }
+      .theme-btn.active {
+        border-color: #151515; border-width: 2.5px;
+        box-shadow: 0 3px 0 rgba(21, 21, 21, 0.85);
+        background: #fffdf7;
+      }
+      .theme-swatch {
+        width: 100%; height: 28px; border-radius: 7px; border: 1.5px solid rgba(21, 21, 21, 0.28);
+        display: flex; overflow: hidden; align-items: stretch; justify-content: center;
+      }
+      .theme-swatch span { flex: 1; display: block; }
+      .custom-box {
+        background: rgba(227, 236, 243, 0.65);
+        border: 2px dashed #7f91a0;
+        border-radius: 12px;
+        padding: 11px 12px;
+        display: flex; flex-direction: column; gap: 10px;
+      }
+      .custom-box.active { border-style: solid; border-color: #151515; background: #fffdf7; }
+      .custom-pickers {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      }
+      .pick-item {
+        display: flex; flex-direction: column; align-items: center; gap: 4px;
+        font-size: 10.5px; font-weight: 700; color: #48535c; text-transform: uppercase; letter-spacing: 0.05em;
+      }
+      .pick-item input[type="color"] {
+        width: 100%; height: 32px; padding: 0; border: 2px solid #151515;
+        border-radius: 8px; background: none; cursor: pointer;
+      }
+      .pick-item input[type="color"]::-webkit-color-swatch-wrapper { padding: 2px; }
+      .pick-item input[type="color"]::-webkit-color-swatch { border: none; border-radius: 5px; }
+      @media (max-width: 420px) {
+        .theme-grid { grid-template-columns: repeat(2, 1fr); }
+        .set-card { padding: 16px 14px; }
+      }
 
       /* ---------- creator credit badge ---------- */
       .credit {
@@ -89,7 +235,7 @@
       }
       .lvbtn { padding: 0; height: 46px; font-size: 15px; border-radius: 10px; position: relative; }
       .lvbtn.done { background: #e3ecf3; }
-      .lvbtn.now { background: #e1953d; }
+      .lvbtn.now { background: var(--accent); }
       .lvbtn.stamped::after {
         content: "●"; position: absolute; right: 4px; top: 1px; font-size: 9px; color: #c0392b;
       }
@@ -167,7 +313,7 @@
       .achbar {
         flex: 1; height: 5px; border-radius: 999px; background: rgba(21, 21, 21, 0.1); overflow: hidden;
       }
-      .achfill { height: 100%; background: #e1953d; border-radius: 999px; }
+      .achfill { height: 100%; background: var(--accent); border-radius: 999px; }
       .achcard.unlocked .achfill { background: #2d6e69; }
       .achprog { font-size: 10.5px; font-weight: 700; color: #6c7c89; flex-shrink: 0; }
       .statsfoot { display: flex; justify-content: center; padding-top: 4px; }
@@ -202,7 +348,7 @@
         width: min(240px, 56vw); height: 6px; border-radius: 999px;
         background: rgba(21, 21, 21, 0.12); overflow: hidden;
       }
-      #progressFill { height: 100%; width: 0; background: #e1953d; border-radius: 999px; transition: width 0.25s; }
+      #progressFill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width 0.25s; }
 
       #tutorial {
         position: absolute; bottom: calc(64px + env(safe-area-inset-bottom)); left: 50%;
@@ -227,7 +373,7 @@
         font-size: clamp(44px, 14vw, 96px); font-weight: 800; letter-spacing: 0.04em;
         color: #151515; transform: rotate(-6deg);
         text-shadow: 0 4px 0 rgba(21, 21, 21, 0.12);
-        border-bottom: 10px solid #e1953d;
+        border-bottom: 10px solid var(--accent);
         animation: stampIn 0.55s cubic-bezier(0.22, 1.4, 0.36, 1) both;
       }
       @keyframes stampIn {
@@ -266,6 +412,32 @@
           <h1>ARROW<br />CUBE</h1>
         </div>
         <p id="subtitle">Peel the cube, one pull at a time.</p>
+        <div id="streakBadge" class="streak-badge" aria-live="polite">
+          <div class="flame-wrap" aria-hidden="true">
+            <svg class="flame-svg" viewBox="0 0 28 32">
+              <defs>
+                <linearGradient id="flameOuterGrad" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stop-color="#d83a19" />
+                  <stop offset="55%" stop-color="#ff7a00" />
+                  <stop offset="100%" stop-color="#ffd54f" />
+                </linearGradient>
+                <linearGradient id="flameInnerGrad" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stop-color="#ff9800" />
+                  <stop offset="100%" stop-color="#fff8d6" />
+                </linearGradient>
+              </defs>
+              <path d="M14 2 C15 7, 22 10, 23 18 C24 25, 19 30, 14 30 C9 30, 4 25, 5 18 C6 12, 10 10, 11 6 C12 9, 13 8, 14 2 Z" fill="url(#flameOuterGrad)" stroke="#151515" stroke-width="1.6" stroke-linejoin="round" />
+              <path class="flame-core" d="M14 13 C15 16, 18.5 18, 18.5 22.5 C18.5 26, 16.5 28, 14 28 C11.5 28, 9.5 26, 9.5 22.5 C9.5 18.5, 12 17, 14 13 Z" fill="url(#flameInnerGrad)" />
+            </svg>
+            <span class="ember e1"></span>
+            <span class="ember e2"></span>
+            <span class="ember e3"></span>
+          </div>
+          <div class="streak-text">
+            <span id="streakNum" class="streak-num">1</span>
+            <span id="streakLabel" class="streak-lbl">DAY STREAK</span>
+          </div>
+        </div>
         <div class="menu">
           <button id="btnPlay" class="big" data-start="true">PLAY</button>
           <button id="btnLevels">LEVELS</button>
@@ -274,9 +446,9 @@
           <button id="btnDaily">DAILY CHALLENGE</button>
         </div>
         <div class="settings">
-          <button id="btnSound" class="mini">Sound: ON</button>
+          <button id="btnSettings" class="mini">SETTINGS</button>
           <button id="btnStats" class="mini">STATS</button>
-          <button id="btnLang" class="mini">中文</button>
+          <button id="btnLang" class="mini">HINGLISH</button>
         </div>
         <div class="credit">Created by Pankaj Tiwari</div>
       </div>
@@ -287,6 +459,32 @@
           <button id="btnBack" class="mini">BACK</button>
         </div>
         <div id="levelGrid"></div>
+      </div>
+
+      <!-- Settings & Theme Picker Screen -->
+      <div id="settingsScreen" class="screen hidden">
+        <div class="set-card">
+          <div class="set-head">
+            <button id="btnSettingsBack" class="mini">BACK</button>
+            <h2 id="settingsTitle">SETTINGS</h2>
+            <span style="width:62px"></span>
+          </div>
+          <div class="set-row">
+            <button id="btnSound" class="mini">Sound: ON</button>
+            <button id="btnSettingsLang" class="mini">HINGLISH</button>
+          </div>
+          <div id="themeSecLabel" class="set-sublabel">INK &amp; PAPER THEMES</div>
+          <div id="themeGrid" class="theme-grid"></div>
+          <div id="customBox" class="custom-box">
+            <div class="custom-pickers">
+              <label class="pick-item"><span id="lblPickPaper">Paper</span><input id="pickPaper" type="color" value="#f4efe6" /></label>
+              <label class="pick-item"><span id="lblPickInk">Ink</span><input id="pickInk" type="color" value="#1a1a1a" /></label>
+              <label class="pick-item"><span id="lblPickPri">Ribbon</span><input id="pickPri" type="color" value="#c85a32" /></label>
+              <label class="pick-item"><span id="lblPickAcc">Accent</span><input id="pickAcc" type="color" value="#f2b138" /></label>
+            </div>
+            <button id="btnApplyCustom" class="mini">APPLY CUSTOM PALETTE</button>
+          </div>
+        </div>
       </div>
 
       <!-- Statistics & Achievements Screen -->
@@ -388,7 +586,11 @@
           randomCleared: 0,
           dailyCleared: 0,
           bestStreak: 0,
+          playStreak: 0,
+          lastPlayDay: 0,
           achievements: [],
+          theme: 'classic',
+          customTheme: { paper: '#f5efe6', ink: '#1a1a1a', primary: '#c85a32', accent: '#f2b138' },
           sound: true,
           lang: null,
           dailyLast: 0,
@@ -486,7 +688,23 @@
             if (typeof raw.dailyCleared !== 'number' || !Number.isFinite(raw.dailyCleared)) {
               out.dailyCleared = raw.dailyLast > 0 ? 1 : 0;
             }
-            out.bestStreak = Math.max(Number(raw.bestStreak) || 0, Number(raw.dailyStreak) || 0);
+            out.bestStreak = Math.max(
+              Number(raw.bestStreak) || 0,
+              Number(raw.dailyStreak) || 0,
+              Number(raw.playStreak) || 0
+            );
+            out.playStreak = Math.max(0, Number(raw.playStreak) || 0);
+            out.lastPlayDay = Math.max(0, Number(raw.lastPlayDay) || 0);
+            out.theme = typeof raw.theme === 'string' ? raw.theme : 'classic';
+            if (raw.customTheme && typeof raw.customTheme === 'object') {
+              out.customTheme = {
+                paper: /^#[0-9a-f]{6}$/i.test(raw.customTheme.paper || '') ? raw.customTheme.paper : DEFAULT_SAVE.customTheme.paper,
+                ink: /^#[0-9a-f]{6}$/i.test(raw.customTheme.ink || '') ? raw.customTheme.ink : DEFAULT_SAVE.customTheme.ink,
+                primary: /^#[0-9a-f]{6}$/i.test(raw.customTheme.primary || '') ? raw.customTheme.primary : DEFAULT_SAVE.customTheme.primary,
+                accent: /^#[0-9a-f]{6}$/i.test(raw.customTheme.accent || '') ? raw.customTheme.accent : DEFAULT_SAVE.customTheme.accent,
+              };
+            }
+            if (out.lang === 'zh-Hans') out.lang = 'en';
           }
           return out;
         }
@@ -1764,7 +1982,168 @@
       })();
 
       /* =====================================================================
-       * I18n — English & Simplified Chinese UI strings (i18n.js)
+       * Themes — ink-and-paper preset palettes + custom palette generator
+       * ===================================================================== */
+      const Themes = (() => {
+        function hexToRgb(hex) {
+          const clean = String(hex || '#000000').replace('#', '');
+          const num = parseInt(clean.length === 3
+            ? clean.split('').map((c) => c + c).join('')
+            : clean, 16);
+          return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+        }
+
+        function rgbToHex(r, g, b) {
+          const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+          return '#' + [clamp(r), clamp(g), clamp(b)]
+            .map((v) => v.toString(16).padStart(2, '0'))
+            .join('');
+        }
+
+        function mixHex(a, b, t) {
+          const ra = hexToRgb(a);
+          const rb = hexToRgb(b);
+          return rgbToHex(
+            ra[0] + (rb[0] - ra[0]) * t,
+            ra[1] + (rb[1] - ra[1]) * t,
+            ra[2] + (rb[2] - ra[2]) * t
+          );
+        }
+
+        function luminance(hex) {
+          const [r, g, b] = hexToRgb(hex).map((v) => v / 255);
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        }
+
+        const PRESETS = [
+          {
+            id: 'classic',
+            nameKey: 'themeClassic',
+            paper: '#ecf4f9',
+            paperLine: '#e6eef5',
+            paperEdge: '#c2d2de',
+            rim: 0x9db1c0,
+            edgeAo: '60,86,108',
+            accent: '#e1953d',
+            bg: 'radial-gradient(120% 90% at 50% 38%, #dbeaf7 0%, #cbe0f1 46%, #a9c7de 100%)',
+            tint: 'rgba(235, 240, 244, 0.55)',
+            shells: [
+              ['#151515', '#7d4c2e', '#f3af50', '#e1953d'],
+              ['#141d2b', '#2f6f6a', '#7cc2b6', '#4c86a8'],
+              ['#1a1013', '#7c3a55', '#d0796f', '#9a5344'],
+            ],
+          },
+          {
+            id: 'matcha',
+            nameKey: 'themeMatcha',
+            paper: '#f2f5ea',
+            paperLine: '#e2ead4',
+            paperEdge: '#bcc9a9',
+            rim: 0x8ea37a,
+            edgeAo: '56,82,52',
+            accent: '#2f6f6a',
+            bg: 'radial-gradient(120% 90% at 50% 38%, #e9f1df 0%, #d5e5c7 48%, #afc8a0 100%)',
+            tint: 'rgba(236, 243, 229, 0.58)',
+            shells: [
+              ['#1a2b22', '#2f6f6a', '#6eb8a3', '#498c72'],
+              ['#24331d', '#5c7c3a', '#a3c46c', '#769a4a'],
+              ['#1d2a2f', '#38627a', '#7fb5cc', '#518aa3'],
+            ],
+          },
+          {
+            id: 'sakura',
+            nameKey: 'themeSakura',
+            paper: '#f9eff1',
+            paperLine: '#eedee2',
+            paperEdge: '#d4b4be',
+            rim: 0xb8909c,
+            edgeAo: '110,58,76',
+            accent: '#c9566e',
+            bg: 'radial-gradient(120% 90% at 50% 38%, #f9e8ec 0%, #f1d4dc 48%, #ddb2be 100%)',
+            tint: 'rgba(248, 236, 240, 0.58)',
+            shells: [
+              ['#28141b', '#8f3554', '#e07b82', '#c9566e'],
+              ['#2e1c16', '#9e533e', '#e59d78', '#c66f51'],
+              ['#261829', '#6e3f78', '#c187c9', '#945b9e'],
+            ],
+          },
+          {
+            id: 'cobalt',
+            nameKey: 'themeCobalt',
+            paper: '#ebf2fc',
+            paperLine: '#d8e4f5',
+            paperEdge: '#a8bee0',
+            rim: 0x6f8fb8,
+            edgeAo: '36,68,118',
+            accent: '#2764b8',
+            bg: 'radial-gradient(120% 90% at 50% 38%, #dce9fa 0%, #bcd3f2 48%, #8bb0e0 100%)',
+            tint: 'rgba(227, 237, 250, 0.56)',
+            shells: [
+              ['#0f1f3d', '#2764b8', '#4fa3e0', '#317fcc'],
+              ['#142433', '#1e7a7a', '#64c2c2', '#349999'],
+              ['#201b3d', '#4c46a8', '#8c88e0', '#635fc4'],
+            ],
+          },
+          {
+            id: 'midnight',
+            nameKey: 'themeMidnight',
+            paper: '#272c35',
+            paperLine: '#343b47',
+            paperEdge: '#181b21',
+            rim: 0x4f5a6b,
+            edgeAo: '10,14,20',
+            accent: '#f3af50',
+            bg: 'radial-gradient(120% 90% at 50% 38%, #cfd8e3 0%, #adb9c9 48%, #7f91a8 100%)',
+            tint: 'rgba(222, 229, 237, 0.54)',
+            shells: [
+              ['#f6efe2', '#f3af50', '#e06c58', '#6ec4b4'],
+              ['#fff2dc', '#5bb8d4', '#f28b66', '#9fd68a'],
+              ['#f8e6ee', '#d97fa4', '#f2be6b', '#79b8cf'],
+            ],
+          },
+        ];
+
+        function buildCustomTheme(c) {
+          const paper = c?.paper || '#f5efe6';
+          const ink = c?.ink || '#1a1a1a';
+          const pri = c?.primary || '#c85a32';
+          const acc = c?.accent || '#f2b138';
+          const darkPaper = luminance(paper) < 0.4;
+          const paperLine = mixHex(paper, darkPaper ? '#ffffff' : '#151515', darkPaper ? 0.1 : 0.08);
+          const paperEdge = mixHex(paper, darkPaper ? '#000000' : '#151515', darkPaper ? 0.25 : 0.22);
+          const rimHex = mixHex(paper, darkPaper ? '#8da0b8' : '#586d80', 0.35);
+          const bgTop = mixHex(paper, darkPaper ? '#dfe6ee' : '#ffffff', darkPaper ? 0.86 : 0.2);
+          const bgMid = mixHex(paper, acc, 0.14);
+          const bgEnd = mixHex(paper, pri, 0.28);
+          return {
+            id: 'custom',
+            nameKey: 'themeCustom',
+            paper,
+            paperLine,
+            paperEdge,
+            rim: parseInt(rimHex.slice(1), 16),
+            edgeAo: darkPaper ? '10,14,20' : '60,72,86',
+            accent: acc,
+            bg: 'radial-gradient(120% 90% at 50% 38%, ' + bgTop + ' 0%, ' + bgMid + ' 48%, ' + bgEnd + ' 100%)',
+            tint: darkPaper ? 'rgba(222, 229, 237, 0.56)' : 'rgba(242, 240, 236, 0.55)',
+            shells: [
+              [ink, pri, acc, mixHex(pri, acc, 0.5)],
+              [ink, mixHex(pri, '#2d6e69', 0.45), acc, mixHex(acc, '#4c86a8', 0.45)],
+              [ink, mixHex(pri, '#7c3a55', 0.45), mixHex(acc, '#e07b82', 0.4), pri],
+            ],
+          };
+        }
+
+        function resolve(themeId, custom) {
+          if (themeId === 'custom') return buildCustomTheme(custom);
+          return PRESETS.find((p) => p.id === themeId) || PRESETS[0];
+        }
+
+        return { PRESETS, resolve, buildCustomTheme };
+      })();
+
+      /* =====================================================================
+       * I18n — English & Delhi Street Hinglish UI strings
        * ===================================================================== */
       const I18n = (() => {
         const STRINGS = {
@@ -1784,6 +2163,7 @@
             dailyN: 'DAILY',
             dailyDone: 'done today',
             streak: 'day streak',
+            streakStart: 'start streak',
             level: 'LEVEL',
             endlessN: 'ENDLESS',
             taps: 'taps',
@@ -1798,9 +2178,23 @@
             settings: 'SETTINGS',
             sound: 'Sound',
             language: 'Language',
+            langSwitchBtn: 'HINGLISH',
             on: 'ON',
             off: 'OFF',
             back: 'BACK',
+            themesLabel: 'INK & PAPER THEMES',
+            themeClassic: 'Classic',
+            themeMatcha: 'Matcha',
+            themeSakura: 'Sakura',
+            themeCobalt: 'Blueprint',
+            themeMidnight: 'Midnight',
+            themeCustom: 'Custom',
+            pickPaper: 'Paper',
+            pickInk: 'Ink',
+            pickPri: 'Ribbon',
+            pickAcc: 'Accent',
+            applyCustom: 'APPLY CUSTOM PALETTE',
+            themeSaved: 'Theme applied!',
             tut1: 'Tap a strip to pull it off the cube',
             tut2: 'It slides the way its arrow points — the path must be clear',
             tut3: 'Drag anywhere to spin the cube',
@@ -1843,90 +2237,101 @@
             achTime10m: 'Dedicated Peeler',
             achTime10mDesc: 'Play for 10 minutes',
           },
-          'zh-Hans': {
-            title: '箭头方块',
-            subtitle: '一次一抽,拆空整个方块。',
-            play: '开始',
-            continue_: '继续',
-            levels: '选关',
-            endless: '无尽模式',
-            endlessLocked: '通过第 13 关解锁无尽模式',
-            random: '随机方块',
-            randomN: '随机',
-            onePath: '一条路',
-            congrats: '拆空了!',
-            daily: '每日挑战',
-            dailyN: '每日',
-            dailyDone: '今日已完成',
-            streak: '天连胜',
-            level: '第',
-            endlessN: '无尽',
-            taps: '次点击',
-            hint: '提示',
-            layerCleared: '剥掉一层!',
-            cubeCleared: '方块拆空',
-            cleanPeel: '完美剥离',
-            blockedTip: '被压住了 —— 先清出它前面的路',
-            next: '下一关',
-            replay: '重玩',
-            menu: '菜单',
-            settings: '设置',
-            sound: '音效',
-            language: '语言',
-            on: '开',
-            off: '关',
-            back: '返回',
-            tut1: '点一条墨带,把它抽出方块',
-            tut2: '它会顺着箭头方向滑出——前方必须无阻挡',
-            tut3: '拖动任意处旋转方块',
-            perfect: '零阻挡——完美一局',
-            progress: '已剥离',
-            stats: '统计',
-            statsTitle: '统计与成就',
-            achievements: '成就',
-            statCubes: '已拆方块',
-            statStamps: '完美印章',
-            statTime: '游玩时长',
-            statStrips: '已抽墨带',
-            statCampaign: '关卡进度',
-            statStreak: '最高连胜',
-            ofTotal: '共',
-            days: '天',
-            unlocked: '已解锁',
-            achToast: '解锁成就',
-            resetStats: '重置统计',
-            resetConfirm: '再次点击确认重置',
-            statsResetDone: '统计已重置',
-            achFirstPeel: '初试牛刀',
-            achFirstPeelDesc: '拆空第一个方块',
-            achCleanStart: '零失误',
-            achCleanStartDesc: '获得 1 枚完美印章',
-            achStrip50: '墨带达人',
-            achStrip50Desc: '累计抽出 50 条墨带',
-            achCampaign5: '渐入佳境',
-            achCampaign5Desc: '通过 5 个主线关卡',
-            achEndlessUnlock: '连锁大师',
-            achEndlessUnlockDesc: '解锁无尽模式 (第 13 关)',
-            achStamps5: '印章收藏家',
-            achStamps5Desc: '获得 5 枚完美印章',
-            achDaily1: '每日坚持',
-            achDaily1Desc: '完成一次每日挑战',
-            achRandom1: '随机挑战者',
-            achRandom1Desc: '完成一个随机方块',
-            achCubes10: '拆解专家',
-            achCubes10Desc: '累计拆空 10 个方块',
-            achTime10m: '专注玩家',
-            achTime10mDesc: '累计游玩 10 分钟',
+          'hi-dl': {
+            title: 'ARROW CUBE',
+            subtitle: 'Ek ek patti kheench ke dabba khali kar de, boss.',
+            play: 'CHAL BHAI',
+            continue_: 'AAGE BADH',
+            levels: 'LEVELS DEKH',
+            endless: 'NON-STOP',
+            endlessLocked: '13 ke baad khulega, sabar rakh!',
+            random: 'KOI BHI DABBA',
+            randomN: 'RANDOM',
+            onePath: 'EK RASTA',
+            congrats: 'FAAD DIYA!',
+            daily: 'AAJ KA PANGA',
+            dailyN: 'AAJ KA',
+            dailyDone: 'aaj ka nipat gaya',
+            streak: 'din lagaataar',
+            streakStart: 'aaj se chalu',
+            level: 'LEVEL',
+            endlessN: 'NON-STOP',
+            taps: 'baar thoka',
+            hint: 'ISHARA',
+            layerCleared: 'Ek parat gayab!',
+            cubeCleared: 'DABBA SAFF!',
+            cleanPeel: 'EKDUM MAKHAN',
+            blockedTip: 'Atak gaya bhai — pehle saamne wala hata!',
+            next: 'AGLA DABBA',
+            replay: 'PHIR SE',
+            menu: 'BAHAR',
+            settings: 'SETTING-WETTING',
+            sound: 'Awaaz',
+            language: 'Boli',
+            langSwitchBtn: 'ENGLISH',
+            on: 'CHALU',
+            off: 'BAND',
+            back: 'PEECHHE',
+            themesLabel: 'RANG-ROGAN THEMES',
+            themeClassic: 'Asli Ink',
+            themeMatcha: 'Hara Washi',
+            themeSakura: 'Gulabi Press',
+            themeCobalt: 'Neela Map',
+            themeMidnight: 'Raat Ink',
+            themeCustom: 'Apna Rang',
+            pickPaper: 'Kagaz',
+            pickInk: 'Siyahi',
+            pickPri: 'Patti',
+            pickAcc: 'Chamak',
+            applyCustom: 'APNA RANG LAGAA DE',
+            themeSaved: 'Wah bhai, naya rang set!',
+            tut1: 'Kisi bhi patti pe tap kar aur kheench le, bhai',
+            tut2: 'Teer wali side nikalti hai — rasta saaf hona chahiye!',
+            tut3: 'Dabba kahin se bhi ghumaa le, full azaadi hai',
+            perfect: 'Ek bhi atka nahi — full bhaukaal!',
+            progress: 'nikal gaya',
+            stats: 'HISAB',
+            statsTitle: 'HISAB & BHAUKAAL',
+            achievements: 'KARNAAME',
+            statCubes: 'Dabbe Saaf',
+            statStamps: 'Makhan Stamps',
+            statTime: 'Time Lagaya',
+            statStrips: 'Pattiyan Kheenchi',
+            statCampaign: 'Level Tak',
+            statStreak: 'Best Streak',
+            ofTotal: 'me se',
+            days: 'din',
+            unlocked: 'JEET LIYA',
+            achToast: 'Naya karnaama',
+            resetStats: 'SAB SAFF KAR',
+            resetConfirm: 'PAKKA? DOBARA DABAO',
+            statsResetDone: 'Sab ud gaya bhai!',
+            achFirstPeel: 'Pehla Haath',
+            achFirstPeelDesc: 'Ek dabba to saaf kar pehle',
+            achCleanStart: 'Ekdam Makhan',
+            achCleanStartDesc: '1 clean stamp maar le',
+            achStrip50: 'Patti King',
+            achStrip50Desc: '50 pattiyan kheench daal',
+            achCampaign5: 'Scene Set',
+            achCampaign5Desc: '5 campaign level nipat le',
+            achEndlessUnlock: 'Full Jugaad',
+            achEndlessUnlockDesc: 'Non-Stop khol (Lv. 13)',
+            achStamps5: 'Stamp Baaz',
+            achStamps5Desc: '5 clean stamps jama kar',
+            achDaily1: 'Roz Ka Adda',
+            achDaily1Desc: '1 Aaj Ka Panga jeet le',
+            achRandom1: 'Andhadhundh',
+            achRandom1Desc: '1 random dabba saaf kar',
+            achCubes10: 'Dabba Todu',
+            achCubes10Desc: '10 dabbe khali kar de',
+            achTime10m: 'Vella Pro Max',
+            achTime10mDesc: '10 minute lagaataar khel',
           },
         };
 
         let lang = 'en';
 
         function detectLang() {
-          try {
-            const nav = navigator.language || '';
-            if (/^zh/i.test(nav)) return 'zh-Hans';
-          } catch {}
           return 'en';
         }
 
@@ -2099,18 +2504,33 @@
        * ===================================================================== */
       const { arrivalDir, departureDir, faceletCenter, axisOf, neg, step } = Geom;
 
-      const SHELL_PALETTES = [
+      let SHELL_PALETTES = [
         ['#151515', '#7d4c2e', '#f3af50', '#e1953d'],
         ['#141d2b', '#2f6f6a', '#7cc2b6', '#4c86a8'],
         ['#1a1013', '#7c3a55', '#d0796f', '#9a5344'],
       ];
 
-      const PAPER = '#ecf4f9';
-      const PAPER_LINE = '#e6eef5';
-      const PAPER_EDGE = '#c2d2de';
+      let PAPER = '#ecf4f9';
+      let PAPER_LINE = '#e6eef5';
+      let PAPER_EDGE = '#c2d2de';
       const GHOST_INK = ['#d9e0e6', '#e3e9ee'];
-      const RIM = 0x9db1c0;
+      let RIM = 0x9db1c0;
+      let EDGE_AO = '60,86,108';
       const FLASH = 0xe04a2f;
+
+      function applyThemePalette(themeObj) {
+        if (!themeObj) return;
+        SHELL_PALETTES = themeObj.shells.map((s) => s.slice());
+        PAPER = themeObj.paper;
+        PAPER_LINE = themeObj.paperLine;
+        PAPER_EDGE = themeObj.paperEdge;
+        RIM = themeObj.rim;
+        EDGE_AO = themeObj.edgeAo || '60,86,108';
+        const root = document.documentElement;
+        root.style.setProperty('--bg', themeObj.bg);
+        root.style.setProperty('--accent', themeObj.accent);
+        root.style.setProperty('--screen-tint', themeObj.tint || 'rgba(235, 240, 244, 0.55)');
+      }
 
       const REST_POSE = { x: 0.345, y: 0.435, z: -0.03 };
       const CENTER_LIFT = 0.2;
@@ -2554,6 +2974,36 @@
           this.group.scale.setScalar(1);
         }
 
+        applyTheme() {
+          if (!this.level) return;
+          if (this.cubeMesh) {
+            this._dispose(this.cubeMesh);
+            this.cubeMesh = null;
+          }
+          this._buildPaperCube(this.N);
+          // Re-color remaining active strips without resetting rotation or animations
+          const shell = this.level.shells[this.activeShell];
+          if (!shell) return;
+          const remaining = new Set(this.stripMeshes.keys());
+          for (const mesh of this.stripMeshes.values()) this._dispose(mesh);
+          this.stripMeshes.clear();
+          for (const strip of shell.strips) {
+            if (!remaining.has(strip.id)) continue;
+            const arrays = buildStripArrays(strip, this.N, {
+              lift: this._lift(0),
+              color: bandColor(this.activeShell, strip.band),
+            });
+            const mesh = new THREE.Mesh(arraysToGeometry(arrays), this.activeMat);
+            mesh.userData.stripId = strip.id;
+            mesh.userData.strip = strip;
+            this.group.add(mesh);
+            this.stripMeshes.set(strip.id, mesh);
+          }
+          if (this.renderer && this.scene && this.camera) {
+            this.renderer.render(this.scene, this.camera);
+          }
+        }
+
         setRestPose(pose = REST_POSE) {
           this.group.quaternion.set(0, 0, 0, 1);
           this.group.rotation.set(pose.x, pose.y, pose.z);
@@ -2588,9 +3038,9 @@
           const aoW = Math.round(512 * 0.062);
           const shadeEdge = (x0, y0, x1, y1, w, h) => {
             const g = ctx.createLinearGradient(x0, y0, x1, y1);
-            g.addColorStop(0, 'rgba(60,86,108,0.100)');
-            g.addColorStop(0.55, 'rgba(60,86,108,0.028)');
-            g.addColorStop(1, 'rgba(60,86,108,0)');
+            g.addColorStop(0, 'rgba(' + EDGE_AO + ',0.100)');
+            g.addColorStop(0.55, 'rgba(' + EDGE_AO + ',0.028)');
+            g.addColorStop(1, 'rgba(' + EDGE_AO + ',0)');
             ctx.fillStyle = g;
             ctx.fillRect(Math.min(x0, x1), Math.min(y0, y1), w, h);
           };
@@ -3219,6 +3669,32 @@
           $('btnHint').addEventListener('click', () => { AudioSFX.click(); this.h.onHint(); });
           $('btnMenu').addEventListener('click', () => { AudioSFX.click(); this.h.onMenu(); });
           $('btnBack').addEventListener('click', () => { AudioSFX.click(); this.showTitle(this._titleState); });
+          $('btnSettings').addEventListener('click', () => { AudioSFX.click(); this.showSettings(); });
+          $('btnSettingsBack').addEventListener('click', () => { AudioSFX.click(); this.showTitle(this._titleState); });
+          $('btnSettingsLang').addEventListener('click', () => { AudioSFX.click(); this.h.onLang(); });
+          $('btnApplyCustom').addEventListener('click', () => {
+            AudioSFX.click();
+            if (this.h.onCustomTheme) {
+              this.h.onCustomTheme({
+                paper: $('pickPaper').value,
+                ink: $('pickInk').value,
+                primary: $('pickPri').value,
+                accent: $('pickAcc').value,
+              });
+            }
+          });
+          for (const pid of ['pickPaper', 'pickInk', 'pickPri', 'pickAcc']) {
+            $(pid).addEventListener('input', () => {
+              if (this.h.onPreviewCustomTheme) {
+                this.h.onPreviewCustomTheme({
+                  paper: $('pickPaper').value,
+                  ink: $('pickInk').value,
+                  primary: $('pickPri').value,
+                  accent: $('pickAcc').value,
+                });
+              }
+            });
+          }
           $('btnStats').addEventListener('click', () => { AudioSFX.click(); this.showStats(); });
           $('btnStatsBack').addEventListener('click', () => { AudioSFX.click(); this._clearResetConfirm(); this.showTitle(this._titleState); });
           $('btnResetStats').addEventListener('click', () => {
@@ -3236,7 +3712,7 @@
             if (this.h.onResetStats) this.h.onResetStats();
           });
           $('btnSound').addEventListener('click', () => { AudioSFX.click(); this.h.onSound(); });
-          $('btnLang').addEventListener('click', () => { this.h.onLang(); });
+          $('btnLang').addEventListener('click', () => { AudioSFX.click(); this.h.onLang(); });
         }
 
         _clearResetConfirm() {
@@ -3249,8 +3725,17 @@
           }
         }
 
+        syncStreak(state) {
+          const badge = $('streakBadge');
+          if (!badge || !state) return;
+          const count = Math.max(0, Number(state.activeStreak) || 0);
+          $('streakNum').textContent = String(count);
+          $('streakLabel').textContent = count > 0 ? I18n.t('streak') : I18n.t('streakStart');
+          badge.classList.toggle('cold', count <= 0);
+        }
+
         applyLang() {
-          const { t, getLang } = I18n;
+          const { t } = I18n;
           if (this._titleState) {
             const s = this._titleState;
             $('btnPlay').textContent = s.lv > 1 ? t('continue_') + ' · ' + s.lv : t('play');
@@ -3259,10 +3744,20 @@
             $('btnDaily').textContent = s.dailyDoneToday
               ? t('daily') + ' ✓' + streak
               : t('daily') + streak;
+            this.syncStreak(s);
           }
           $('btnRandom').textContent = t('random');
           $('subtitle').textContent = t('subtitle');
           $('btnLevels').textContent = t('levels');
+          $('btnSettings').textContent = t('settings');
+          $('btnSettingsBack').textContent = t('back');
+          $('settingsTitle').textContent = t('settings');
+          $('themeSecLabel').textContent = t('themesLabel');
+          $('lblPickPaper').textContent = t('pickPaper');
+          $('lblPickInk').textContent = t('pickInk');
+          $('lblPickPri').textContent = t('pickPri');
+          $('lblPickAcc').textContent = t('pickAcc');
+          $('btnApplyCustom').textContent = t('applyCustom');
           $('btnStats').textContent = t('stats');
           $('btnStatsBack').textContent = t('back');
           $('statsTitle').textContent = t('statsTitle');
@@ -3274,7 +3769,8 @@
           $('btnReplay').textContent = t('replay');
           $('btnClearMenu').textContent = t('menu');
           $('btnBack').textContent = t('back');
-          $('btnLang').textContent = getLang() === 'en' ? '中文' : 'EN';
+          $('btnLang').textContent = t('langSwitchBtn');
+          $('btnSettingsLang').textContent = t('langSwitchBtn');
           this.syncSound();
         }
 
@@ -3304,6 +3800,50 @@
             endless.textContent = t('endlessLocked');
           }
           this.applyLang();
+        }
+
+        showSettings() {
+          document.body.dataset.state = 'settings';
+          this._show('settingsScreen');
+          $('hud').classList.add('hidden');
+          this.applyLang();
+          this.renderThemeGrid();
+        }
+
+        renderThemeGrid() {
+          const data = this.h.getStats ? this.h.getStats() : Stats.DEFAULT_SAVE;
+          const activeId = data.theme || 'classic';
+          const custom = data.customTheme || Stats.DEFAULT_SAVE.customTheme;
+          $('pickPaper').value = custom.paper;
+          $('pickInk').value = custom.ink;
+          $('pickPri').value = custom.primary;
+          $('pickAcc').value = custom.accent;
+          $('customBox').classList.toggle('active', activeId === 'custom');
+
+          const grid = $('themeGrid');
+          grid.innerHTML = '';
+          for (const preset of Themes.PRESETS) {
+            const btn = document.createElement('button');
+            btn.className = 'theme-btn' + (activeId === preset.id ? ' active' : '');
+            btn.dataset.theme = preset.id;
+            const swatch = document.createElement('div');
+            swatch.className = 'theme-swatch';
+            swatch.style.background = preset.paper;
+            for (const c of [preset.paper, ...preset.shells[0].slice(0, 3)]) {
+              const bar = document.createElement('span');
+              bar.style.background = c;
+              swatch.appendChild(bar);
+            }
+            const lbl = document.createElement('span');
+            lbl.textContent = I18n.t(preset.nameKey);
+            btn.appendChild(swatch);
+            btn.appendChild(lbl);
+            btn.addEventListener('click', () => {
+              AudioSFX.click();
+              if (this.h.onTheme) this.h.onTheme(preset.id);
+            });
+            grid.appendChild(btn);
+          }
         }
 
         showLevels() {
@@ -3523,6 +4063,7 @@
         get stamps() { return save.stamps; },
         get dailyDoneToday() { return save.dailyLast === todayNum(); },
         get dailyStreak() { return save.dailyStreak; },
+        get activeStreak() { return Math.max(save.dailyStreak || 0, save.playStreak || 0); },
       };
 
       let R, IN, ui;
@@ -3532,13 +4073,24 @@
 
       function persist() { storeSave(save); }
 
+      function updatePlayStreak() {
+        const today = todayNum();
+        if (save.lastPlayDay === today) {
+          if (!save.playStreak) save.playStreak = 1;
+        } else if (save.lastPlayDay === yesterdayNum()) {
+          save.playStreak = (save.playStreak || 0) + 1;
+          save.lastPlayDay = today;
+        } else {
+          save.playStreak = 1;
+          save.lastPlayDay = today;
+        }
+        save.bestStreak = Math.max(save.bestStreak || 0, save.dailyStreak || 0, save.playStreak || 0);
+      }
+
       function levelLabel() {
-        const { t, getLang } = I18n;
+        const { t } = I18n;
         if (cur.mode === 'r') return t('randomN');
         if (cur.mode === 'd') return t('dailyN');
-        if (getLang() === 'zh-Hans') {
-          return cur.mode === 'c' ? '第 ' + cur.idx + ' 关' : '无尽 ' + cur.idx;
-        }
         return cur.mode === 'c' ? t('level') + ' ' + cur.idx : t('endlessN') + ' ' + cur.idx;
       }
 
@@ -3736,7 +4288,10 @@
         R = new CubeRenderer(canvas);
 
         save = Stats.normalizeSave(loadSave());
+        updatePlayStreak();
         Stats.syncNewAchievements(save);
+        persist();
+        applyThemePalette(Themes.resolve(save.theme, save.customTheme));
 
         const search = new URLSearchParams(location.search);
         const lvParam = Number(search.get('lv'));
@@ -3760,12 +4315,40 @@
           onMenu: () => { persist(); ui.showTitle(view); },
           onHint,
           getStats: () => save,
+          onTheme: (themeId) => {
+            save.theme = themeId;
+            persist();
+            applyThemePalette(Themes.resolve(save.theme, save.customTheme));
+            R.applyTheme();
+            ui.renderThemeGrid();
+          },
+          onPreviewCustomTheme: (custom) => {
+            save.theme = 'custom';
+            save.customTheme = custom;
+            applyThemePalette(Themes.resolve('custom', custom));
+            R.applyTheme();
+            $('customBox').classList.add('active');
+            for (const b of document.querySelectorAll('.theme-btn')) b.classList.remove('active');
+          },
+          onCustomTheme: (custom) => {
+            save.theme = 'custom';
+            save.customTheme = custom;
+            persist();
+            applyThemePalette(Themes.resolve('custom', custom));
+            R.applyTheme();
+            ui.renderThemeGrid();
+            ui.toast(I18n.t('themeSaved'), 1200);
+          },
           onResetStats: () => {
             const keepSound = save.sound;
             const keepLang = save.lang;
+            const keepTheme = save.theme;
+            const keepCustom = save.customTheme;
             save = Stats.normalizeSave(null);
             save.sound = keepSound;
             save.lang = keepLang;
+            save.theme = keepTheme;
+            save.customTheme = keepCustom;
             view.lv = 1;
             persist();
             ui.showStats();
@@ -3778,12 +4361,13 @@
             ui.syncSound();
           },
           onLang: () => {
-            I18n.setLang(I18n.getLang() === 'en' ? 'zh-Hans' : 'en');
+            I18n.setLang(I18n.getLang() === 'en' ? 'hi-dl' : 'en');
             save.lang = I18n.getLang();
             persist();
             ui.applyLang();
             if (!$('levels').classList.contains('hidden')) ui.showLevels();
             if (!$('stats').classList.contains('hidden')) ui.showStats();
+            if (!$('settingsScreen').classList.contains('hidden')) ui.renderThemeGrid();
           },
         });
 
