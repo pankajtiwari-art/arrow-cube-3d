@@ -163,6 +163,39 @@
       .set-row {
         display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
       }
+      .vol-row {
+        display: flex; flex-direction: column; gap: 6px;
+        background: rgba(227, 236, 243, 0.55);
+        border: 2px solid #9aa8b4;
+        border-radius: 12px;
+        padding: 9px 12px;
+      }
+      .vol-head {
+        display: flex; align-items: center; justify-content: space-between;
+        font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em;
+        text-transform: uppercase; color: #3a4650;
+      }
+      .vol-val { font-variant-numeric: tabular-nums; color: #151515; }
+      #volSlider {
+        -webkit-appearance: none; appearance: none;
+        width: 100%; height: 8px; border-radius: 999px;
+        background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--vol-pct, 80%), rgba(21, 21, 21, 0.16) var(--vol-pct, 80%), rgba(21, 21, 21, 0.16) 100%);
+        border: 1.5px solid #151515;
+        outline: none; cursor: pointer;
+      }
+      #volSlider::-webkit-slider-thumb {
+        -webkit-appearance: none; appearance: none;
+        width: 20px; height: 20px; border-radius: 50%;
+        background: #fffdf7; border: 2.5px solid #151515;
+        box-shadow: 0 2px 0 rgba(21, 21, 21, 0.65);
+        cursor: pointer;
+      }
+      #volSlider::-moz-range-thumb {
+        width: 20px; height: 20px; border-radius: 50%;
+        background: #fffdf7; border: 2.5px solid #151515;
+        box-shadow: 0 2px 0 rgba(21, 21, 21, 0.65);
+        cursor: pointer;
+      }
       .set-sublabel {
         font-size: 11.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
         color: #54606a; margin-bottom: -6px;
@@ -342,6 +375,16 @@
         pointer-events: auto; font-size: 13px; padding: 7px 13px; border-radius: 999px;
         border-width: 2px; box-shadow: 0 2px 0 rgba(21, 21, 21, 0.5);
       }
+      .chipbtn:disabled {
+        opacity: 0.42; pointer-events: auto; cursor: default; font-size: 13px;
+        box-shadow: 0 2px 0 rgba(21, 21, 21, 0.25);
+      }
+      @media (max-width: 440px) {
+        .hudright { gap: 5px; }
+        .chip { font-size: 12px; padding: 6px 10px; }
+        .chip.small { font-size: 12px; padding: 5px 8px; min-width: 30px; }
+        .chipbtn, .chipbtn:disabled { font-size: 11px; padding: 6px 9px; }
+      }
       #progress {
         position: absolute; top: calc(54px + env(safe-area-inset-top)); left: 50%;
         transform: translateX(-50%);
@@ -473,6 +516,13 @@
             <button id="btnSound" class="mini">Sound: ON</button>
             <button id="btnSettingsLang" class="mini">HINGLISH</button>
           </div>
+          <div class="vol-row">
+            <div class="vol-head">
+              <label id="lblVolume" for="volSlider">Volume</label>
+              <span id="volVal" class="vol-val">80%</span>
+            </div>
+            <input id="volSlider" type="range" min="0" max="100" step="1" value="80" aria-label="SFX Volume" />
+          </div>
           <div id="themeSecLabel" class="set-sublabel">INK &amp; PAPER THEMES</div>
           <div id="themeGrid" class="theme-grid"></div>
           <div id="customBox" class="custom-box">
@@ -513,6 +563,7 @@
           <div id="chipLevel" class="chip">LEVEL 1</div>
           <div class="hudright">
             <div id="tapsN" class="chip small">0</div>
+            <button id="btnUndo" class="chipbtn" disabled>UNDO</button>
             <button id="btnHint" class="chipbtn">HINT</button>
             <button id="btnMenu" class="chipbtn">MENU</button>
           </div>
@@ -592,6 +643,7 @@
           theme: 'classic',
           customTheme: { paper: '#f5efe6', ink: '#1a1a1a', primary: '#c85a32', accent: '#f2b138' },
           sound: true,
+          volume: 80,
           lang: null,
           dailyLast: 0,
           dailyStreak: 0,
@@ -705,6 +757,8 @@
               };
             }
             if (out.lang === 'zh-Hans') out.lang = 'en';
+            const rawVol = Number(raw.volume);
+            out.volume = Number.isFinite(rawVol) ? Math.min(100, Math.max(0, Math.round(rawVol))) : DEFAULT_SAVE.volume;
           }
           return out;
         }
@@ -926,6 +980,18 @@
           return { ...res, strip };
         }
 
+        function unpull(state, strip) {
+          if (!strip || state.strips.has(strip.id)) return { ok: false, reason: 'present' };
+          for (const cell of strip.cells) {
+            if (state.occ.has(key(cell))) return { ok: false, reason: 'overlap' };
+          }
+          state.strips.set(strip.id, strip);
+          for (const cell of strip.cells) {
+            state.occ.set(key(cell), strip.id);
+          }
+          return { ok: true, strip };
+        }
+
         function cleared(state) {
           return state.strips.size === 0;
         }
@@ -965,7 +1031,7 @@
           return true;
         }
 
-        return { heading, exitRay, makeState, check, pull, cleared, solve, validStrip };
+        return { heading, exitRay, makeState, check, pull, unpull, cleared, solve, validStrip };
       })();
 
       /* =====================================================================
@@ -2168,6 +2234,9 @@
             endlessN: 'ENDLESS',
             taps: 'taps',
             hint: 'HINT',
+            undo: 'UNDO',
+            undone: 'Last strip restored',
+            noUndo: 'Nothing to undo',
             layerCleared: 'Layer peeled!',
             cubeCleared: 'CUBE CLEARED',
             cleanPeel: 'CLEAN PEEL',
@@ -2177,6 +2246,7 @@
             menu: 'MENU',
             settings: 'SETTINGS',
             sound: 'Sound',
+            volume: 'Volume',
             language: 'Language',
             langSwitchBtn: 'HINGLISH',
             on: 'ON',
@@ -2258,6 +2328,9 @@
             endlessN: 'NON-STOP',
             taps: 'baar thoka',
             hint: 'ISHARA',
+            undo: 'WAPAS',
+            undone: 'Patti wapas laga di bhai',
+            noUndo: 'Kuch wapas karne ko nahi hai',
             layerCleared: 'Ek parat gayab!',
             cubeCleared: 'DABBA SAFF!',
             cleanPeel: 'EKDUM MAKHAN',
@@ -2267,6 +2340,7 @@
             menu: 'BAHAR',
             settings: 'SETTING-WETTING',
             sound: 'Awaaz',
+            volume: 'Awaaz Level',
             language: 'Boli',
             langSwitchBtn: 'ENGLISH',
             on: 'CHALU',
@@ -2357,11 +2431,19 @@
         let ctx = null;
         let master = null;
         let enabled = true;
+        let volume = 0.8;
         let noiseCache = null;
         const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 
         function setSound(on) { enabled = on; }
         function soundOn() { return enabled; }
+        function setVolume(v) {
+          volume = Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0.8));
+          if (master && ctx) {
+            master.gain.setValueAtTime(volume * 0.65, ctx.currentTime);
+          }
+        }
+        function getVolume() { return volume; }
 
         function unlock() {
           if (ctx) {
@@ -2372,7 +2454,7 @@
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             ctx = new AudioCtx();
             master = ctx.createGain();
-            master.gain.value = 0.5;
+            master.gain.value = volume * 0.65;
             master.connect(ctx.destination);
           } catch {
             ctx = null;
@@ -2496,7 +2578,21 @@
           osc.stop(now + 0.08);
         }
 
-        return { setSound, soundOn, unlock, slide, thunk, plink, reveal, fanfare, click };
+        function undo() {
+          if (!ctx || !enabled) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(460, now);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.14);
+          const g = ctx.createGain();
+          env(g, now, 0.006, 0.18, 0.16);
+          osc.connect(g).connect(master);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+
+        return { setSound, soundOn, setVolume, getVolume, unlock, slide, thunk, plink, reveal, fanfare, click, undo };
       })();
 
       /* =====================================================================
@@ -3217,6 +3313,33 @@
           rig.mat.dispose();
         }
 
+        restoreStrip(strip) {
+          if (!strip) return;
+          for (const rig of this.flying.slice()) {
+            if (rig.stripId === strip.id) {
+              this.flying = this.flying.filter((f) => f !== rig);
+              this._killRig(rig);
+            }
+          }
+          const existing = this.stripMeshes.get(strip.id);
+          if (existing) {
+            this._dispose(existing);
+            this.stripMeshes.delete(strip.id);
+          }
+          const arrays = buildStripArrays(strip, this.N, {
+            lift: this._lift(0),
+            color: bandColor(this.activeShell, strip.band),
+          });
+          const mesh = new THREE.Mesh(arraysToGeometry(arrays), this.activeMat);
+          mesh.userData.stripId = strip.id;
+          mesh.userData.strip = strip;
+          this.group.add(mesh);
+          this.stripMeshes.set(strip.id, mesh);
+          if (this.renderer && this.scene && this.camera) {
+            this.renderer.render(this.scene, this.camera);
+          }
+        }
+
         rebuildActive() {
           for (const rig of this.bounceRigs.slice()) if (rig.clear) rig.clear();
           for (const rig of this.flying.slice()) {
@@ -3286,6 +3409,7 @@
           if (opts.quick) rig.dur *= 0.45;
           rig.t = 0;
           rig.done = onDone;
+          rig.stripId = strip.id;
           rig.burstP = exitPt.clone().addScaledVector(exitDir, cellSize * 0.5);
           this.flying.push(rig);
         }
@@ -3666,6 +3790,7 @@
           $('btnNext').addEventListener('click', () => { AudioSFX.click(); this.h.onNext(); });
           $('btnReplay').addEventListener('click', () => { AudioSFX.click(); this.h.onReplay(); });
           $('btnClearMenu').addEventListener('click', () => { AudioSFX.click(); this.h.onMenu(); });
+          $('btnUndo').addEventListener('click', () => { if (this.h.onUndo) this.h.onUndo(); });
           $('btnHint').addEventListener('click', () => { AudioSFX.click(); this.h.onHint(); });
           $('btnMenu').addEventListener('click', () => { AudioSFX.click(); this.h.onMenu(); });
           $('btnBack').addEventListener('click', () => { AudioSFX.click(); this.showTitle(this._titleState); });
@@ -3712,6 +3837,18 @@
             if (this.h.onResetStats) this.h.onResetStats();
           });
           $('btnSound').addEventListener('click', () => { AudioSFX.click(); this.h.onSound(); });
+          const volSlider = $('volSlider');
+          volSlider.addEventListener('input', () => {
+            const val = Number(volSlider.value);
+            this.syncVolume(val);
+            if (this.h.onVolume) this.h.onVolume(val, false);
+          });
+          volSlider.addEventListener('change', () => {
+            AudioSFX.unlock();
+            const val = Number(volSlider.value);
+            if (this.h.onVolume) this.h.onVolume(val, true);
+            if (val > 0) AudioSFX.click();
+          });
           $('btnLang').addEventListener('click', () => { AudioSFX.click(); this.h.onLang(); });
         }
 
@@ -3763,7 +3900,9 @@
           $('statsTitle').textContent = t('statsTitle');
           $('achSecTitle').textContent = t('achievements');
           if (!this._resetArmed) $('btnResetStats').textContent = t('resetStats');
+          $('btnUndo').textContent = t('undo');
           $('btnHint').textContent = t('hint');
+          $('lblVolume').textContent = t('volume');
           $('clearTitle').textContent = t('cubeCleared');
           $('btnNext').textContent = t('next');
           $('btnReplay').textContent = t('replay');
@@ -3772,11 +3911,29 @@
           $('btnLang').textContent = t('langSwitchBtn');
           $('btnSettingsLang').textContent = t('langSwitchBtn');
           this.syncSound();
+          const data = this.h.getStats ? this.h.getStats() : Stats.DEFAULT_SAVE;
+          this.syncVolume(data.volume);
         }
 
         syncSound() {
           const { t } = I18n;
           $('btnSound').textContent = t('sound') + ': ' + (AudioSFX.soundOn() ? t('on') : t('off'));
+        }
+
+        syncVolume(vol) {
+          const clamped = Math.min(100, Math.max(0, Number.isFinite(Number(vol)) ? Math.round(Number(vol)) : 80));
+          const slider = $('volSlider');
+          if (slider) {
+            slider.value = String(clamped);
+            slider.style.setProperty('--vol-pct', clamped + '%');
+          }
+          const lbl = $('volVal');
+          if (lbl) lbl.textContent = clamped + '%';
+        }
+
+        setUndoEnabled(on) {
+          const btn = $('btnUndo');
+          if (btn) btn.disabled = !on;
         }
 
         _show(screenId) {
@@ -3989,6 +4146,7 @@
           $('chipLevel').textContent = label;
           this.setProgress(0, 1);
           this.setTaps(0);
+          this.setUndoEnabled(false);
           $('tutorial').textContent = '';
         }
 
@@ -4101,18 +4259,20 @@
             ? Levels.dailyParams(idx)
             : Levels.endlessParams(idx);
         const level = LevelGen.generateLevel(params);
+        if (cur && cur.shellTimer) { clearTimeout(cur.shellTimer); cur.shellTimer = 0; }
         cur = {
           mode, idx, level,
           states: level.shells.map((sh) => Engine.makeState(level.N, sh.strips)),
           active: 0, taps: 0, blocked: 0, removed: 0,
           total: level.shells.reduce((sum, sh) => sum + sh.strips.length, 0),
-          busy: false, done: false, solution: [], celTimers: [],
+          busy: false, done: false, solution: [], history: [], celTimers: [], shellTimer: 0,
         };
         combo = 0;
         R.loadLevel(level);
         ui.showGame(levelLabel());
         if (mode === 'c' && idx === 1) ui.tutorial(I18n.t('tut1'));
         ui.setProgress(0, cur.total);
+        ui.setUndoEnabled(false);
       }
 
       function onTap(ndcX, ndcY) {
@@ -4156,16 +4316,21 @@
           strip: res.strip,
           res: { ray: res.ray, exitCell: res.exitCell, exitDir: res.exitDir },
         });
+        cur.history.push({ strip: res.strip, shell: cur.active });
+        ui.setUndoEnabled(true);
         R.fly(res.strip, res, () => {});
         if (Engine.cleared(state)) {
           cur.busy = true;
-          setTimeout(() => shellCleared(), 620);
+          cur.shellTimer = setTimeout(() => { cur.shellTimer = 0; shellCleared(); }, 620);
         }
       }
 
       function shellCleared() {
+        if (!cur) return;
         if (cur.active + 1 < cur.level.shells.length) {
           cur.active++;
+          cur.history = [];
+          ui.setUndoEnabled(false);
           ui.layerToast();
           AudioSFX.reveal();
           R.revealShell(cur.active, () => {
@@ -4174,6 +4339,45 @@
         } else {
           levelComplete();
         }
+      }
+
+      function onUndo() {
+        if (!cur || cur.done) return;
+        if (cur.shellTimer) {
+          clearTimeout(cur.shellTimer);
+          cur.shellTimer = 0;
+          cur.busy = false;
+        } else if (cur.busy) {
+          return;
+        }
+        const entry = cur.history.pop();
+        if (!entry || entry.shell !== cur.active) {
+          cur.history = [];
+          ui.setUndoEnabled(false);
+          ui.toast(I18n.t('noUndo'), 1000);
+          return;
+        }
+        const state = cur.states[cur.active];
+        const res = Engine.unpull(state, entry.strip);
+        if (!res.ok) {
+          ui.setUndoEnabled(cur.history.length > 0);
+          return;
+        }
+        for (let i = cur.solution.length - 1; i >= 0; i--) {
+          if (cur.solution[i].strip.id === entry.strip.id) {
+            cur.solution.splice(i, 1);
+            break;
+          }
+        }
+        cur.removed = Math.max(0, cur.removed - 1);
+        save.stripsPeeled = Math.max(0, save.stripsPeeled - 1);
+        combo = 0;
+        AudioSFX.unlock();
+        AudioSFX.undo();
+        R.restoreStrip(entry.strip);
+        ui.setProgress(cur.removed, cur.total);
+        ui.setUndoEnabled(cur.history.length > 0);
+        ui.toast(I18n.t('undone'), 1000);
       }
 
       function levelComplete() {
@@ -4298,6 +4502,7 @@
         view.lv = Math.min(Math.max(save.lv, lvParam >= 1 ? Math.floor(lvParam) : 1), Levels.CAMPAIGN_COUNT);
         I18n.setLang(save.lang || I18n.detectLang());
         AudioSFX.setSound(save.sound !== false);
+        AudioSFX.setVolume((save.volume ?? 80) / 100);
 
         ui = new UI({
           onPlay: () => start('c', Math.min(view.lv, Levels.CAMPAIGN_COUNT)),
@@ -4312,7 +4517,8 @@
             else start('e', save.endlessBest + 1);
           },
           onReplay: () => start(cur.mode, cur.idx),
-          onMenu: () => { persist(); ui.showTitle(view); },
+          onMenu: () => { if (cur && cur.shellTimer) { clearTimeout(cur.shellTimer); cur.shellTimer = 0; } persist(); ui.showTitle(view); },
+          onUndo,
           onHint,
           getStats: () => save,
           onTheme: (themeId) => {
@@ -4341,11 +4547,13 @@
           },
           onResetStats: () => {
             const keepSound = save.sound;
+            const keepVolume = save.volume;
             const keepLang = save.lang;
             const keepTheme = save.theme;
             const keepCustom = save.customTheme;
             save = Stats.normalizeSave(null);
             save.sound = keepSound;
+            save.volume = keepVolume;
             save.lang = keepLang;
             save.theme = keepTheme;
             save.customTheme = keepCustom;
@@ -4359,6 +4567,17 @@
             save.sound = AudioSFX.soundOn();
             persist();
             ui.syncSound();
+          },
+          onVolume: (val, shouldPersist) => {
+            const clamped = Math.min(100, Math.max(0, Math.round(Number(val) || 0)));
+            save.volume = clamped;
+            AudioSFX.setVolume(clamped / 100);
+            if (clamped > 0 && !AudioSFX.soundOn()) {
+              AudioSFX.setSound(true);
+              save.sound = true;
+              ui.syncSound();
+            }
+            if (shouldPersist) persist();
           },
           onLang: () => {
             I18n.setLang(I18n.getLang() === 'en' ? 'hi-dl' : 'en');
@@ -4385,6 +4604,9 @@
               AudioSFX.click();
               start('c', Math.min(view.lv, Levels.CAMPAIGN_COUNT));
             }
+          } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && document.body.dataset.state === 'playing') {
+            e.preventDefault();
+            onUndo();
           }
         });
 
@@ -4451,6 +4673,7 @@
           shellCount: () => (cur ? cur.level.shells.length : 0),
           taps: () => (cur ? cur.taps : 0),
           blocked: () => (cur ? cur.blocked : 0),
+          undoCount: () => (cur ? cur.history.length : 0),
           done: () => (cur ? cur.done : false),
           busy: () => (cur ? cur.busy : false),
           freeStrips: () => {

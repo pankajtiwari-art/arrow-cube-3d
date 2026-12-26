@@ -24,9 +24,10 @@ A minimalist 3D ink-on-paper puzzle game where you peel folded ribbon strips off
   - Inline two-tap **Reset Stats** control.
 - **Procedural 3D Visuals & Audio**:
   - Ink-on-paper cube shader/texture with grid lines, edge shading, rim outline, contact shadow, and folded ribbon arrows.
-  - Procedural Web Audio foley (slide, thunk, plink combo scale, reveal chord, fanfare, click).
+  - Procedural Web Audio foley (slide, thunk, plink combo scale, undo blip, reveal chord, fanfare, click) with a dedicated **Volume Slider** (`0–100%`) in **Settings**.
+- **Undo Last Peel**: Revert the last peeled ribbon strip directly from the active gameplay HUD (`UNDO` / `WAPAS`) or with `Ctrl+Z` / `Cmd+Z`.
 - **Bilingual UI (English & Delhi Street Hinglish)**: Switch between English (`EN`) and playful Delhi street **Hinglish** (`CHAL BHAI`, `AAJ KA PANGA`, `HISAB & BHAUKAAL`) at any time.
-- **Offline Progress Persistence**: Saves unlocked levels, Clean Peel stamps, active theme/custom palette, daily play streak, settings, statistics, and achievements in `localStorage` under `arrowcube.save`.
+- **Offline Progress Persistence**: Saves unlocked levels, Clean Peel stamps, active theme/custom palette, SFX volume, daily play streak, settings, statistics, and achievements in `localStorage` under `arrowcube.save`.
 
 ---
 
@@ -35,6 +36,7 @@ A minimalist 3D ink-on-paper puzzle game where you peel folded ribbon strips off
 | Action | Desktop | Mobile |
 | --- | --- | --- |
 | Pull a strip | Click a strip | Tap a strip |
+| Undo last peel | Click `UNDO` or press `Ctrl+Z` / `Cmd+Z` | Tap `UNDO` |
 | Rotate cube | Click & drag anywhere | Drag with one finger |
 | Zoom | Mouse wheel | Pinch with two fingers |
 | Start from title | Click `PLAY` or press `Enter` / `Space` | Tap `PLAY` |
