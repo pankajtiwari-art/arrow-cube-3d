@@ -139,6 +139,22 @@
       }
       button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(21, 21, 21, 0.85); }
       button.big { background: #151515; color: #f3f9fd; font-size: 19.5px; padding: 15px 22px; }
+      button.arcade {
+        background: linear-gradient(135deg, #fff4d6 0%, #ffd27a 58%, #f3af50 100%);
+        color: #151515; border-color: #151515;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        font-weight: 900; font-size: 16px;
+        box-shadow: 0 4px 0 rgba(21, 21, 21, 0.88), 0 0 18px rgba(243, 175, 80, 0.35);
+      }
+      button.arcade .ta-pill {
+        background: #151515; color: #ffd166; border-radius: 999px;
+        font-size: 11px; font-weight: 900; padding: 2px 8px; letter-spacing: 0.06em;
+        font-variant-numeric: tabular-nums;
+      }
+      button.arcade .ta-sub {
+        display: block; font-size: 11px; font-weight: 700; opacity: 0.78;
+        letter-spacing: 0.04em; margin-top: 1px;
+      }
       button:disabled { opacity: 0.45; cursor: default; box-shadow: 0 4px 0 rgba(21, 21, 21, 0.35); font-size: 13.5px; }
       button.mini { font-size: 12.5px; padding: 8px 13px; border-width: 2px; box-shadow: 0 3px 0 rgba(21, 21, 21, 0.7); }
       .settings { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
@@ -357,41 +373,89 @@
         .achlist { grid-template-columns: 1fr; }
       }
 
-      /* ---------- HUD ---------- */
+      /* ---------- HUD (compact 2-row zero-overflow layout) ---------- */
       #hud { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
-      .hudrow {
-        position: absolute; top: calc(10px + env(safe-area-inset-top));
-        left: calc(12px + env(safe-area-inset-left)); right: calc(12px + env(safe-area-inset-right));
+      .hudstack {
+        position: absolute;
+        top: calc(8px + env(safe-area-inset-top));
+        left: calc(10px + env(safe-area-inset-left));
+        right: calc(10px + env(safe-area-inset-right));
+        display: flex; flex-direction: column; gap: 6px;
+        align-items: stretch;
+      }
+      .hudrow1 {
         display: flex; justify-content: space-between; align-items: center;
+        gap: 6px; width: 100%; min-width: 0;
       }
-      .hudright { display: flex; gap: 8px; align-items: center; }
+      .hudrow2 {
+        display: flex; justify-content: center; align-items: center;
+        gap: 5px; flex-wrap: wrap; width: 100%;
+      }
+      .hudleft { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; min-width: 0; flex-shrink: 1; }
+      .hudright { display: flex; gap: 6px; align-items: center; flex-wrap: nowrap; flex-shrink: 0; }
       .chip {
-        background: rgba(248, 245, 238, 0.92); border: 2px solid #151515; border-radius: 999px;
-        font-weight: 800; font-size: 14px; letter-spacing: 0.08em; padding: 7px 14px;
+        background: rgba(248, 245, 238, 0.94); border: 2px solid #151515; border-radius: 999px;
+        font-weight: 800; font-size: 13px; letter-spacing: 0.06em; padding: 6px 12px;
         box-shadow: 0 2px 0 rgba(21, 21, 21, 0.5);
+        white-space: nowrap; flex-shrink: 0; line-height: 1.1;
       }
-      .chip.small { font-size: 13px; padding: 6px 12px; min-width: 40px; text-align: center; }
+      .chip.small { font-size: 11px; padding: 4px 9px; min-width: 0; text-align: center; }
       .chipbtn {
-        pointer-events: auto; font-size: 13px; padding: 7px 13px; border-radius: 999px;
-        border-width: 2px; box-shadow: 0 2px 0 rgba(21, 21, 21, 0.5);
+        pointer-events: auto; font-size: 12px; font-weight: 800; letter-spacing: 0.05em;
+        padding: 6px 11px; border-radius: 999px; border: 2px solid #151515;
+        background: rgba(248, 245, 238, 0.95); color: #151515;
+        box-shadow: 0 2px 0 rgba(21, 21, 21, 0.55);
+        display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+        white-space: nowrap; flex-shrink: 0; line-height: 1.1;
       }
+      .chipbtn .btn-ico { font-size: 13.5px; line-height: 1; }
       .chipbtn:disabled {
-        opacity: 0.42; pointer-events: auto; cursor: default; font-size: 13px;
+        opacity: 0.42; pointer-events: auto; cursor: default; font-size: 12px;
         box-shadow: 0 2px 0 rgba(21, 21, 21, 0.25);
       }
-      @media (max-width: 440px) {
-        .hudright { gap: 5px; }
+      .chip.ta-stat {
+        font-size: 10.5px; font-weight: 900; padding: 4px 9px;
+        background: #fff4d6; border-color: #151515; color: #5c3104;
+        font-variant-numeric: tabular-nums;
+      }
+      .chip.ta-mult {
+        font-size: 10.5px; font-weight: 900; padding: 4px 9px;
+        background: #151515; border-color: #151515; color: #ffd166;
+        box-shadow: 0 2px 0 rgba(21, 21, 21, 0.65);
+        animation: multPop 0.25s cubic-bezier(0.22, 1.5, 0.36, 1);
+      }
+      @keyframes multPop {
+        0% { transform: scale(1.32); }
+        100% { transform: scale(1); }
+      }
+      .chip.pop {
+        animation: chipPop 0.24s cubic-bezier(0.22, 1.4, 0.36, 1);
+      }
+      @keyframes chipPop {
+        0% { transform: scale(1); }
+        45% { transform: scale(1.18); }
+        100% { transform: scale(1); }
+      }
+      @media (max-width: 520px) {
+        .chipbtn .btn-txt { display: none; }
+        .chipbtn, .chipbtn:disabled { padding: 6px 9px; min-width: 34px; }
+        .chipbtn .btn-ico { font-size: 15px; }
         .chip { font-size: 12px; padding: 6px 10px; }
-        .chip.small { font-size: 12px; padding: 5px 8px; min-width: 30px; }
-        .chipbtn, .chipbtn:disabled { font-size: 11px; padding: 6px 9px; }
+        .hudleft { gap: 4px; }
+        .hudright { gap: 4px; }
+      }
+      @media (max-width: 360px) {
+        .chip { font-size: 11px; padding: 5px 8px; }
+        .chipbtn, .chipbtn:disabled { padding: 5px 8px; min-width: 31px; }
+        .chip.small, .chip.ta-stat, .chip.ta-mult { font-size: 9.5px; padding: 3px 7px; }
       }
       #progress {
-        position: absolute; top: calc(54px + env(safe-area-inset-top)); left: 50%;
-        transform: translateX(-50%);
-        width: min(240px, 56vw); height: 6px; border-radius: 999px;
-        background: rgba(21, 21, 21, 0.12); overflow: hidden;
+        align-self: center;
+        width: min(260px, 68vw); height: 6px; border-radius: 999px;
+        background: rgba(21, 21, 21, 0.14); overflow: hidden;
+        margin-top: 1px;
       }
-      #progressFill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width 0.25s; }
+      #progressFill { height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width 0.22s; }
 
       #tutorial {
         position: absolute; bottom: calc(64px + env(safe-area-inset-bottom)); left: 50%;
@@ -441,7 +505,206 @@
       }
       .cardtaps { font-size: 15px; color: #54606a; }
       .cardsub { font-size: 13px; color: #8b98a2; min-height: 16px; }
+      .cardquote {
+        font-size: 14.5px; font-weight: 700; color: #1f2830;
+        background: rgba(227, 236, 243, 0.72);
+        border: 2px solid #151515; border-radius: 11px;
+        padding: 9px 13px; line-height: 1.32; width: 100%;
+        box-shadow: 0 2px 0 rgba(21, 21, 21, 0.25);
+      }
       .cardbtns { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 8px; }
+
+      /* ---------- HUD timer & lives chips ---------- */
+      .chip.timer {
+        display: inline-flex; align-items: center; gap: 5px;
+        font-variant-numeric: tabular-nums;
+        transition: background 0.2s, border-color 0.2s, color 0.2s;
+      }
+      .chip.timer.low {
+        background: #fff4ea;
+        border-color: var(--accent);
+        color: #b53214;
+        animation: timerPulse 0.85s ease-in-out infinite;
+      }
+      @keyframes timerPulse {
+        0%, 100% { transform: scale(1); box-shadow: 0 2px 0 rgba(21, 21, 21, 0.55), 0 0 0 0 rgba(225, 149, 61, 0.45); }
+        50% { transform: scale(1.06); box-shadow: 0 2px 0 rgba(21, 21, 21, 0.55), 0 0 0 6px rgba(225, 149, 61, 0); }
+      }
+      .chip.lives {
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 6px 11px;
+        font-size: 16px; line-height: 1; letter-spacing: 0.04em;
+      }
+      .chip.lives .heart { display: inline-block; color: #c93b2b; transition: transform 0.2s, opacity 0.2s; }
+      .chip.lives .heart.lost { color: #9aa8b4; opacity: 0.42; transform: scale(0.82); }
+      .chip.lives.shake { animation: hudShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+      .chip.shape {
+        font-size: 10.5px; letter-spacing: 0.09em; text-transform: uppercase;
+        color: #48535c; padding: 5px 10px; background: rgba(248, 245, 238, 0.78);
+      }
+      .chip.rarity {
+        font-size: 10px; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase;
+        padding: 5px 9px; border-width: 2px;
+      }
+      .chip.rarity.common { background: #eef3f7; color: #52606d; border-color: #6c7c89; }
+      .chip.rarity.uncommon { background: #e3f4f1; color: #1f5c57; border-color: #2f6f6a; }
+      .chip.rarity.rare {
+        background: #fff0db; color: #9c4a08; border-color: #c96a12;
+        box-shadow: 0 2px 0 rgba(156, 74, 8, 0.55);
+      }
+      .chip.rarity.epic {
+        background: #ffe3e0; color: #a12018; border-color: #c0392b;
+        box-shadow: 0 2px 0 rgba(161, 32, 24, 0.65);
+      }
+      .chip.rarity.mythic {
+        background: #151515; color: #ffd166; border-color: #ffd166;
+        box-shadow: 0 2px 0 rgba(21, 21, 21, 0.85), 0 0 12px rgba(255, 209, 102, 0.45);
+      }
+      .chip.evo {
+        font-size: 10px; font-weight: 800; letter-spacing: 0.05em;
+        padding: 5px 8px; background: rgba(248, 245, 238, 0.86); color: #2b343c;
+        font-variant-numeric: tabular-nums;
+      }
+      .cardevo {
+        font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+        color: #54606a; background: rgba(227, 236, 243, 0.65);
+        border: 1.5px solid #9aa8b4; border-radius: 999px; padding: 3px 11px;
+      }
+      .cardevo.rare { color: #9c4a08; border-color: #c96a12; background: #fff0db; }
+      .cardevo.epic { color: #a12018; border-color: #c0392b; background: #ffe3e0; }
+      .cardevo.mythic { color: #ffd166; border-color: #151515; background: #151515; }
+      @media (max-width: 440px) {
+        .chip.lives { padding: 5px 8px; font-size: 13.5px; gap: 3px; }
+        .chip.shape, .chip.rarity, .chip.evo { font-size: 9.5px; padding: 3px 7px; }
+      }
+
+      /* ---------- subtle low-time screen border pulse ---------- */
+      #pulseBorder {
+        position: fixed; inset: 0; z-index: 6; pointer-events: none;
+        border: 5px solid var(--accent);
+        opacity: 0;
+        box-shadow: inset 0 0 26px var(--accent);
+      }
+      #pulseBorder.active {
+        animation: borderPulse 0.95s ease-in-out infinite;
+      }
+      @keyframes borderPulse {
+        0%, 100% { opacity: 0.12; }
+        50% { opacity: 0.62; }
+      }
+
+      /* ---------- subtle app shake on mistake / life loss ---------- */
+      #app.shake {
+        animation: hudShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      }
+      @keyframes hudShake {
+        0%, 100% { transform: translateX(0); }
+        18% { transform: translateX(-6px); }
+        36% { transform: translateX(6px); }
+        54% { transform: translateX(-4px); }
+        72% { transform: translateX(4px); }
+        90% { transform: translateX(-2px); }
+      }
+
+      /* ---------- non-intrusive top notification banner ---------- */
+      #topBanner {
+        position: fixed;
+        top: calc(12px + env(safe-area-inset-top));
+        left: 50%;
+        z-index: 25;
+        pointer-events: none;
+        max-width: min(440px, calc(100vw - 24px));
+        padding: 10px 18px;
+        background: #f6fafd;
+        color: #151515;
+        border: 2.5px solid #151515;
+        border-left: 7px solid var(--accent);
+        border-radius: 13px;
+        box-shadow: 0 4px 0 rgba(21, 21, 21, 0.85), 0 8px 20px rgba(21, 21, 21, 0.16);
+        font-size: 14px;
+        font-weight: 800;
+        line-height: 1.25;
+        text-align: center;
+        letter-spacing: 0.02em;
+        opacity: 0;
+        transform: translate(-50%, -140%);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      }
+      #topBanner.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      #topBanner.mistake {
+        border-left-color: #c93b2b;
+        background: #fff7f4;
+      }
+      #topBanner.combo {
+        border-left-color: var(--accent);
+        background: linear-gradient(135deg, #fff9ec 0%, #ffebc4 100%);
+      }
+      #topBanner.rare {
+        border-left-color: #c96a12;
+        background: linear-gradient(135deg, #fff7ea 0%, #ffe2b3 100%);
+      }
+      #topBanner.epic {
+        border-left-color: #c0392b;
+        background: linear-gradient(135deg, #fff2ef 0%, #ffd5cd 100%);
+      }
+      #topBanner.mythic {
+        background: #151515;
+        color: #ffd166;
+        border-color: #ffd166;
+        border-left: 7px solid #ffd166;
+      }
+      #topBanner.bump {
+        animation: bannerBump 0.22s ease;
+      }
+      @keyframes bannerBump {
+        0% { transform: translate(-50%, 0) scale(1); }
+        45% { transform: translate(-50%, 0) scale(1.045); }
+        100% { transform: translate(-50%, 0) scale(1); }
+      }
+
+      body[data-state="playing"] #topBanner {
+        top: calc(92px + env(safe-area-inset-top));
+      }
+      #topBanner.hype {
+        border-color: #151515;
+        border-left: 7px solid #1e9e68;
+        background: linear-gradient(135deg, #fffdf0 0%, #ffe699 55%, #b8f5d6 100%);
+        color: #151515;
+        box-shadow: 0 5px 0 rgba(21, 21, 21, 0.85), 0 0 22px rgba(243, 175, 80, 0.45);
+      }
+      #topBanner.nudge {
+        border-left-color: #2f6f6a;
+        background: #eefaf8;
+        color: #193c3a;
+      }
+
+      /* ---------- game over & time attack summary cards ---------- */
+      .card.gameover { border-color: #151515; }
+      .go-icon {
+        width: 52px; height: 52px; border-radius: 14px;
+        display: flex; align-items: center; justify-content: center;
+        background: #ffe8e2; border: 2.5px solid #151515;
+        color: #c0392b; font-size: 26px; font-weight: 900;
+        box-shadow: 0 3px 0 rgba(21, 21, 21, 0.72);
+      }
+      .go-icon.ta {
+        background: linear-gradient(135deg, #fff5d6 0%, #ffd27a 100%);
+        color: #9c4a08; font-size: 28px;
+      }
+      .cardprog { font-size: 14px; font-weight: 700; color: #54606a; }
+      .ta-stats-grid {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin: 2px 0;
+      }
+      .ta-stat-box {
+        background: rgba(227, 236, 243, 0.55); border: 2px solid #151515; border-radius: 12px;
+        padding: 9px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      }
+      .ta-stat-box.accent { background: #fff4d6; }
+      .ta-stat-val { font-size: 22px; font-weight: 900; color: #151515; line-height: 1.05; font-variant-numeric: tabular-nums; }
+      .ta-stat-lbl { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #54606a; }
     </style>
   </head>
   <body data-state="title">
@@ -483,6 +746,13 @@
         </div>
         <div class="menu">
           <button id="btnPlay" class="big" data-start="true">PLAY</button>
+          <button id="btnTimeAttack" class="arcade">
+            <span id="taBtnWrap">
+              <span id="taBtnTitle">⚡ TIME ATTACK</span>
+              <span id="taBtnSub" class="ta-sub">3-minute shape blitz</span>
+            </span>
+            <span class="ta-pill">3:00</span>
+          </button>
           <button id="btnLevels">LEVELS</button>
           <button id="btnEndless" disabled>Endless unlocks at level 13</button>
           <button id="btnRandom">RANDOM CUBE</button>
@@ -557,18 +827,44 @@
         </div>
       </div>
 
-      <!-- Active Gameplay HUD -->
+      <!-- Low-time border pulse overlay -->
+      <div id="pulseBorder" aria-hidden="true"></div>
+
+      <!-- Non-intrusive top notification banner -->
+      <div id="topBanner" role="status" aria-live="polite"></div>
+
+      <!-- Active Gameplay HUD (2-row zero-overflow responsive layout) -->
       <div id="hud" class="hidden">
-        <div class="hudrow">
-          <div id="chipLevel" class="chip">LEVEL 1</div>
-          <div class="hudright">
-            <div id="tapsN" class="chip small">0</div>
-            <button id="btnUndo" class="chipbtn" disabled>UNDO</button>
-            <button id="btnHint" class="chipbtn">HINT</button>
-            <button id="btnMenu" class="chipbtn">MENU</button>
+        <div class="hudstack">
+          <div class="hudrow1">
+            <div class="hudleft">
+              <div id="chipLevel" class="chip">LEVEL 1</div>
+              <div id="chipTimer" class="chip timer hidden" aria-label="Time remaining">
+                <span aria-hidden="true">&#9201;</span><span id="timerVal">1:00</span>
+              </div>
+              <div id="chipLives" class="chip lives hidden" aria-label="Lives remaining">
+                <span class="heart" data-h="0">&#9829;</span>
+                <span class="heart" data-h="1">&#9829;</span>
+                <span class="heart" data-h="2">&#9829;</span>
+              </div>
+            </div>
+            <div class="hudright">
+              <button id="btnUndo" class="chipbtn" disabled aria-label="Undo"><span class="btn-ico" aria-hidden="true">&#8634;</span><span class="btn-txt" id="txtUndo">UNDO</span></button>
+              <button id="btnHint" class="chipbtn" aria-label="Hint"><span class="btn-ico" aria-hidden="true">&#128161;</span><span class="btn-txt" id="txtHint">HINT</span></button>
+              <button id="btnMenu" class="chipbtn" aria-label="Menu"><span class="btn-ico" aria-hidden="true">&#9776;</span><span class="btn-txt" id="txtMenu">MENU</span></button>
+            </div>
           </div>
+          <div class="hudrow2">
+            <div id="chipShape" class="chip shape hidden">CUBE</div>
+            <div id="chipRarity" class="chip rarity common hidden">COMMON</div>
+            <div id="chipEvo" class="chip evo hidden">M1·m001</div>
+            <div id="tapsN" class="chip small">0</div>
+            <div id="chipTaCleared" class="chip ta-stat hidden">&#9733; 0</div>
+            <div id="chipTaScore" class="chip ta-stat hidden">0 PTS</div>
+            <div id="chipTaMult" class="chip ta-mult hidden">x2</div>
+          </div>
+          <div id="progress"><div id="progressFill"></div></div>
         </div>
-        <div id="progress"><div id="progressFill"></div></div>
         <div id="tutorial"></div>
         <div id="toast"></div>
       </div>
@@ -582,14 +878,65 @@
       <div id="clear" class="screen hidden">
         <div class="card">
           <div id="clearLevel" class="cardlevel">LEVEL 1</div>
+          <div id="clearEvo" class="cardevo">COMMON · M1/100 · m1/150</div>
           <h2 id="clearTitle">CUBE CLEARED</h2>
           <div id="stamp" class="stamp hidden">CLEAN PEEL</div>
+          <div id="clearQuote" class="cardquote"></div>
           <div id="clearTaps" class="cardtaps">0 taps</div>
           <div id="clearSub" class="cardsub"></div>
           <div class="cardbtns">
             <button id="btnNext" class="big">NEXT</button>
             <button id="btnReplay">REPLAY</button>
             <button id="btnClearMenu">MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Card -->
+      <div id="gameover" class="screen hidden">
+        <div class="card gameover">
+          <div id="goIcon" class="go-icon" aria-hidden="true">&#9203;</div>
+          <div id="goLevel" class="cardlevel">LEVEL 3</div>
+          <div id="goEvo" class="cardevo">RARE · M1/100 · m1/150</div>
+          <h2 id="goTitle">TIME'S UP!</h2>
+          <div id="goQuote" class="cardquote"></div>
+          <div id="goProg" class="cardprog">0 / 0 peeled</div>
+          <div class="cardbtns">
+            <button id="btnGoRetry" class="big">TRY AGAIN</button>
+            <button id="btnGoMenu">MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Time Attack Summary Card (100% positive celebration!) -->
+      <div id="taSummary" class="screen hidden">
+        <div class="card">
+          <div class="go-icon ta" aria-hidden="true">&#127942;</div>
+          <div id="taSumLabel" class="cardlevel">TIME ATTACK · 3:00</div>
+          <h2 id="taSumTitle">AMAZING RUN!</h2>
+          <div id="taNewBest" class="stamp hidden">NEW BEST!</div>
+          <div id="taSumQuote" class="cardquote"></div>
+          <div class="ta-stats-grid">
+            <div class="ta-stat-box accent">
+              <div id="taSumShapes" class="ta-stat-val">0</div>
+              <div id="taSumShapesLbl" class="ta-stat-lbl">SHAPES</div>
+            </div>
+            <div class="ta-stat-box accent">
+              <div id="taSumScore" class="ta-stat-val">0</div>
+              <div id="taSumScoreLbl" class="ta-stat-lbl">SCORE</div>
+            </div>
+            <div class="ta-stat-box">
+              <div id="taSumCombo" class="ta-stat-val">x1</div>
+              <div id="taSumComboLbl" class="ta-stat-lbl">BEST COMBO</div>
+            </div>
+            <div class="ta-stat-box">
+              <div id="taSumClean" class="ta-stat-val">0</div>
+              <div id="taSumCleanLbl" class="ta-stat-lbl">CLEAN PEELS</div>
+            </div>
+          </div>
+          <div class="cardbtns">
+            <button id="btnTaRetry" class="big">PLAY AGAIN</button>
+            <button id="btnTaMenu">MENU</button>
           </div>
         </div>
       </div>
@@ -647,6 +994,12 @@
           lang: null,
           dailyLast: 0,
           dailyStreak: 0,
+          majorEvoBest: 0,
+          minorEvoBest: 0,
+          rareCleared: 0,
+          taBestShapes: 0,
+          taBestScore: 0,
+          taRuns: 0,
         };
 
         const ICONS = {
@@ -759,6 +1112,12 @@
             if (out.lang === 'zh-Hans') out.lang = 'en';
             const rawVol = Number(raw.volume);
             out.volume = Number.isFinite(rawVol) ? Math.min(100, Math.max(0, Math.round(rawVol))) : DEFAULT_SAVE.volume;
+            out.majorEvoBest = Math.min(100, Math.max(0, Math.floor(Number(raw.majorEvoBest) || 0)));
+            out.minorEvoBest = Math.min(150, Math.max(0, Math.floor(Number(raw.minorEvoBest) || 0)));
+            out.rareCleared = Math.max(0, Math.floor(Number(raw.rareCleared) || 0));
+            out.taBestShapes = Math.max(0, Math.floor(Number(raw.taBestShapes) || 0));
+            out.taBestScore = Math.max(0, Math.floor(Number(raw.taBestScore) || 0));
+            out.taRuns = Math.max(0, Math.floor(Number(raw.taRuns) || 0));
           }
           return out;
         }
@@ -900,6 +1259,58 @@
           return p;
         }
 
+        function voxelKey(c) {
+          return c[0] + ',' + c[1] + ',' + c[2];
+        }
+
+        function voxelFaceletCenter(cell, N, lift = 0, shape = null) {
+          if (!shape) return faceletCenter(cell, N, lift);
+          const s = shape.cellSize;
+          const cx = shape.center[0];
+          const cy = shape.center[1];
+          const cz = shape.center[2];
+          return [
+            (cell.c[0] + 0.5 - cx) * s + cell.n[0] * (s * 0.5 + lift),
+            (cell.c[1] + 0.5 - cy) * s + cell.n[1] * (s * 0.5 + lift),
+            (cell.c[2] + 0.5 - cz) * s + cell.n[2] * (s * 0.5 + lift),
+          ];
+        }
+
+        // Step along a voxel shape surface (flat move or convex edge fold; marks concave walls)
+        function voxelStep(cell, dir, shape) {
+          const cNext = add(cell.c, dir);
+          const cWall = add(cNext, cell.n);
+          if (shape.has(cWall[0], cWall[1], cWall[2])) {
+            return {
+              cell: { c: cWall, n: neg(dir) },
+              d: cell.n.slice(),
+              folded: true,
+              concave: true,
+            };
+          }
+          if (shape.has(cNext[0], cNext[1], cNext[2])) {
+            return { cell: { c: cNext, n: cell.n }, d: dir, folded: false, concave: false };
+          }
+          return {
+            cell: { c: cell.c.slice(), n: dir.slice() },
+            d: neg(cell.n),
+            folded: true,
+            concave: false,
+          };
+        }
+
+        function allVoxelFacelets(shape) {
+          const out = [];
+          for (const c of shape.voxels) {
+            for (const n of AXES) {
+              if (!shape.has(c[0] + n[0], c[1] + n[1], c[2] + n[2])) {
+                out.push({ c: c.slice(), n: n.slice() });
+              }
+            }
+          }
+          return out;
+        }
+
         function rng(seed) {
           let state = seed >>> 0;
           return function () {
@@ -911,40 +1322,558 @@
         }
 
         return {
-          add, neg, eq, axisOf, key, AXES, inBounds, step,
+          add, neg, eq, axisOf, key, voxelKey, AXES, inBounds, step, voxelStep,
           arrivalDir, departureDir, tangentDirs, ringIndex,
-          allFacelets, faceletCenter, rng,
+          allFacelets, allVoxelFacelets, faceletCenter, voxelFaceletCenter, rng,
         };
+      })();
+
+      /* =====================================================================
+       * ShapeGen — 7 randomized dynamic 3D voxel shapes
+       * ===================================================================== */
+      const ShapeGen = (() => {
+        const { voxelKey, AXES, rng } = Geom;
+
+        const SHAPE_TYPES = [
+          'cube',
+          'staircase',
+          'pyramid',
+          'twins',
+          'hollow',
+          'plus',
+          'abstract',
+          'citadel',
+          'arch',
+          'helix',
+        ];
+
+        const SHAPE_NAME_KEYS = {
+          cube: 'shapeCube',
+          staircase: 'shapeStaircase',
+          pyramid: 'shapePyramid',
+          twins: 'shapeTwins',
+          hollow: 'shapeHollow',
+          plus: 'shapePlus',
+          abstract: 'shapeAbstract',
+          citadel: 'shapeCitadel',
+          arch: 'shapeArch',
+          helix: 'shapeHelix',
+        };
+
+        // Rarity determines knot tightness, hidden arrowhead bias, serpent wrap & decoy traps
+        const SHAPE_RARITY = {
+          cube:      { id: 'common',   key: 'rarCommon',   rank: 0, mult: 1.0,  budgetCap: 3, hiddenBoost: 0.00 },
+          staircase: { id: 'common',   key: 'rarCommon',   rank: 0, mult: 1.2,  budgetCap: 3, hiddenBoost: 0.06 },
+          pyramid:   { id: 'uncommon', key: 'rarUncommon', rank: 1, mult: 2.0,  budgetCap: 2, hiddenBoost: 0.14 },
+          twins:     { id: 'uncommon', key: 'rarUncommon', rank: 1, mult: 2.5,  budgetCap: 2, hiddenBoost: 0.18 },
+          hollow:    { id: 'rare',     key: 'rarRare',     rank: 2, mult: 5.0,  budgetCap: 2, hiddenBoost: 0.24 },
+          plus:      { id: 'rare',     key: 'rarRare',     rank: 2, mult: 6.0,  budgetCap: 1, hiddenBoost: 0.28 },
+          abstract:  { id: 'epic',     key: 'rarEpic',     rank: 3, mult: 12.0, budgetCap: 1, hiddenBoost: 0.34 },
+          citadel:   { id: 'epic',     key: 'rarEpic',     rank: 3, mult: 15.0, budgetCap: 1, hiddenBoost: 0.38 },
+          arch:      { id: 'mythic',   key: 'rarMythic',   rank: 4, mult: 30.0, budgetCap: 1, hiddenBoost: 0.44 },
+          helix:     { id: 'mythic',   key: 'rarMythic',   rank: 4, mult: 35.0, budgetCap: 1, hiddenBoost: 0.46 },
+        };
+
+        const rarityOf = (type) => SHAPE_RARITY[type] || SHAPE_RARITY.cube;
+
+        function keepLargestComponent(coords) {
+          if (coords.length <= 1) return coords;
+          const map = new Map();
+          for (const c of coords) map.set(voxelKey(c), c);
+          const visited = new Set();
+          let best = [];
+          for (const start of coords) {
+            const sk = voxelKey(start);
+            if (visited.has(sk)) continue;
+            const comp = [];
+            const queue = [start];
+            visited.add(sk);
+            while (queue.length) {
+              const cur = queue.shift();
+              comp.push(cur);
+              for (const d of AXES) {
+                const nk = (cur[0] + d[0]) + ',' + (cur[1] + d[1]) + ',' + (cur[2] + d[2]);
+                if (map.has(nk) && !visited.has(nk)) {
+                  visited.add(nk);
+                  queue.push(map.get(nk));
+                }
+              }
+            }
+            if (comp.length > best.length) best = comp;
+          }
+          return best;
+        }
+
+        function finalizeShape(type, rawCoords, N) {
+          // Deduplicate & ensure a single connected voxel sculpture
+          const seen = new Set();
+          const unique = [];
+          for (const c of rawCoords) {
+            const k = voxelKey(c);
+            if (!seen.has(k)) {
+              seen.add(k);
+              unique.push([c[0], c[1], c[2]]);
+            }
+          }
+          const voxels = keepLargestComponent(unique);
+          let minX = Infinity, maxX = -Infinity;
+          let minY = Infinity, maxY = -Infinity;
+          let minZ = Infinity, maxZ = -Infinity;
+          const set = new Set();
+          for (const [x, y, z] of voxels) {
+            set.add(x + ',' + y + ',' + z);
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
+            if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+          }
+          const spanX = maxX - minX + 1;
+          const spanY = maxY - minY + 1;
+          const spanZ = maxZ - minZ + 1;
+          const maxSpan = Math.max(spanX, spanY, spanZ, 1);
+          // Scale cleanly so every shape occupies ~2.0–2.25 units across
+          const targetSpan = type === 'hollow' ? 2.16 : 2.05;
+          const cellSize = targetSpan / maxSpan;
+          const center = [
+            (minX + maxX + 1) * 0.5,
+            (minY + maxY + 1) * 0.5,
+            (minZ + maxZ + 1) * 0.5,
+          ];
+          const halfDiag = Math.hypot(spanX, spanY, spanZ) * 0.5 * cellSize;
+          const faceletCount = (() => {
+            let cnt = 0;
+            for (const [x, y, z] of voxels) {
+              for (const d of AXES) {
+                if (!set.has((x + d[0]) + ',' + (y + d[1]) + ',' + (z + d[2]))) cnt++;
+              }
+            }
+            return cnt;
+          })();
+          const rar = rarityOf(type);
+          return {
+            type,
+            rarity: rar.id,
+            rarityKey: rar.key,
+            rarityRank: rar.rank,
+            nameKey: SHAPE_NAME_KEYS[type] || 'shapeCube',
+            N: Math.max(N, maxX + 1, maxY + 1, maxZ + 1),
+            voxels,
+            set,
+            has: (x, y, z) => set.has(x + ',' + y + ',' + z),
+            center,
+            span: [spanX, spanY, spanZ],
+            cellSize,
+            halfExtent: Math.max(1.88, halfDiag * 1.18),
+            halfH: spanY * 0.5 * cellSize,
+            faceletCount,
+          };
+        }
+
+        function buildShape(type, tier = 1, seed = 1) {
+          const rnd = rng(seed >>> 0);
+          const coords = [];
+
+          if (type === 'cube') {
+            const N = tier <= 0 ? 3 : tier === 1 ? 4 : 5;
+            for (let x = 0; x < N; x++)
+              for (let y = 0; y < N; y++)
+                for (let z = 0; z < N; z++)
+                  coords.push([x, y, z]);
+            return finalizeShape('cube', coords, N);
+          }
+
+          if (type === 'pyramid') {
+            // Stepped ziggurat pyramid: 5x5 -> 3x3 -> 1x1 (or 6x6 -> 4x4 -> 2x2 on higher tiers)
+            const base = tier >= 2 && rnd() < 0.5 ? 6 : 5;
+            let y = 0;
+            for (let inset = 0; inset * 2 < base; inset++) {
+              const lo = inset;
+              const hi = base - 1 - inset;
+              for (let x = lo; x <= hi; x++) {
+                for (let z = lo; z <= hi; z++) {
+                  coords.push([x, y, z]);
+                }
+              }
+              y++;
+              // Occasional double-tall middle tier on harder levels
+              if (tier >= 2 && inset === 0 && base === 6) {
+                for (let x = lo; x <= hi; x++)
+                  for (let z = lo; z <= hi; z++)
+                    coords.push([x, y, z]);
+                y++;
+              }
+            }
+            return finalizeShape('pyramid', coords, Math.max(base, y));
+          }
+
+          if (type === 'hollow') {
+            // Outer cube frame (edges & corners only, empty center windows)
+            const N = tier >= 2 ? 5 : 4;
+            for (let x = 0; x < N; x++) {
+              for (let y = 0; y < N; y++) {
+                for (let z = 0; z < N; z++) {
+                  const ex = x === 0 || x === N - 1;
+                  const ey = y === 0 || y === N - 1;
+                  const ez = z === 0 || z === N - 1;
+                  if ((ex ? 1 : 0) + (ey ? 1 : 0) + (ez ? 1 : 0) >= 2) {
+                    coords.push([x, y, z]);
+                  }
+                }
+              }
+            }
+            return finalizeShape('hollow', coords, N);
+          }
+
+          if (type === 'plus') {
+            // Bold 3D Plus / Cross (+) with 3 orthogonal intersecting beams (3-wide for real interlocking rays!)
+            const N = tier >= 1 ? 7 : 5;
+            const lo = N === 7 ? 2 : 1;
+            const hi = N === 7 ? 4 : 3;
+            for (let x = 0; x < N; x++) {
+              for (let y = 0; y < N; y++) {
+                for (let z = 0; z < N; z++) {
+                  const inX = x >= lo && x <= hi;
+                  const inY = y >= lo && y <= hi;
+                  const inZ = z >= lo && z <= hi;
+                  if ((inX && inY) || (inY && inZ) || (inX && inZ)) {
+                    coords.push([x, y, z]);
+                  }
+                }
+              }
+            }
+            return finalizeShape('plus', coords, N);
+          }
+
+          if (type === 'twins') {
+            // Twin Towers / Tall Pillars connected by a solid base bridge (plus optional skybridge)
+            const H = tier >= 2 ? 6 : 5;
+            const D = tier >= 2 ? 3 : 2;
+            for (let y = 0; y < H; y++) {
+              for (let z = 0; z < D; z++) {
+                coords.push([0, y, z], [1, y, z]); // Left tower
+                coords.push([3, y, z], [4, y, z]); // Right tower
+              }
+            }
+            // Ground bridge connecting both towers
+            for (let z = 0; z < D; z++) {
+              coords.push([2, 0, z]);
+              if (tier >= 1 && H >= 5) coords.push([2, H - 2, z]); // Skybridge
+            }
+            return finalizeShape('twins', coords, Math.max(5, H));
+          }
+
+          if (type === 'staircase') {
+            // Stepped diagonal slope / staircase
+            const steps = tier >= 2 ? 5 : 4;
+            const width = tier >= 2 ? 3 : 3;
+            for (let x = 0; x < steps; x++) {
+              for (let y = 0; y <= x; y++) {
+                for (let z = 0; z < width; z++) {
+                  coords.push([x, y, z]);
+                }
+              }
+            }
+            return finalizeShape('staircase', coords, steps);
+          }
+
+          if (type === 'citadel') {
+            // EPIC: Crown Citadel — wide fortress base + hollow courtyard + 4 tall corner spires
+            const N = tier >= 2 ? 6 : 5;
+            for (let x = 0; x < N; x++) {
+              for (let z = 0; z < N; z++) {
+                coords.push([x, 0, z]);
+                const border = x === 0 || x === N - 1 || z === 0 || z === N - 1;
+                if (border) coords.push([x, 1, z]);
+                const corner = (x <= 1 || x >= N - 2) && (z <= 1 || z >= N - 2);
+                const tip = (x === 0 || x === N - 1) && (z === 0 || z === N - 1);
+                if (corner) {
+                  coords.push([x, 2, z]);
+                  if (tier >= 2) coords.push([x, 3, z]);
+                }
+                if (tip) {
+                  coords.push([x, 3, z], [x, 4, z]);
+                  if (tier >= 2) coords.push([x, 5, z]);
+                }
+              }
+            }
+            // Central throne pillar
+            const m0 = Math.floor((N - 1) / 2);
+            const m1 = Math.ceil((N - 1) / 2);
+            for (let x = m0; x <= m1; x++)
+              for (let z = m0; z <= m1; z++)
+                for (let y = 1; y <= 3; y++)
+                  coords.push([x, y, z]);
+            return finalizeShape('citadel', coords, N);
+          }
+
+          if (type === 'arch') {
+            // MYTHIC: Triple Archway — crossing vaulted arches with hollow windows
+            const N = tier >= 2 ? 6 : 5;
+            const hi = N - 1;
+            const mid = Math.floor(N / 2);
+            for (let x = 0; x < N; x++) {
+              for (let y = 0; y < N; y++) {
+                for (let z = 0; z < N; z++) {
+                  const topSlab = y === hi;
+                  const midBelt = y === Math.floor(hi / 2) && (x === 0 || x === hi || z === 0 || z === hi);
+                  const cornerCol = (x === 0 || x === hi) && (z === 0 || z === hi);
+                  const centerCross = (x === mid && (z === 0 || z === hi)) || (z === mid && (x === 0 || x === hi));
+                  const basePad = y === 0 && (x === 0 || x === hi || z === 0 || z === hi || x === mid || z === mid);
+                  if (topSlab || midBelt || cornerCol || centerCross || basePad) {
+                    coords.push([x, y, z]);
+                  }
+                }
+              }
+            }
+            // Crown spike
+            coords.push([mid, hi, mid]);
+            return finalizeShape('arch', coords, N);
+          }
+
+          if (type === 'helix') {
+            // MYTHIC: Helix Spire — solid central shaft + spiraling double-wide steps climbing up
+            const H = tier >= 2 ? 7 : 6;
+            const ring = [
+              [0, 0], [1, 0], [2, 0], [3, 0], [4, 0],
+              [4, 1], [4, 2], [4, 3], [4, 4],
+              [3, 4], [2, 4], [1, 4], [0, 4],
+              [0, 3], [0, 2], [0, 1],
+            ];
+            for (let y = 0; y < H; y++) {
+              coords.push([2, y, 2]);
+              if (y === 0 || y === H - 1) {
+                for (let x = 1; x <= 3; x++)
+                  for (let z = 1; z <= 3; z++)
+                    coords.push([x, y, z]);
+              }
+              const idx = (y * 3) % ring.length;
+              for (let k = 0; k < 4; k++) {
+                const p = ring[(idx + k) % ring.length];
+                coords.push([p[0], y, p[1]]);
+                // Connect spiral step into core shaft
+                const sx = Math.round((p[0] + 2) * 0.5);
+                const sz = Math.round((p[1] + 2) * 0.5);
+                coords.push([sx, y, sz]);
+              }
+            }
+            return finalizeShape('helix', coords, Math.max(5, H));
+          }
+
+          // EPIC: Random Symmetrical Abstract Voxel Shape (mirror-symmetric across X axis)
+          const N = tier >= 2 ? 6 : 5;
+          const half = Math.ceil(N / 2);
+          const targetHalf = tier >= 2 ? 28 : 18;
+          const chosen = new Set();
+          const pushSym = (x, y, z) => {
+            if (x < 0 || x >= half || y < 0 || y >= N || z < 0 || z >= N) return false;
+            const k = x + ',' + y + ',' + z;
+            if (chosen.has(k)) return false;
+            chosen.add(k);
+            coords.push([x, y, z]);
+            const mx = N - 1 - x;
+            if (mx !== x) coords.push([mx, y, z]);
+            return true;
+          };
+
+          const spineX = half - 1;
+          const baseZ = Math.floor(N / 2);
+          pushSym(spineX, Math.floor(N / 2), baseZ);
+          pushSym(spineX, Math.floor(N / 2) - 1, baseZ);
+          const frontier = [[spineX, Math.floor(N / 2), baseZ], [spineX, Math.floor(N / 2) - 1, baseZ]];
+
+          let guard = 0;
+          while (chosen.size < targetHalf && frontier.length && guard++ < 500) {
+            const pickIdx = Math.floor(rnd() * frontier.length);
+            const cur = frontier[pickIdx];
+            const d = AXES[Math.floor(rnd() * AXES.length)];
+            const nx = cur[0] + d[0];
+            const ny = cur[1] + d[1];
+            const nz = cur[2] + d[2];
+            if (pushSym(nx, ny, nz)) {
+              frontier.push([nx, ny, nz]);
+              if (rnd() < 0.45) {
+                const mz = N - 1 - nz;
+                if (pushSym(nx, ny, mz)) frontier.push([nx, ny, mz]);
+              }
+            }
+          }
+          return finalizeShape('abstract', coords, N);
+        }
+
+        function pickShapeType(seed, avoidType = null, maxRank = 4) {
+          const rnd = rng(seed >>> 0);
+          const allowed = SHAPE_TYPES.filter((t) => t !== avoidType && rarityOf(t).rank <= maxRank);
+          const pool = allowed.length ? allowed : SHAPE_TYPES.filter((t) => t !== avoidType);
+          // Weighted so common/uncommon feel snappy while Rare/Epic/Mythic feel special & terrifying!
+          const weights = pool.map((t) => {
+            const r = rarityOf(t).rank;
+            if (r === 0) return 26;
+            if (r === 1) return 22;
+            if (r === 2) return 18;
+            if (r === 3) return 12;
+            return 9;
+          });
+          const total = weights.reduce((a, b) => a + b, 0);
+          let roll = rnd() * total;
+          for (let i = 0; i < pool.length; i++) {
+            roll -= weights[i];
+            if (roll <= 0) return pool[i];
+          }
+          return pool[pool.length - 1];
+        }
+
+        return { SHAPE_TYPES, SHAPE_NAME_KEYS, SHAPE_RARITY, rarityOf, buildShape, pickShapeType };
+      })();
+
+      /* =====================================================================
+       * Evolutions — 100 Major Evolutions x 150 Minor Micro-Evolutions
+       * ===================================================================== */
+      const Evolutions = (() => {
+        const MAJOR_COUNT = 100;
+        const MINOR_COUNT = 150;
+        const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+        const ERA_NAMES_EN = [
+          'Awakening', 'Tension', 'Folding', 'Labyrinths', 'Blindside',
+          'Twin-Locks', 'Monoliths', 'Citadel', 'Paradox', 'Sovereign',
+        ];
+        const ERA_NAMES_HI = [
+          'Shuruaat', 'Tanaav', 'Mod-Tod', 'Bhool-Bhulaiya', 'Peeche-Waar',
+          'Jod-Tod', 'Pathar', 'Qila', 'Chakra', 'Maharaja',
+        ];
+
+        // Build deterministic table of 100 Major Evolutions
+        const MAJOR_TABLE = Array.from({ length: MAJOR_COUNT }, (_, i) => {
+          const m = i + 1;
+          const p = i / (MAJOR_COUNT - 1);
+          const era = Math.floor(i / 10);
+          return {
+            id: m,
+            era,
+            eraEn: ERA_NAMES_EN[era],
+            eraHi: ERA_NAMES_HI[era],
+            // Real gameplay knobs driven by Major Evolution
+            voxelTier: p < 0.08 ? 0 : p < 0.30 ? 1 : 2,
+            maxRarityRank: m <= 2 ? 0 : m <= 5 ? 1 : m <= 9 ? 2 : m <= 16 ? 3 : 4,
+            baseBudget: m <= 6 ? 3 : m <= 20 ? 2 : 1,
+            shellChance2: m < 12 ? 0 : Math.min(0.85, 0.14 + (p - 0.12) * 0.8),
+            fillBase: 0.72 + p * 0.22,
+            fillerBase: Math.round(p * 12),
+            stripCapBase: Math.round(14 + p * 44),
+            timerMul: clamp(1.0 - p * 0.26, 0.72, 1.0),
+          };
+        });
+
+        // Build deterministic table of 150 Minor Micro-Evolutions
+        const MINOR_TABLE = Array.from({ length: MINOR_COUNT }, (_, i) => {
+          const n = i + 1;
+          const q = i / (MINOR_COUNT - 1);
+          return {
+            id: n,
+            minLen: n >= 95 ? 3 : 2,
+            maxLenAdd: Math.round(q * 6),
+            serpentMix: clamp(0.16 + q * 0.52, 0.16, 0.68),
+            serpentMaxMul: 1.8 + q * 2.4,
+            edgeCross: clamp(0.32 + q * 0.56, 0.32, 0.88),
+            headBias: clamp(0.24 + q * 0.68, 0.24, 0.92),
+            rayMinPref: n >= 45 ? 2 : 1,
+            fillerBonus: Math.floor(q * 6),
+            fillBonus: q * 0.04,
+            timerTighten: q * 0.12,
+          };
+        });
+
+        function get(majorId, minorId) {
+          const maj = MAJOR_TABLE[clamp(Math.floor(majorId) - 1, 0, MAJOR_COUNT - 1)];
+          const min = MINOR_TABLE[clamp(Math.floor(minorId) - 1, 0, MINOR_COUNT - 1)];
+          return {
+            major: maj.id,
+            minor: min.id,
+            maj,
+            min,
+            tag: 'M' + maj.id + '·m' + String(min.id).padStart(3, '0'),
+          };
+        }
+
+        function forCampaign(lv) {
+          // 200 campaign levels progress smoothly through all 100 Major & 150 Minor Evolutions
+          const major = clamp(Math.ceil((lv / 200) * MAJOR_COUNT), 1, MAJOR_COUNT);
+          const minor = clamp(1 + Math.round(((lv - 1) / 199) * (MINOR_COUNT - 1)), 1, MINOR_COUNT);
+          return get(major, minor);
+        }
+
+        function forEndless(idx) {
+          const major = clamp(Math.min(MAJOR_COUNT, 12 + idx * 3), 1, MAJOR_COUNT);
+          const minor = clamp(1 + ((idx * 7) % MINOR_COUNT), 1, MINOR_COUNT);
+          return get(major, minor);
+        }
+
+        function forSeed(seed, floorMajor = 25) {
+          const u = (seed >>> 0);
+          const major = clamp(floorMajor + (u % (MAJOR_COUNT - floorMajor + 1)), 1, MAJOR_COUNT);
+          const minor = clamp(1 + ((u >>> 7) % MINOR_COUNT), 1, MINOR_COUNT);
+          return get(major, minor);
+        }
+
+        return { MAJOR_COUNT, MINOR_COUNT, MAJOR_TABLE, MINOR_TABLE, get, forCampaign, forEndless, forSeed };
       })();
 
       /* =====================================================================
        * Engine — peel simulation, collision rays & strip validation (engine.js)
        * ===================================================================== */
       const Engine = (() => {
-        const { step, arrivalDir, departureDir, key, eq } = Geom;
+        const { step, voxelStep, arrivalDir, departureDir, key, eq, add } = Geom;
 
         function heading(strip) {
           const len = strip.cells.length;
           return arrivalDir(strip.cells[len - 2], strip.cells[len - 1]);
         }
 
-        function exitRay(strip, N) {
+        function exitRay(strip, N, shape = null) {
           let curCell = strip.cells[strip.cells.length - 1];
           let curDir = heading(strip);
           const ray = [];
-          for (;;) {
-            const nxt = step(curCell, curDir, N);
-            if (nxt.folded) {
-              return { ray, exitCell: curCell, exitDir: curDir };
+
+          if (!shape) {
+            for (;;) {
+              const nxt = step(curCell, curDir, N);
+              if (nxt.folded) {
+                return { ray, exitCell: curCell, exitDir: curDir, blockedByWall: false };
+              }
+              curCell = nxt.cell;
+              curDir = nxt.d;
+              ray.push(curCell);
             }
-            curCell = nxt.cell;
-            curDir = nxt.d;
-            ray.push(curCell);
           }
+
+          // Voxel shape ray: walk straight along flat surface; block if any wall voxel stands in front
+          const maxSteps = shape.N * 2 + 2;
+          for (let i = 0; i < maxSteps; i++) {
+            const cNext = add(curCell.c, curDir);
+            const cWall = add(cNext, curCell.n);
+            if (shape.has(cWall[0], cWall[1], cWall[2])) {
+              return { ray, exitCell: curCell, exitDir: curDir, blockedByWall: true };
+            }
+            if (shape.has(cNext[0], cNext[1], cNext[2])) {
+              curCell = { c: cNext, n: curCell.n.slice() };
+              ray.push(curCell);
+              continue;
+            }
+            // Reached convex edge: verify straight 3D flight path doesn't hit another wing/tower
+            for (let m = 1; m <= shape.N; m++) {
+              const px = cNext[0] + curDir[0] * m;
+              const py = cNext[1] + curDir[1] * m;
+              const pz = cNext[2] + curDir[2] * m;
+              if (shape.has(px, py, pz)) {
+                return { ray, exitCell: curCell, exitDir: curDir, blockedByWall: true };
+              }
+            }
+            return { ray, exitCell: curCell, exitDir: curDir, blockedByWall: false };
+          }
+          return { ray, exitCell: curCell, exitDir: curDir, blockedByWall: false };
         }
 
-        function makeState(N, strips) {
-          const state = { N, strips: new Map(), occ: new Map() };
+        function makeState(N, strips, shape = null) {
+          const state = { N, shape, strips: new Map(), occ: new Map() };
           for (const strip of strips) {
             state.strips.set(strip.id, strip);
             for (const cell of strip.cells) {
@@ -959,12 +1888,15 @@
         function check(state, stripId) {
           const strip = state.strips.get(stripId);
           if (!strip) return { ok: false, reason: 'gone' };
-          const { ray, exitCell, exitDir } = exitRay(strip, state.N);
+          const { ray, exitCell, exitDir, blockedByWall } = exitRay(strip, state.N, state.shape);
           for (const cell of ray) {
             const blocker = state.occ.get(key(cell));
             if (blocker !== undefined) {
               return { ok: false, reason: 'blocked', blocker, at: cell, ray };
             }
+          }
+          if (blockedByWall) {
+            return { ok: false, reason: 'wall', blocker: null, ray };
           }
           return { ok: true, ray, exitCell, exitDir };
         }
@@ -1011,7 +1943,7 @@
           return state.strips.size === 0 ? order : null;
         }
 
-        function validStrip(strip, N) {
+        function validStrip(strip, N, shape = null) {
           if (strip.cells.length < 2) return false;
           const seen = new Set();
           for (const cell of strip.cells) {
@@ -1025,7 +1957,7 @@
             const d = departureDir(a, b);
             if (Math.abs(d[0]) + Math.abs(d[1]) + Math.abs(d[2]) !== 1) return false;
             if (d[0] * a.n[0] + d[1] * a.n[1] + d[2] * a.n[2] !== 0) return false;
-            const res = step(a, d, N);
+            const res = shape ? voxelStep(a, d, shape) : step(a, d, N);
             if (!eq(res.cell.c, b.c) || !eq(res.cell.n, b.n)) return false;
           }
           return true;
@@ -1945,8 +2877,417 @@
           return null;
         }
 
+        // TRUE Interlocking Chain-Lock Voxel Generator:
+        // Enforces threadBudget (1 = brutal single-thread knot, 2 = tight pair),
+        // long serpentine edge wraps, hidden-face arrowhead bias, and DAG-safe decoy fillers!
+        function generateVoxelShell(shape, opts) {
+          const {
+            minLen = 2, maxLen = 7, fill = 0.9, maxStrips = 64,
+            edgeCross = 0.72, threadBudget = 2, serpentMix = 0.42,
+            headBias = 0.65, fillerBudget = 0, rayMinPref = 1,
+          } = opts;
+          const { allVoxelFacelets, voxelStep } = Geom;
+          const baseSeed = (opts.seed ?? 1) >>> 0;
+          const faces = allVoxelFacelets(shape);
+          const totalFacelets = faces.length;
+          const budget = Math.max(1, Math.min(4, threadBudget));
+          const targetMainStrips = Math.min(maxStrips, Math.max(10, Math.round(totalFacelets * fill / Math.max(4.5, (minLen + maxLen) * 0.62))));
+          const maxAttempts = budget === 1 ? 14 : 10;
+          let best = null;
+
+          const parseKey = (k) => {
+            const [cs, ns] = k.split('|');
+            return { c: cs.split(',').map(Number), n: ns.split(',').map(Number) };
+          };
+
+          const measureVoxel = (strips) => {
+            const st = makeState(shape.N, strips.map((s) => ({ ...s })), shape);
+            let maxFree = 0;
+            let sumFree = 0;
+            let steps = 0;
+            let startFree = -1;
+            let hiddenSteps = 0;
+            while (st.strips.size > 0) {
+              const free = [...st.strips.keys()].filter((id) => check(st, id).ok);
+              if (!free.length) return { wedged: true, maxFree: Infinity, startFree: Infinity, hiddenFrac: 0 };
+              if (startFree < 0) startFree = free.length;
+              maxFree = Math.max(maxFree, free.length);
+              sumFree += free.length;
+              if (!free.some((id) => {
+                const cs = st.strips.get(id).cells;
+                return REST_VISIBLE.has(cs[cs.length - 1].n.join(','));
+              })) hiddenSteps++;
+              steps++;
+              pull(st, free[0]);
+            }
+            return {
+              wedged: false,
+              startFree,
+              maxFree,
+              avgFree: sumFree / Math.max(1, steps),
+              hiddenFrac: hiddenSteps / Math.max(1, steps),
+            };
+          };
+
+          for (let attempt = 0; attempt < maxAttempts; attempt++) {
+            const rnd = rng((baseSeed + attempt * 2654435761) >>> 0);
+            const occ = new Map();
+            const strips = [];
+            const rays = new Map();
+            const active = new Set();
+
+            const nextTargetLen = () => {
+              if (rnd() < serpentMix) {
+                return Math.min(18, Math.max(maxLen + 2, Math.round(shape.N * 1.55 + rnd() * shape.N * 1.15)));
+              }
+              return minLen + Math.floor(rnd() * Math.max(1, maxLen - minLen + 1));
+            };
+
+            const walkVoxel = (start, targetLen, allowCrossMul = 1.0) => {
+              const path = [start];
+              const visited = new Set([key(start)]);
+              let curr = start;
+              let prevDir = null;
+              let straightRun = 0;
+              const ec = Math.min(1, edgeCross * allowCrossMul);
+              while (path.length < targetLen) {
+                const cands = [];
+                for (const dir of tangentDirs(curr.n)) {
+                  const nxt = voxelStep(curr, dir, shape);
+                  if (nxt.concave) continue; // Keep strips on flat planes & crisp convex wraps
+                  const k = key(nxt.cell);
+                  if (occ.has(k) || visited.has(k)) continue;
+                  if (nxt.folded && rnd() > ec) continue;
+                  const isStraight = prevDir && eq(dir, prevDir);
+                  let score = isStraight ? 1.85 - (straightRun >= 3 ? 1.25 : 0) : 1.05;
+                  if (nxt.folded) score += 0.65;
+                  score += rnd() * 0.9;
+                  cands.push({ s: nxt, score, straight: isStraight });
+                }
+                if (!cands.length) break;
+                cands.sort((a, b) => b.score - a.score);
+                const pick = cands[rnd() < 0.25 && cands.length > 1 ? 1 : 0];
+                straightRun = pick.straight ? straightRun + 1 : 0;
+                curr = pick.s.cell;
+                prevDir = pick.s.d;
+                path.push(curr);
+                visited.add(key(curr));
+              }
+              return path;
+            };
+
+            // Also build a path passing THROUGH pivot (extends in one dir then prepends opposite dir)
+            const walkThroughVoxel = (pivot, targetLen) => {
+              const fwd = walkVoxel(pivot, Math.max(2, Math.ceil(targetLen * 0.65)), 1.25);
+              if (fwd.length >= targetLen) return fwd;
+              const used = new Set(fwd.map(key));
+              const back = [];
+              let curr = pivot;
+              for (let stepIdx = 0; stepIdx < targetLen - fwd.length; stepIdx++) {
+                const cands = [];
+                for (const dir of tangentDirs(curr.n)) {
+                  const nxt = voxelStep(curr, dir, shape);
+                  if (nxt.concave) continue;
+                  const k = key(nxt.cell);
+                  if (occ.has(k) || used.has(k)) continue;
+                  cands.push(nxt.cell);
+                }
+                if (!cands.length) break;
+                const pick = cands[Math.floor(rnd() * cands.length)];
+                used.add(key(pick));
+                back.push(pick);
+                curr = pick;
+              }
+              return back.reverse().concat(fwd);
+            };
+
+            const orientVoxel = (cells, minRay = 1, preferLongRay = false) => {
+              const preferHidden = rnd() < headBias;
+              let bestOri = null;
+              let bestScore = -1;
+              for (const cand of [cells, cells.slice().reverse()]) {
+                if (cand.length < 2) continue;
+                const { ray, blockedByWall } = exitRay({ cells: cand }, shape.N, shape);
+                if (blockedByWall) continue;
+                if (ray.length < minRay) continue;
+                const own = new Set(cand.map(key));
+                let ok = true;
+                for (const rc of ray) {
+                  const rk = key(rc);
+                  if (occ.has(rk) || own.has(rk)) { ok = false; break; }
+                }
+                if (!ok) continue;
+                const isHidden = !REST_VISIBLE.has(cand[cand.length - 1].n.join(','));
+                const rayBonus = preferLongRay ? Math.min(ray.length, 10) * 45 : Math.min(ray.length, 8) * 18;
+                const score = rayBonus + (preferHidden && isHidden ? 180 : 0) + (isHidden ? 16 : 0) + (ray.length >= 3 ? 60 : 0);
+                if (score > bestScore) {
+                  bestScore = score;
+                  bestOri = { cells: cand, ray };
+                }
+              }
+              return bestOri;
+            };
+
+            const commitVoxel = (cells, ray) => {
+              const own = new Set(cells.map(key));
+              const blocked = [...active].filter((id) =>
+                (rays.get(id) || []).some((rk) => own.has(rk))
+              );
+              // HARD LOCK INVARIANT: never exceed curBudget unlocked strips!
+              if (active.size - blocked.length + 1 > curBudget) return false;
+              const strip = {
+                id: strips.length,
+                cells,
+                band: Math.min(3, Math.floor((strips.length + (cells.length >= 6 ? 1 : 0)) % 4)),
+              };
+              if (!validStrip(strip, shape.N, shape)) return false;
+              strips.push(strip);
+              for (const c of cells) occ.set(key(c), strip.id);
+              for (const id of blocked) active.delete(id);
+              rays.set(strip.id, ray.map(key));
+              active.add(strip.id);
+              return true;
+            };
+
+            const openRayCellsOf = (id) =>
+              (rays.get(id) || [])
+                .filter((rk) => !occ.has(rk))
+                .map(parseKey);
+
+            const startThread = () => {
+              const open = shuffled(faces.filter((f) => !occ.has(key(f))), rnd);
+              const isFirst = strips.length === 0;
+              const tLen = nextTargetLen();
+              // On first strip, strongly require a long ray so the knot has deep runway to grow!
+              const minRayTargets = isFirst ? [Math.max(3, rayMinPref), 2, 1, 0] : [Math.max(2, rayMinPref), 1, 0];
+              for (const mRay of minRayTargets) {
+                for (const sCell of open.slice(0, isFirst ? 60 : 36)) {
+                  const walked = walkVoxel(sCell, mRay >= 3 ? Math.min(tLen, 7) : tLen, 1.2);
+                  if (walked.length < 2) continue;
+                  const ori = orientVoxel(walked, mRay, isFirst);
+                  if (ori && commitVoxel(ori.cells, ori.ray)) return true;
+                }
+              }
+              return false;
+            };
+
+            const extendThread = () => {
+              const ordered = shuffled([...active], rnd).filter((id) => (rays.get(id) || []).length > 0);
+              for (const id of ordered) {
+                const openRay = openRayCellsOf(id);
+                if (!openRay.length) {
+                  active.delete(id);
+                  continue;
+                }
+                const tLen = nextTargetLen();
+                const raySeeds = shuffled(openRay, rnd).slice(0, 12);
+                const tryLengths = [tLen, Math.min(tLen, 6), 4, 3, 2];
+
+                // Pass 1: grow a strip WITH a clear exit ray (>=2 first, then >=1) so chain keeps extending!
+                for (const minR of [Math.max(2, rayMinPref), 1]) {
+                  for (const len of tryLengths) {
+                    for (const seedCell of raySeeds) {
+                      const walked = len <= 4
+                        ? walkThroughVoxel(seedCell, len)
+                        : walkVoxel(seedCell, len, 1.25);
+                      if (walked.length < 2) continue;
+                      const ori = orientVoxel(walked, minR, true);
+                      if (ori && commitVoxel(ori.cells, ori.ray)) return true;
+                    }
+                  }
+                }
+
+                // Pass 2: direct openRay slice (prefer leaving tail open so next strip can chain further)
+                if (openRay.length >= 2) {
+                  const maxCut = Math.min(openRay.length, Math.max(2, Math.min(tLen, openRay.length)));
+                  for (let cut = Math.min(maxCut, Math.max(2, openRay.length - 1)); cut >= 2; cut--) {
+                    const seg = openRay.slice(0, cut);
+                    const ori = orientVoxel(seg, 1, true) || orientVoxel(seg, 0, false);
+                    if (ori && commitVoxel(ori.cells, ori.ray)) return true;
+                  }
+                }
+
+                // Pass 3: allow terminal 0-ray strip only when we already have a solid chain (or no other choice)
+                if (strips.length >= 6) {
+                  for (const seedCell of raySeeds.slice(0, 6)) {
+                    const walked = walkThroughVoxel(seedCell, 3);
+                    if (walked.length >= 2) {
+                      const ori = orientVoxel(walked, 0, false);
+                      if (ori && commitVoxel(ori.cells, ori.ray)) return true;
+                    }
+                  }
+                }
+              }
+              return false;
+            };
+
+            let curBudget = budget;
+            const maxAdaptBudget = Math.min(4, budget + 2);
+            let stall = 0;
+            while (occ.size < fill * totalFacelets && strips.length < maxStrips && stall < 4) {
+              let ok = false;
+              if (active.size < curBudget && (strips.length === 0 || rnd() < 0.65)) ok = startThread();
+              if (!ok) ok = extendThread();
+              if (!ok && active.size < curBudget) ok = startThread();
+              if (!ok) {
+                stall++;
+                // On deeply concave shapes with disconnected wings (plus/abstract),
+                // step curBudget gently only if density is still very low so Epic/Mythic bosses stay strict sf=1!
+                if (stall >= 3 && curBudget < maxAdaptBudget && occ.size < totalFacelets * 0.34 && strips.length < 12) {
+                  curBudget++;
+                  stall = 0;
+                }
+              } else {
+                stall = 0;
+              }
+            }
+
+            // Secondary DAG-SAFE decoy filler pass:
+            // Maintain allRays = union of EVERY placed strip's exit ray.
+            // Accept filler F ONLY if F avoids occ + allRays AND F's own exit ray hits occ.
+            // Mathematically GUARANTEES: (1) ZERO deadlocks/cycles, (2) ZERO extra startFree exits!
+            if (strips.length >= 2 && strips.length < maxStrips) {
+              const allRays = new Set();
+              for (const rList of rays.values()) {
+                for (const rk of rList) allRays.add(rk);
+              }
+              const wantFillers = Math.min(maxStrips - strips.length, Math.max(fillerBudget, Math.round((totalFacelets - occ.size) / 3.5)));
+              let addedFillers = 0;
+              const openFill = shuffled(faces.filter((f) => !occ.has(key(f)) && !allRays.has(key(f))), rnd);
+              for (const fc of openFill) {
+                if (addedFillers >= wantFillers || strips.length >= maxStrips) break;
+                const fk = key(fc);
+                if (occ.has(fk) || allRays.has(fk)) continue;
+                const path = [fc];
+                const seenF = new Set([fk]);
+                let c0 = fc;
+                const targetF = 2 + Math.floor(rnd() * Math.min(5, Math.max(3, maxLen - 1)));
+                while (path.length < targetF) {
+                  const cands = [];
+                  for (const d of tangentDirs(c0.n)) {
+                    const nxt = voxelStep(c0, d, shape);
+                    if (nxt.concave) continue;
+                    const nk = key(nxt.cell);
+                    if (occ.has(nk) || seenF.has(nk) || allRays.has(nk)) continue;
+                    if (nxt.folded && rnd() > edgeCross) continue;
+                    cands.push(nxt.cell);
+                  }
+                  if (!cands.length) break;
+                  const pick = cands[Math.floor(rnd() * cands.length)];
+                  path.push(pick);
+                  seenF.add(key(pick));
+                  c0 = pick;
+                }
+                if (path.length < 2) continue;
+                const own = new Set(path.map(key));
+                for (const cand of [path, path.slice().reverse()]) {
+                  const { ray, blockedByWall } = exitRay({ cells: cand }, shape.N, shape);
+                  if (blockedByWall || !ray.length) continue;
+                  const rayKeys = ray.map(key);
+                  // Must hit at least one existing strip (so NOT free at start) and never loop into itself
+                  let hitsOwn = false;
+                  let hitsExisting = false;
+                  for (const rk of rayKeys) {
+                    if (own.has(rk)) { hitsOwn = true; break; }
+                    if (occ.has(rk)) hitsExisting = true;
+                  }
+                  if (hitsOwn || !hitsExisting) continue;
+                  const fStrip = { id: strips.length, cells: cand, band: strips.length % 4, filler: true };
+                  if (validStrip(fStrip, shape.N, shape)) {
+                    strips.push(fStrip);
+                    for (const c of cand) occ.set(key(c), fStrip.id);
+                    // Record rays up to first blocker (and beyond for total safety)
+                    for (const rk of rayKeys) {
+                      if (occ.has(rk)) break;
+                      allRays.add(rk);
+                    }
+                    rays.set(fStrip.id, rayKeys);
+                    addedFillers++;
+                    break;
+                  }
+                }
+              }
+            }
+
+            if (strips.length < 2) continue;
+            const m = measureVoxel(strips);
+            if (m.wedged) continue;
+
+            const densityPct = Math.round((occ.size / Math.max(1, totalFacelets)) * 100);
+            // Strongly favor tight locks AND full, dense shapes (never pick a tiny 2-strip puzzle!)
+            const score =
+              (m.startFree <= budget ? 2500000 : 0) +
+              (m.maxFree <= budget ? 1500000 : Math.max(0, 6 - m.maxFree) * 200000) +
+              (strips.length >= Math.min(12, targetMainStrips) ? 900000 : strips.length * 60000) +
+              Math.max(0, 6 - m.startFree) * 180000 +
+              Math.round(m.hiddenFrac * 100) * 6000 +
+              densityPct * 12000 +
+              Math.min(strips.length, maxStrips) * 14000;
+
+            if (!best || score > best.score) {
+              best = {
+                strips,
+                fill: occ.size / Math.max(1, totalFacelets),
+                startFree: m.startFree,
+                maxFree: m.maxFree,
+                avgFree: m.avgFree,
+                hiddenFrac: m.hiddenFrac,
+                score,
+              };
+            }
+            if (
+              m.startFree <= budget &&
+              m.maxFree <= budget &&
+              strips.length >= Math.min(maxStrips, Math.max(16, Math.round(totalFacelets * 0.14))) &&
+              densityPct >= 62
+            ) {
+              break;
+            }
+          }
+
+          return best || { strips: [], fill: 0, startFree: 0, maxFree: 0, hiddenFrac: 0 };
+        }
+
         function generateLevel(params) {
           const rnd = rng(params.seed >>> 0);
+          const rar = ShapeGen.rarityOf(params.shapeType || 'cube');
+
+          // Dynamic non-cube voxel shapes (staircase, pyramid, twins, hollow, plus, abstract, citadel, arch, helix)
+          if (params.shapeType && params.shapeType !== 'cube') {
+            const shape = ShapeGen.buildShape(params.shapeType, params.tier ?? 1, params.seed);
+            const shells = params.shells.map((cfg, idx) => {
+              const sSeed = (params.seed ^ (2246822507 * (idx + 1))) >>> 0;
+              return generateVoxelShell(shape, {
+                minLen: cfg.minLen ?? 2,
+                maxLen: cfg.maxLen ?? 6,
+                fill: cfg.fill ?? 0.88,
+                maxStrips: cfg.maxStrips ?? 48,
+                edgeCross: cfg.edgeCross ?? 0.68,
+                threadBudget: cfg.threadBudget ?? rar.budgetCap,
+                serpentMix: cfg.serpentMix ?? 0.42,
+                headBias: cfg.headBias ?? 0.65,
+                fillerBudget: cfg.fillerBudget ?? 6,
+                rayMinPref: cfg.rayMinPref ?? 1,
+                seed: sSeed,
+              });
+            }).filter((sh) => sh.strips.length >= 2);
+            if (shells.length >= 1) {
+              return {
+                N: shape.N,
+                seed: params.seed,
+                shape,
+                shapeType: shape.type,
+                shapeNameKey: shape.nameKey,
+                rarity: shape.rarity,
+                rarityKey: shape.rarityKey,
+                rarityRank: shape.rarityRank,
+                evo: params.evo || null,
+                shells,
+              };
+            }
+          }
+
+          // Classic Cube (chain/onion/shell generator)
           const shells = params.shells.map((cfg, idx) => {
             const shellSeed = (params.seed ^ (2246822507 * (idx + 1))) >>> 0;
             if (cfg.onion) {
@@ -1954,97 +3295,191 @@
               if (onion) return onion;
               return generateChainShell({
                 ...cfg,
-                chains: 2,
-                threadBudget: (cfg.groups ?? 3) + 2,
+                chains: 1,
+                threadBudget: Math.min(2, cfg.threadBudget ?? 2),
                 seed: shellSeed,
                 rnd,
               });
             }
-            return cfg.chain
+            const generated = cfg.chain
               ? generateChainShell({ ...cfg, seed: shellSeed, rnd })
               : generateShell({ ...cfg, seed: shellSeed, rnd });
+            const checkSol = Engine.solve(makeState(cfg.N, generated.strips.map((s) => ({ ...s }))));
+            if (checkSol) return generated;
+            return generateShell({ ...cfg, seed: (shellSeed + 7919) >>> 0, rnd: rng((shellSeed + 7919) >>> 0) });
           });
-          return { N: params.shells[0].N, seed: params.seed, shells };
+          return {
+            N: params.shells[0].N,
+            seed: params.seed,
+            shape: null,
+            shapeType: 'cube',
+            shapeNameKey: 'shapeCube',
+            rarity: 'common',
+            rarityKey: 'rarCommon',
+            rarityRank: 0,
+            evo: params.evo || null,
+            shells,
+          };
         }
 
         return {
-          REST_VISIBLE, measureShell, generateShell,
+          REST_VISIBLE, measureShell, generateShell, generateVoxelShell,
           generateChainShell, generateOnionShell, generateLevel,
         };
       })();
 
       /* =====================================================================
-       * Levels — campaign (200), daily challenge & endless params (levels.js)
+       * Levels — campaign (200), daily challenge & endless params
+       * Powered by 100 Major Evolutions x 150 Minor Evolutions
        * ===================================================================== */
       const Levels = (() => {
         const CAMPAIGN_COUNT = 200;
         const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-        const stepOf = (lv) => Math.floor((lv - 3) / 3);
-        const budgetOf = (s) => (s >= 44 ? 1 : s >= 22 ? 2 : 3);
-        const isWall = (lv) => lv >= 3 && budgetOf(stepOf(lv)) === 1;
 
-        function one(lv, N, extra) {
-          return { seed: (2754 + lv * 7919) >>> 0, shells: [{ N, ...extra }] };
+        function shapeForCampaign(lv, evo) {
+          if (lv === 1) return 'cube';
+          let prev = 'cube';
+          let picked = 'cube';
+          for (let i = 2; i <= lv; i++) {
+            const maxRank = Evolutions.forCampaign(i).maj.maxRarityRank;
+            picked = ShapeGen.pickShapeType((0x51a7e0 ^ (i * 2654435761)) >>> 0, prev, maxRank);
+            prev = picked;
+          }
+          return picked;
+        }
+
+        function shapeForEndless(idx) {
+          let prev = null;
+          let picked = 'hollow';
+          for (let i = 1; i <= idx; i++) {
+            const maxRank = Evolutions.forEndless(i).maj.maxRarityRank;
+            picked = ShapeGen.pickShapeType((0xe1d1e5 ^ (i * 2246822507)) >>> 0, prev, maxRank);
+            prev = picked;
+          }
+          return picked;
+        }
+
+        function buildParams(seed, shapeType, evo, isLv1 = false) {
+          const rar = ShapeGen.rarityOf(shapeType);
+          const { maj, min } = evo;
+          // Rare/Epic/Mythic shapes dramatically tighten thread locks, serpent wraps & decoy blockers!
+          const effectiveBudget = isLv1 ? 3 : Math.max(1, Math.min(maj.baseBudget, rar.budgetCap));
+          const tier = isLv1 ? 0 : Math.min(2, Math.max(maj.voxelTier, rar.rank >= 2 ? 2 : rar.rank >= 1 ? 1 : 0));
+          const headBias = clamp(min.headBias + rar.hiddenBoost, 0.25, 0.94);
+          const fillerBudget = isLv1 ? 0 : Math.min(16, maj.fillerBase + min.fillerBonus + rar.rank * 2);
+          const shellCount = (!isLv1 && rar.rank >= 3 && (maj.shellChance2 > 0.32 || rar.rank === 4)) ? 2 : 1;
+          const fill = clamp(maj.fillBase + min.fillBonus + rar.rank * 0.02, 0.72, 0.96);
+
+          if (shapeType === 'cube') {
+            if (isLv1) {
+              return {
+                seed, shapeType: 'cube', tier: 0, evo,
+                shells: [{
+                  N: 3, maxStrips: 4, minLen: 3, maxLen: 5, fill: 0.45,
+                  edgeCross: 0.5, momentum: 0.5, wobble: 0.1,
+                }],
+              };
+            }
+            const N = clamp(Math.round(3 + maj.id / 22), 3, 8);
+            const makeShell = (sIdx) => ({
+              N: sIdx === 0 ? N : Math.max(3, N - 1),
+              chain: true,
+              chains: effectiveBudget,
+              threadBudget: effectiveBudget,
+              minLen: min.minLen,
+              maxLen: 8 + min.maxLenAdd,
+              serpentMix: min.serpentMix,
+              serpentLen: [2.2, min.serpentMaxMul],
+              targetFill: fill,
+              minStrips: Math.max(10, N * 2 + 2),
+              minFill: effectiveBudget === 1 ? 0.46 : 0.52,
+              fillerBudget,
+              headBias,
+              edgeCross: min.edgeCross,
+              momentum: 0.7,
+              wobble: 0.32,
+            });
+            return {
+              seed, shapeType: 'cube', tier, evo,
+              shells: shellCount === 2 ? [makeShell(0), makeShell(1)] : [makeShell(0)],
+            };
+          }
+
+          const N = rar.rank >= 3 ? 6 : 5;
+          const maxStrips = clamp(maj.stripCapBase + rar.rank * 7, 14, 62);
+          const makeVoxelCfg = (sIdx) => ({
+            N,
+            minLen: min.minLen,
+            maxLen: clamp(4 + min.maxLenAdd + rar.rank, 4, 12),
+            fill,
+            maxStrips: sIdx === 0 ? maxStrips : Math.round(maxStrips * 0.72),
+            edgeCross: clamp(min.edgeCross + rar.rank * 0.05, 0.35, 0.92),
+            threadBudget: effectiveBudget,
+            serpentMix: clamp(min.serpentMix + rar.rank * 0.06, 0.2, 0.8),
+            headBias,
+            fillerBudget: sIdx === 0 ? fillerBudget : Math.round(fillerBudget * 0.6),
+            rayMinPref: rar.rank >= 2 ? 2 : min.rayMinPref,
+          });
+          return {
+            seed, shapeType, tier, evo,
+            shells: shellCount === 2 ? [makeVoxelCfg(0), makeVoxelCfg(1)] : [makeVoxelCfg(0)],
+          };
+        }
+
+        function timeLimitFor(lv, stripCount, rarityRank = 0, evo = null) {
+          // Normal Levels 3+ use a dynamic countdown timer scaled by blocks, rarity & evolution
+          if (lv < 3) return 0;
+          const base = 24 + stripCount * 2.45 + rarityRank * 6;
+          const mul = evo ? clamp(evo.maj.timerMul - evo.min.timerTighten * 0.5, 0.68, 1.0) : 1.0;
+          return Math.round(clamp(base * mul, 42, 220));
         }
 
         function campaignParams(lv) {
-          if (lv === 1) {
-            return one(lv, 4, {
-              maxStrips: 3, minLen: 4, maxLen: 6, fill: 0.42,
-              edgeCross: 0.5, momentum: 0.5, wobble: 0.1,
-            });
-          }
-          if (lv === 2) {
-            return one(lv, 5, {
-              maxStrips: 18, minLen: 3, maxLen: 9, fill: 0.7,
-              edgeCross: 0.7, momentum: 0.6, wobble: 0.25,
-            });
-          }
-          const k = stepOf(lv);
-          const budget = budgetOf(k);
-          const N = budget === 1 ? 8 : clamp(7 + Math.floor(k / 16), 7, 9);
-          const shell = {
-            N, chain: true, chains: budget, threadBudget: budget,
-            minLen: 3, maxLen: 14,
-            serpentMix: Math.min(budget === 1 ? 0.4 : 0.5, 0.35 + k * 0.004),
-            serpentLen: [2.5, Math.min(budget === 1 ? 4.2 : 5, 4 + k * 0.02)],
-            targetFill: 0.85, minStrips: 12,
-            minFill: budget === 1 ? 0.45 : 0.51,
-            fillerBudget: 10,
-            headBias: 0.5 + Math.min(0.4, k * 0.008),
-            edgeCross: 0.85, momentum: 0.7, wobble: 0.3,
-          };
-          return { seed: (2754 + lv * 7919) >>> 0, shells: [shell], wall: budget === 1 };
+          const seed = (2754 + lv * 7919) >>> 0;
+          const evo = Evolutions.forCampaign(lv);
+          const shapeType = shapeForCampaign(lv, evo);
+          return buildParams(seed, shapeType, evo, lv === 1);
+        }
+
+        function randomParams(seed) {
+          const evo = Evolutions.forSeed(seed, 28);
+          const shapeType = ShapeGen.pickShapeType(seed, null, 4);
+          return buildParams(seed, shapeType, evo, false);
         }
 
         function dailyParams(dayNum) {
-          const shells = [{
-            N: 8, chain: true, chains: 2, threadBudget: 2,
-            minLen: 3, maxLen: 14, serpentMix: 0.4, serpentLen: [2.5, 4.5],
-            targetFill: 0.85, minStrips: 10, headBias: 0.7,
-            edgeCross: 0.85, momentum: 0.7, wobble: 0.3,
-          }];
-          return { seed: (0xda111e ^ (dayNum * 2654435761)) >>> 0, shells, wall: false };
+          const seed = (0xda111e ^ (dayNum * 2654435761)) >>> 0;
+          const evo = Evolutions.forSeed(seed, 42);
+          const shapeType = ShapeGen.pickShapeType(seed, null, 4);
+          return buildParams(seed, shapeType, evo, false);
         }
 
         function endlessParams(idx) {
-          const budget = Math.max(1, 3 - Math.floor(idx / 7));
-          const shells = [{
-            N: budget === 1 ? 8 : 8 + (idx % 2),
-            chain: true, chains: budget, threadBudget: budget,
-            minLen: 3, maxLen: 14,
-            serpentMix: budget === 1 ? 0.4 : 0.4 + Math.min(0.1, idx * 0.005),
-            serpentLen: [2.5, budget === 1 ? 4.2 : 4.5 + Math.min(0.5, idx * 0.02)],
-            targetFill: 0.85, minStrips: 12,
-            minFill: budget === 1 ? 0.45 : 0.51,
-            fillerBudget: 10,
-            headBias: Math.min(0.9, 0.6 + idx * 0.01),
-            edgeCross: 0.85, momentum: 0.7, wobble: 0.3,
-          }];
-          return { seed: (243080789 ^ (idx * 2654435761)) >>> 0, shells, wall: budget === 1 };
+          const seed = (243080789 ^ (idx * 2654435761)) >>> 0;
+          const evo = Evolutions.forEndless(idx);
+          const shapeType = shapeForEndless(idx);
+          return buildParams(seed, shapeType, evo, false);
         }
 
-        return { CAMPAIGN_COUNT, isWall, campaignParams, dailyParams, endlessParams };
+        function timeAttackParams(seed, clearedCount = 0, avoidType = null) {
+          // Brisk arcade progression: starts approachable and ramps up every 2 shapes cleared
+          // Always 1 shell so players blast through tons of varied 3D shapes inside 3:00!
+          const major = clamp(4 + clearedCount * 6, 4, 88);
+          const minor = clamp(1 + ((seed >>> 3) % 150), 1, 150);
+          const evo = Evolutions.get(major, minor);
+          const maxRank = clearedCount < 1 ? 2 : clearedCount < 3 ? 3 : 4;
+          const shapeType = ShapeGen.pickShapeType(seed, avoidType, maxRank);
+          const built = buildParams(seed, shapeType, evo, false);
+          return {
+            ...built,
+            tier: clearedCount < 2 ? 0 : clearedCount < 5 ? 1 : 2,
+            shells: [built.shells[0]],
+          };
+        }
+
+        const isWall = (lv) => lv >= 20;
+
+        return { CAMPAIGN_COUNT, isWall, timeLimitFor, campaignParams, randomParams, dailyParams, endlessParams, timeAttackParams };
       })();
 
       /* =====================================================================
@@ -2306,6 +3741,83 @@
             achCubes10Desc: 'Peel 10 cubes total',
             achTime10m: 'Dedicated Peeler',
             achTime10mDesc: 'Play for 10 minutes',
+            shapeCube: 'CLASSIC CUBE',
+            shapePyramid: 'PYRAMID',
+            shapeHollow: 'HOLLOW FRAME',
+            shapePlus: '3D PLUS',
+            shapeTwins: 'TWIN TOWERS',
+            shapeStaircase: 'STAIRCASE',
+            shapeAbstract: 'TOTEM',
+            shapeCitadel: 'CITADEL',
+            shapeArch: 'TRIPLE ARCH',
+            shapeHelix: 'HELIX SPIRE',
+            rarCommon: 'COMMON',
+            rarUncommon: 'UNCOMMON',
+            rarRare: 'RARE',
+            rarEpic: 'EPIC',
+            rarMythic: 'MYTHIC',
+            statMajorEvo: 'Major Evo',
+            statMinorEvo: 'Minor Evo',
+            statRare: 'Rare Cleared',
+            rareAlertRare: 'RARE SHAPE! Tight interlocking knot ahead!',
+            rareAlertEpic: 'EPIC SHAPE! Single-thread lock — good luck!',
+            rareAlertMythic: 'MYTHIC BOSS! Extreme lock + multi-layer!',
+            timeUpTitle: "TIME'S UP!",
+            noLivesTitle: 'OUT OF LIVES!',
+            tryAgain: 'TRY AGAIN',
+            mistakeLines: [
+              'Wrong way! That path is completely blocked.',
+              "Open your eyes, chief! There's a block in the way.",
+              'Oops, wrong tap! Check the arrow direction.',
+              'Blocked! Try peeling from another side.',
+            ],
+            gameOverLines: [
+              'Wasted! Game over, better luck next time.',
+              "You're done, master! Eat some almonds and come back.",
+              'Not that hard, buddy—give it another shot!',
+            ],
+            winLines: [
+              'Brilliant! Absolute genius move!',
+              'Unstoppable! You crushed that shape!',
+            ],
+            winCleanLine: 'Smooth like butter! Clean peel!',
+            comboLines: [
+              'Unstoppable streak!',
+              "You're on fire today!",
+            ],
+            taTitle: '⚡ TIME ATTACK',
+            taSub: '3-min shape blitz',
+            taBestFmt: 'Best: {s} shapes · {p}',
+            taShort: 'TA',
+            taSumLabel: 'TIME ATTACK · 3:00',
+            taSumTitle: 'PURE BRILLIANCE!',
+            taNewBest: 'NEW BEST!',
+            taShapesLbl: 'SHAPES',
+            taScoreLbl: 'SCORE',
+            taComboLbl: 'BEST COMBO',
+            taCleanLbl: 'CLEAN PEELS',
+            taPlayAgain: 'PLAY AGAIN',
+            taStartBanner: "3:00 ON THE CLOCK — LET'S SHINE! ✨",
+            statTaShapes: 'TA Best Shapes',
+            statTaScore: 'TA Best Score',
+            taMistakeLines: [
+              'No worries! Keep that awesome flow going!',
+              'Almost! Try another arrow — you got this!',
+              'Shake it off, champ! Next peel is yours!',
+              'You are doing great — spot the free strip!',
+            ],
+            taClearLines: [
+              'YESSS! +{pts} · ON TO THE NEXT! ✨',
+              'CRUSHED IT! +{pts} · KEEP FLYING! 🚀',
+              'BOOM! +{pts} · PURE FLOW! 🔥',
+              'LEGEND! +{pts} · NEXT SHAPE! 🌟',
+            ],
+            taEndQuotes: [
+              'What a run! Your focus and speed were incredible!',
+              'Absolute superstar energy — ready to beat your best?',
+              'Every single peel was pure joy! Run it back!',
+              'You crushed it out there! Keep that winning glow!',
+            ],
           },
           'hi-dl': {
             title: 'ARROW CUBE',
@@ -2400,10 +3912,88 @@
             achCubes10Desc: '10 dabbe khali kar de',
             achTime10m: 'Vella Pro Max',
             achTime10mDesc: '10 minute lagaataar khel',
+            shapeCube: 'ASLI DABBA',
+            shapePyramid: 'PYRAMID',
+            shapeHollow: 'KHOKHLA FRAME',
+            shapePlus: '3D PLUS',
+            shapeTwins: 'JUDWA TOWER',
+            shapeStaircase: 'SEEDHI',
+            shapeAbstract: 'AJEEB TOTEM',
+            shapeCitadel: 'QILA',
+            shapeArch: 'TEEN DARWAZE',
+            shapeHelix: 'CHAKRI TOWER',
+            rarCommon: 'AAAM',
+            rarUncommon: 'THODA KHAS',
+            rarRare: 'RARE',
+            rarEpic: 'EPIC',
+            rarMythic: 'MYTHIC',
+            statMajorEvo: 'Major Evo',
+            statMinorEvo: 'Minor Evo',
+            statRare: 'Rare Saaf',
+            rareAlertRare: 'RARE SHAPE AA GAYA! Ab asli dimaag lagega boss!',
+            rareAlertEpic: 'EPIC SHAPE! Ek hi rasta khula hai — dhoondh le!',
+            rareAlertMythic: 'MYTHIC BOSS! Extreme lock + double layer!',
+            timeUpTitle: 'TIME KHATAM!',
+            noLivesTitle: 'JAAN GAYI BHAI!',
+            tryAgain: 'PHIR SE TRY KAR',
+            mistakeLines: [
+              'Arre bhai, kidhar ghusa rahe ho? Rasta band hai!',
+              'Aankhein khol ke khelo guru, deewar hai aage.',
+              'Galat button dab gaya, sambhal ke!',
+              'Bhai dekh ke, block aage atka hua hai!',
+            ],
+            gameOverLines: [
+              'Lag gaya! Khel khatam, paisa hazam.',
+              'Tu toh gaya master! Agli baar badaam kha ke aana.',
+              'Itna bhi mushkil nahi tha bhai, phir se try karo.',
+            ],
+            winLines: [
+              'Gajab! Cheeta hi keh de!',
+              'Kasam se, dimaag toh tez hai tumhara!',
+            ],
+            winCleanLine: 'Ekdam makkhan ki tarah saaf kiya hai!',
+            comboLines: [
+              'Rukega nahi saala!',
+              'Full form mein ho aaj toh!',
+            ],
+            taTitle: '⚡ TIME ATTACK',
+            taSub: '3-min shape dhamaka',
+            taBestFmt: 'Best: {s} shapes · {p}',
+            taShort: 'TA',
+            taSumLabel: 'TIME ATTACK · 3:00',
+            taSumTitle: 'ZABARDAST RUN!',
+            taNewBest: 'NAYA RECORD!',
+            taShapesLbl: 'SHAPES',
+            taScoreLbl: 'SCORE',
+            taComboLbl: 'BEST COMBO',
+            taCleanLbl: 'MAKHAN PEEL',
+            taPlayAgain: 'PHIR SE KHEL',
+            taStartBanner: '3:00 CHALU — DHAMAAL MACHA DE! ✨',
+            statTaShapes: 'TA Best Shapes',
+            statTaScore: 'TA Best Score',
+            taMistakeLines: [
+              'Koi baat nahi boss! Agla wala tera hai!',
+              'Arre mast khel rahe ho — doosri side dekh!',
+              'Chill maar guru, rhythm bilkul top hai!',
+              'Bas thoda aur, ekdum sahi ja rahe ho!',
+            ],
+            taClearLines: [
+              'SHABAASH! +{pts} · AGLA AA GAYA! ✨',
+              'DHAMAAL! +{pts} · RUKNA MAT! 🚀',
+              'EKDUM MAKHAN! +{pts} · FULL SPEED! 🔥',
+              'CHEETA BHAI! +{pts} · NEXT SHAPE! 🌟',
+            ],
+            taEndQuotes: [
+              'Kya baat hai guru! Ekdum full energy run tha!',
+              'Dil jeet liya bhai — aise hi chamakte raho!',
+              'Aag laga di screen pe! Phir se record tod do!',
+              'Mazaa aa gaya boss! Har move kamaal tha!',
+            ],
           },
         };
 
         let lang = 'en';
+        const lastPick = {};
 
         function detectLang() {
           return 'en';
@@ -2421,7 +4011,18 @@
           return STRINGS[lang][key] ?? STRINGS.en[key] ?? key;
         }
 
-        return { STRINGS, detectLang, setLang, getLang, t };
+        function pickLine(key) {
+          const list = STRINGS[lang][key] ?? STRINGS.en[key];
+          if (!Array.isArray(list) || !list.length) return t(key);
+          if (list.length === 1) return list[0];
+          const prevKey = lang + ':' + key;
+          let idx = Math.floor(Math.random() * list.length);
+          if (idx === lastPick[prevKey]) idx = (idx + 1 + Math.floor(Math.random() * (list.length - 1))) % list.length;
+          lastPick[prevKey] = idx;
+          return list[idx];
+        }
+
+        return { STRINGS, detectLang, setLang, getLang, t, pickLine };
       })();
 
       /* =====================================================================
@@ -2592,13 +4193,89 @@
           osc.stop(now + 0.2);
         }
 
-        return { setSound, soundOn, setVolume, getVolume, unlock, slide, thunk, plink, reveal, fanfare, click, undo };
+        function tick() {
+          if (!ctx || !enabled) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(920, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.04);
+          const g = ctx.createGain();
+          env(g, now, 0.002, 0.11, 0.055);
+          osc.connect(g).connect(master);
+          osc.start(now);
+          osc.stop(now + 0.075);
+        }
+
+        function gameOver() {
+          if (!ctx || !enabled) return;
+          const now = ctx.currentTime;
+          [349.23, 311.13, 261.63, 196.0].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.11);
+            const g = ctx.createGain();
+            env(g, now + i * 0.11, 0.01, 0.2, 0.28);
+            osc.connect(g).connect(master);
+            osc.start(now + i * 0.11);
+            osc.stop(now + i * 0.11 + 0.34);
+          });
+        }
+
+        function rareAlert(rank = 2) {
+          if (!ctx || !enabled) return;
+          const now = ctx.currentTime;
+          const notes = rank >= 4 ? [220, 277.18, 329.63, 440] : rank >= 3 ? [293.66, 369.99, 440] : [329.63, 440];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            osc.type = rank >= 4 ? 'sawtooth' : 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            const g = ctx.createGain();
+            env(g, now + i * 0.08, 0.008, rank >= 4 ? 0.09 : 0.14, 0.34);
+            osc.connect(g).connect(master);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.4);
+          });
+        }
+
+        function arcadeClear() {
+          if (!ctx || !enabled) return;
+          const now = ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            osc.type = i % 2 === 0 ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.055);
+            const g = ctx.createGain();
+            env(g, now + i * 0.055, 0.006, 0.16, 0.26);
+            osc.connect(g).connect(master);
+            osc.start(now + i * 0.055);
+            osc.stop(now + i * 0.055 + 0.3);
+          });
+        }
+
+        function comboUp(mult = 2) {
+          if (!ctx || !enabled) return;
+          const now = ctx.currentTime;
+          const base = 440 + Math.min(mult, 5) * 90;
+          [base, base * 1.25].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.05);
+            const g = ctx.createGain();
+            env(g, now + i * 0.05, 0.004, 0.11, 0.14);
+            osc.connect(g).connect(master);
+            osc.start(now + i * 0.05);
+            osc.stop(now + i * 0.05 + 0.18);
+          });
+        }
+
+        return { setSound, soundOn, setVolume, getVolume, unlock, slide, thunk, plink, reveal, fanfare, click, undo, tick, gameOver, rareAlert, arcadeClear, comboUp };
       })();
 
       /* =====================================================================
        * CubeRenderer — Three.js 3D paper cube, ribbons & animations (render.js)
        * ===================================================================== */
-      const { arrivalDir, departureDir, faceletCenter, axisOf, neg, step } = Geom;
+      const { arrivalDir, departureDir, voxelFaceletCenter, axisOf, neg, step, voxelStep } = Geom;
 
       let SHELL_PALETTES = [
         ['#151515', '#7d4c2e', '#f3af50', '#e1953d'],
@@ -2703,13 +4380,13 @@
         quad(bot[1], bot[2], right, left, sideCol, fwd.clone().negate());
       }
 
-      function buildStripArrays(strip, N, opts = {}) {
+      function buildStripArrays(strip, N, opts = {}, shape = null) {
         const {
           lift = 0, color = '#151515', arrow = true,
           widthMul = 1, sideMix = SIDE_MIX,
         } = opts;
         const out = { pos: [], col: [], nor: [] };
-        const cellSize = 2 / N;
+        const cellSize = shape ? shape.cellSize : 2 / N;
         const halfW = (RIBBON_W * widthMul * cellSize) / 2;
         const thick = Math.min(INK_T * cellSize, lift * 0.5) || INK_T * cellSize;
         const topCol = new THREE.Color(color);
@@ -2719,7 +4396,7 @@
         for (let i = 0; i < cells.length; i++) {
           const cell = cells[i];
           const nVec = toVec3(cell.n);
-          const center = toVec3(faceletCenter(cell, N, lift));
+          const center = toVec3(voxelFaceletCenter(cell, N, lift, shape));
           const arms = [];
           if (i > 0) arms.push([neg(arrivalDir(cells[i - 1], cell)), eqCell(cells[i - 1], cell)]);
           if (i < cells.length - 1) arms.push([departureDir(cell, cells[i + 1]), eqCell(cell, cells[i + 1])]);
@@ -2782,15 +4459,15 @@
         };
       }
 
-      function buildRail(cells, N, lift) {
-        const cellSize = 2 / N;
+      function buildRail(cells, N, lift, shape = null) {
+        const cellSize = shape ? shape.cellSize : 2 / N;
         const pts = [];
         const segN = [];
         const idx = [];
         for (let i = 0; i < cells.length; i++) {
           const cell = cells[i];
           idx.push(pts.length);
-          pts.push(toVec3(faceletCenter(cell, N, lift)));
+          pts.push(toVec3(voxelFaceletCenter(cell, N, lift, shape)));
           const nxt = cells[i + 1];
           if (!nxt) break;
           if (eqCell(cell, nxt)) {
@@ -2992,7 +4669,7 @@
           this.renderer.setSize(w, h, false);
           this.camera.aspect = w / h;
 
-          const halfExtent = 2.03;
+          const halfExtent = this.shape && this.shape.type !== 'cube' ? this.shape.halfExtent : 2.03;
           const fovRad = (this.camera.fov * Math.PI) / 180;
           const distV = halfExtent / Math.tan(fovRad / 2);
           const hfov = 2 * Math.atan(Math.tan(fovRad / 2) * this.camera.aspect);
@@ -3062,8 +4739,18 @@
 
           this.level = level;
           this.N = level.N;
+          this.shape = level.shape && level.shape.type !== 'cube' ? level.shape : null;
+          this.cellSize = this.shape ? this.shape.cellSize : 2 / this.N;
           this.activeShell = 0;
-          this._buildPaperCube(level.N);
+          this._zoomed = false;
+          this.onResize();
+          if (this.shape) {
+            this._buildPaperShape(this.shape);
+            if (this.shadow) this.shadow.position.set(0.05, -(this.shape.halfH + 0.41), 0);
+          } else {
+            this._buildPaperCube(level.N);
+            if (this.shadow) this.shadow.position.set(0.05, -1.41, 0);
+          }
           this._buildActiveShell(0);
           for (let i = 1; i < level.shells.length; i++) this._buildDimShell(i);
           this.setRestPose();
@@ -3076,7 +4763,8 @@
             this._dispose(this.cubeMesh);
             this.cubeMesh = null;
           }
-          this._buildPaperCube(this.N);
+          if (this.shape) this._buildPaperShape(this.shape);
+          else this._buildPaperCube(this.N);
           // Re-color remaining active strips without resetting rotation or animations
           const shell = this.level.shells[this.activeShell];
           if (!shell) return;
@@ -3088,7 +4776,7 @@
             const arrays = buildStripArrays(strip, this.N, {
               lift: this._lift(0),
               color: bandColor(this.activeShell, strip.band),
-            });
+            }, this.shape);
             const mesh = new THREE.Mesh(arraysToGeometry(arrays), this.activeMat);
             mesh.userData.stripId = strip.id;
             mesh.userData.strip = strip;
@@ -3106,11 +4794,11 @@
         }
 
         _lift(shellDelta) {
-          const s = 2 / this.N;
+          const s = this.cellSize || 2 / this.N;
           return shellDelta === 0 ? 0.075 * s : shellDelta === 1 ? 0.042 * s : 0.02 * s;
         }
 
-        _buildPaperCube(N) {
+        _makePaperTileTexture(cellsPerFace = 1) {
           const c = document.createElement('canvas');
           c.width = c.height = 512;
           const ctx = c.getContext('2d');
@@ -3119,8 +4807,8 @@
           ctx.strokeStyle = PAPER_LINE;
           ctx.lineWidth = 1;
 
-          const stepPx = 512 / N;
-          for (let i = 1; i < N; i++) {
+          const stepPx = 512 / cellsPerFace;
+          for (let i = 1; i < cellsPerFace; i++) {
             ctx.beginPath();
             ctx.moveTo(i * stepPx + 0.5, 0);
             ctx.lineTo(i * stepPx + 0.5, 512);
@@ -3131,11 +4819,11 @@
             ctx.stroke();
           }
 
-          const aoW = Math.round(512 * 0.062);
+          const aoW = Math.round(512 * (cellsPerFace === 1 ? 0.11 : 0.062));
           const shadeEdge = (x0, y0, x1, y1, w, h) => {
             const g = ctx.createLinearGradient(x0, y0, x1, y1);
-            g.addColorStop(0, 'rgba(' + EDGE_AO + ',0.100)');
-            g.addColorStop(0.55, 'rgba(' + EDGE_AO + ',0.028)');
+            g.addColorStop(0, 'rgba(' + EDGE_AO + ',0.105)');
+            g.addColorStop(0.55, 'rgba(' + EDGE_AO + ',0.030)');
             g.addColorStop(1, 'rgba(' + EDGE_AO + ',0)');
             ctx.fillStyle = g;
             ctx.fillRect(Math.min(x0, x1), Math.min(y0, y1), w, h);
@@ -3146,12 +4834,17 @@
           shadeEdge(0, 512, 0, 512 - aoW, 512, aoW);
 
           ctx.strokeStyle = PAPER_EDGE;
-          ctx.lineWidth = 4;
+          ctx.lineWidth = cellsPerFace === 1 ? 6 : 4;
           ctx.strokeRect(2, 2, 508, 508);
 
           const tex = new THREE.CanvasTexture(c);
           tex.colorSpace = THREE.SRGBColorSpace;
           tex.anisotropy = Math.min(16, this.renderer.capabilities.getMaxAnisotropy());
+          return tex;
+        }
+
+        _buildPaperCube(N) {
+          const tex = this._makePaperTileTexture(N);
           const mat = new THREE.MeshLambertMaterial({ map: tex });
           this.cubeMesh = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), mat);
           this.group.add(this.cubeMesh);
@@ -3166,13 +4859,70 @@
           this.cubeMesh.add(rim);
         }
 
+        _buildPaperShape(shape) {
+          const pos = [];
+          const nor = [];
+          const uv = [];
+          const s = shape.cellSize;
+          const half = s * 0.5;
+          const cx = shape.center[0];
+          const cy = shape.center[1];
+          const cz = shape.center[2];
+
+          // CCW outward-facing quad definitions per normal axis
+          const FACES = [
+            { n: [1, 0, 0],  c: [[1, -1, 1], [1, -1, -1], [1, 1, -1], [1, 1, 1]] },
+            { n: [-1, 0, 0], c: [[-1, -1, -1], [-1, -1, 1], [-1, 1, 1], [-1, 1, -1]] },
+            { n: [0, 1, 0],  c: [[-1, 1, 1], [1, 1, 1], [1, 1, -1], [-1, 1, -1]] },
+            { n: [0, -1, 0], c: [[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]] },
+            { n: [0, 0, 1],  c: [[-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]] },
+            { n: [0, 0, -1], c: [[1, -1, -1], [-1, -1, -1], [-1, 1, -1], [1, 1, -1]] },
+          ];
+          const quadUV = [[0, 0], [1, 0], [1, 1], [0, 1]];
+
+          for (const [x, y, z] of shape.voxels) {
+            const vx = (x + 0.5 - cx) * s;
+            const vy = (y + 0.5 - cy) * s;
+            const vz = (z + 0.5 - cz) * s;
+            for (const f of FACES) {
+              const [nx, ny, nz] = f.n;
+              if (shape.has(x + nx, y + ny, z + nz)) continue;
+              const order = [0, 1, 2, 0, 2, 3];
+              for (const idx of order) {
+                const corner = f.c[idx];
+                pos.push(vx + corner[0] * half, vy + corner[1] * half, vz + corner[2] * half);
+                nor.push(nx, ny, nz);
+                uv.push(quadUV[idx][0], quadUV[idx][1]);
+              }
+            }
+          }
+
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+          geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+          geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+
+          const tex = this._makePaperTileTexture(1);
+          const mat = new THREE.MeshLambertMaterial({ map: tex });
+          this.cubeMesh = new THREE.Mesh(geo, mat);
+          this.group.add(this.cubeMesh);
+
+          // Crisp Ink & Paper silhouette edge lines
+          const edgesGeo = new THREE.EdgesGeometry(geo, 24);
+          const edgesMat = new THREE.LineBasicMaterial({
+            color: RIM, transparent: true, opacity: 0.78,
+          });
+          const edges = new THREE.LineSegments(edgesGeo, edgesMat);
+          this.cubeMesh.add(edges);
+        }
+
         _buildActiveShell(shellIdx) {
           const shell = this.level.shells[shellIdx];
           for (const strip of shell.strips) {
             const arrays = buildStripArrays(strip, this.N, {
               lift: this._lift(0),
               color: bandColor(shellIdx, strip.band),
-            });
+            }, this.shape);
             const mesh = new THREE.Mesh(arraysToGeometry(arrays), this.activeMat);
             mesh.userData.stripId = strip.id;
             mesh.userData.strip = strip;
@@ -3193,7 +4943,7 @@
               arrow: false,
               widthMul: 0.72,
               sideMix: 0.97,
-            });
+            }, this.shape);
             merged.pos.push(...arr.pos);
             merged.col.push(...arr.col);
             merged.nor.push(...arr.nor);
@@ -3245,9 +4995,9 @@
 
         _makeRig(cells, headCellIdx, color, stripId) {
           const N = this.N;
-          const cellSize = 2 / N;
+          const cellSize = this.cellSize || 2 / N;
           const lift = this._lift(0);
-          const rail = buildRail(cells, N, lift);
+          const rail = buildRail(cells, N, lift, this.shape);
           const dir0 = rail.pts[1].clone().sub(rail.pts[0]).normalize();
           rail.pts.unshift(rail.pts[0].clone().addScaledVector(dir0, -1.5 * cellSize));
           rail.segN.unshift(rail.segN[0].clone());
@@ -3329,7 +5079,7 @@
           const arrays = buildStripArrays(strip, this.N, {
             lift: this._lift(0),
             color: bandColor(this.activeShell, strip.band),
-          });
+          }, this.shape);
           const mesh = new THREE.Mesh(arraysToGeometry(arrays), this.activeMat);
           mesh.userData.stripId = strip.id;
           mesh.userData.strip = strip;
@@ -3379,7 +5129,7 @@
             this._dispose(mesh);
             this.stripMeshes.delete(strip.id);
           }
-          const cellSize = 2 / this.N;
+          const cellSize = this.cellSize || 2 / this.N;
           const bodyLen = strip.cells.length;
           const allCells = strip.cells.concat(res.ray);
           const rig = this._makeRig(allCells, bodyLen - 1, bandColor(this.activeShell, strip.band));
@@ -3424,12 +5174,13 @@
           if (mesh && !mesh.userData.bouncing) {
             const strip = mesh.userData.strip;
             const len = strip.cells.length;
-            const cellSize = 2 / this.N;
+            const cellSize = this.cellSize || 2 / this.N;
             const cells = strip.cells.slice();
             let cur = cells[len - 1];
             let dir = arrivalDir(strip.cells[len - 2], cur);
             for (let i = 0; i < 2; i++) {
-              const nxt = step(cur, dir, this.N);
+              const nxt = this.shape ? voxelStep(cur, dir, this.shape) : step(cur, dir, this.N);
+              if (this.shape && nxt.concave) break;
               cells.push(nxt.cell);
               cur = nxt.cell;
               dir = nxt.d;
@@ -3446,18 +5197,19 @@
               mesh.userData.bouncing = false;
             };
             rig.clear = clear;
+            const bounceDist = cells.length === len ? 0.12 : 0.2;
             this.anims.push({
               t: 0,
               dur: 0.32,
               tick: (u) => {
                 const k = u < 0.3 ? easeOutQuad(u / 0.3) : 1 - easeOutElastic((u - 0.3) / 0.7);
-                rig.prog = 0.2 * cellSize * k;
+                rig.prog = bounceDist * cellSize * k;
                 this._drawRig(rig);
               },
               done: clear,
             });
           }
-          const blockerMesh = this.stripMeshes.get(blockerId);
+          const blockerMesh = blockerId !== null && blockerId !== undefined ? this.stripMeshes.get(blockerId) : null;
           if (blockerMesh && blockerMesh !== mesh) {
             this.blink(blockerMesh, this.flashMat, 2, 0.36);
           }
@@ -3642,6 +5394,13 @@
 
         _dispose(obj) {
           this.group.remove(obj);
+          if (obj.children && obj.children.length) {
+            for (const ch of obj.children.slice()) {
+              obj.remove(ch);
+              if (ch.geometry) ch.geometry.dispose();
+              if (ch.material && ch.material.dispose) ch.material.dispose();
+            }
+          }
           if (obj.geometry) obj.geometry.dispose();
           if (obj.material && obj.material.map) obj.material.map.dispose();
           if (obj.material && obj.material !== this.activeMat && obj.material !== this.dimMat) {
@@ -3782,7 +5541,9 @@
         constructor(handlers) {
           this.h = handlers;
           this._toastTimer = 0;
+          this._bannerTimer = 0;
           $('btnPlay').addEventListener('click', () => { AudioSFX.click(); this.h.onPlay(); });
+          $('btnTimeAttack').addEventListener('click', () => { AudioSFX.click(); if (this.h.onTimeAttack) this.h.onTimeAttack(); });
           $('btnLevels').addEventListener('click', () => { AudioSFX.click(); this.showLevels(); });
           $('btnEndless').addEventListener('click', () => { AudioSFX.click(); this.h.onEndless(); });
           $('btnRandom').addEventListener('click', () => { AudioSFX.click(); this.h.onRandom(); });
@@ -3790,6 +5551,10 @@
           $('btnNext').addEventListener('click', () => { AudioSFX.click(); this.h.onNext(); });
           $('btnReplay').addEventListener('click', () => { AudioSFX.click(); this.h.onReplay(); });
           $('btnClearMenu').addEventListener('click', () => { AudioSFX.click(); this.h.onMenu(); });
+          $('btnGoRetry').addEventListener('click', () => { AudioSFX.click(); this.h.onReplay(); });
+          $('btnGoMenu').addEventListener('click', () => { AudioSFX.click(); this.h.onMenu(); });
+          $('btnTaRetry').addEventListener('click', () => { AudioSFX.click(); if (this.h.onTimeAttack) this.h.onTimeAttack(); });
+          $('btnTaMenu').addEventListener('click', () => { AudioSFX.click(); this.h.onMenu(); });
           $('btnUndo').addEventListener('click', () => { if (this.h.onUndo) this.h.onUndo(); });
           $('btnHint').addEventListener('click', () => { AudioSFX.click(); this.h.onHint(); });
           $('btnMenu').addEventListener('click', () => { AudioSFX.click(); this.h.onMenu(); });
@@ -3900,13 +5665,30 @@
           $('statsTitle').textContent = t('statsTitle');
           $('achSecTitle').textContent = t('achievements');
           if (!this._resetArmed) $('btnResetStats').textContent = t('resetStats');
-          $('btnUndo').textContent = t('undo');
-          $('btnHint').textContent = t('hint');
+          const taTitleEl = $('taBtnTitle');
+          if (taTitleEl) taTitleEl.textContent = t('taTitle');
+          const taSubEl = $('taBtnSub');
+          if (taSubEl) {
+            const st = this.h.getStats ? this.h.getStats() : Stats.DEFAULT_SAVE;
+            taSubEl.textContent = (st.taBestScore > 0 || st.taBestShapes > 0)
+              ? t('taBestFmt').replace('{s}', st.taBestShapes || 0).replace('{p}', Number(st.taBestScore || 0).toLocaleString())
+              : t('taSub');
+          }
+          $('txtUndo').textContent = t('undo');
+          $('txtHint').textContent = t('hint');
+          $('txtMenu').textContent = t('menu');
+          $('btnUndo').setAttribute('aria-label', t('undo'));
+          $('btnHint').setAttribute('aria-label', t('hint'));
+          $('btnMenu').setAttribute('aria-label', t('menu'));
           $('lblVolume').textContent = t('volume');
           $('clearTitle').textContent = t('cubeCleared');
           $('btnNext').textContent = t('next');
           $('btnReplay').textContent = t('replay');
           $('btnClearMenu').textContent = t('menu');
+          $('btnGoRetry').textContent = t('tryAgain');
+          $('btnGoMenu').textContent = t('menu');
+          $('btnTaRetry').textContent = t('taPlayAgain');
+          $('btnTaMenu').textContent = t('menu');
           $('btnBack').textContent = t('back');
           $('btnLang').textContent = t('langSwitchBtn');
           $('btnSettingsLang').textContent = t('langSwitchBtn');
@@ -4056,6 +5838,36 @@
               sub: t('days'),
               cls: '',
             },
+            {
+              val: String(data.majorEvoBest || 0),
+              lbl: t('statMajorEvo'),
+              sub: '/ ' + Evolutions.MAJOR_COUNT,
+              cls: 'accent',
+            },
+            {
+              val: String(data.minorEvoBest || 0),
+              lbl: t('statMinorEvo'),
+              sub: '/ ' + Evolutions.MINOR_COUNT,
+              cls: 'amber',
+            },
+            {
+              val: String(data.rareCleared || 0),
+              lbl: t('statRare'),
+              sub: '',
+              cls: '',
+            },
+            {
+              val: String(data.taBestShapes || 0),
+              lbl: t('statTaShapes'),
+              sub: '3:00',
+              cls: 'accent',
+            },
+            {
+              val: Number(data.taBestScore || 0).toLocaleString(),
+              lbl: t('statTaScore'),
+              sub: '',
+              cls: 'amber',
+            },
           ];
 
           const grid = $('statsGrid');
@@ -4139,15 +5951,189 @@
           }
         }
 
-        showGame(label) {
+        showGame(label, shapeName = '', opts = {}) {
           document.body.dataset.state = 'playing';
           this._show(null);
           $('hud').classList.remove('hidden');
           $('chipLevel').textContent = label;
+          const shapeChip = $('chipShape');
+          if (shapeName) {
+            shapeChip.textContent = shapeName;
+            shapeChip.classList.remove('hidden');
+          } else {
+            shapeChip.classList.add('hidden');
+          }
+          const rarChip = $('chipRarity');
+          if (rarChip) {
+            if (opts.rarity && opts.rarityKey) {
+              rarChip.className = 'chip rarity ' + opts.rarity;
+              rarChip.textContent = I18n.t(opts.rarityKey);
+            } else {
+              rarChip.className = 'chip rarity common hidden';
+            }
+          }
+          const evoChip = $('chipEvo');
+          if (evoChip) {
+            if (opts.evo && opts.evo.tag) {
+              evoChip.textContent = opts.evo.tag;
+              evoChip.classList.remove('hidden');
+            } else {
+              evoChip.classList.add('hidden');
+            }
+          }
           this.setProgress(0, 1);
           this.setTaps(0);
           this.setUndoEnabled(false);
+          this.setTimer(opts.timeLimit > 0 ? opts.timeLimit : null);
+          this.setLives(opts.lives ?? null, false);
+          this.setTimeAttackHUD(opts.ta || null);
+          this.hideBanner();
           $('tutorial').textContent = '';
+        }
+
+        setTimeAttackHUD(ta) {
+          const cClr = $('chipTaCleared');
+          const cScr = $('chipTaScore');
+          const cMul = $('chipTaMult');
+          const tapsEl = $('tapsN');
+          if (!ta) {
+            cClr.classList.add('hidden');
+            cScr.classList.add('hidden');
+            cMul.classList.add('hidden');
+            tapsEl.classList.remove('hidden');
+            return;
+          }
+          tapsEl.classList.add('hidden');
+          cClr.textContent = '★ ' + ta.shapesCleared;
+          cClr.classList.remove('hidden');
+          cScr.textContent = Number(ta.score).toLocaleString() + ' PTS';
+          cScr.classList.remove('hidden');
+          if (ta.pop) {
+            cScr.classList.remove('pop');
+            void cScr.offsetWidth;
+            cScr.classList.add('pop');
+          }
+          if (ta.mult >= 2) {
+            const changed = cMul.textContent !== 'x' + ta.mult;
+            cMul.textContent = 'x' + ta.mult;
+            cMul.classList.remove('hidden');
+            if (changed) {
+              cMul.style.animation = 'none';
+              void cMul.offsetWidth;
+              cMul.style.animation = '';
+            }
+          } else {
+            cMul.classList.add('hidden');
+          }
+        }
+
+        showTaSummary({ shapes, score, bestCombo, cleanPeels, isNewBest, quote }) {
+          document.body.dataset.state = 'clear';
+          this.clearAlerts();
+          this.hideCongrats();
+          this._show('taSummary');
+          $('hud').classList.add('hidden');
+          const { t } = I18n;
+          $('taSumLabel').textContent = t('taSumLabel');
+          $('taSumTitle').textContent = t('taSumTitle');
+          const stamp = $('taNewBest');
+          if (isNewBest) {
+            stamp.textContent = t('taNewBest');
+            stamp.classList.remove('hidden');
+          } else {
+            stamp.classList.add('hidden');
+          }
+          $('taSumQuote').textContent = quote || I18n.pickLine('taEndQuotes');
+          $('taSumShapes').textContent = String(shapes);
+          $('taSumShapesLbl').textContent = t('taShapesLbl');
+          $('taSumScore').textContent = Number(score).toLocaleString();
+          $('taSumScoreLbl').textContent = t('taScoreLbl');
+          $('taSumCombo').textContent = 'x' + bestCombo;
+          $('taSumComboLbl').textContent = t('taComboLbl');
+          $('taSumClean').textContent = String(cleanPeels);
+          $('taSumCleanLbl').textContent = t('taCleanLbl');
+          $('btnTaRetry').textContent = t('taPlayAgain');
+          $('btnTaMenu').textContent = t('menu');
+        }
+
+        setTimer(seconds) {
+          const chip = $('chipTimer');
+          const border = $('pulseBorder');
+          if (seconds === null || seconds === undefined) {
+            chip.classList.add('hidden');
+            chip.classList.remove('low');
+            border.classList.remove('active');
+            return;
+          }
+          const s = Math.max(0, Math.ceil(seconds));
+          const mins = Math.floor(s / 60);
+          const secs = s % 60;
+          $('timerVal').textContent = mins + ':' + String(secs).padStart(2, '0');
+          chip.classList.remove('hidden');
+          const isLow = s > 0 && s <= 10;
+          chip.classList.toggle('low', isLow);
+          border.classList.toggle('active', isLow);
+        }
+
+        setLives(lives, shake = false) {
+          const chip = $('chipLives');
+          if (lives === null || lives === undefined) {
+            chip.classList.add('hidden');
+            return;
+          }
+          chip.classList.remove('hidden');
+          const hearts = chip.querySelectorAll('.heart');
+          hearts.forEach((h, i) => {
+            h.classList.toggle('lost', i >= lives);
+          });
+          if (shake) {
+            chip.classList.remove('shake');
+            void chip.offsetWidth;
+            chip.classList.add('shake');
+            this.shakeScreen();
+          }
+        }
+
+        shakeScreen() {
+          const app = $('app');
+          app.classList.remove('shake');
+          void app.offsetWidth;
+          app.classList.add('shake');
+        }
+
+        showBanner(msg, kind = 'mistake', dur = 1800) {
+          const el = $('topBanner');
+          const wasShown = el.classList.contains('show');
+          el.textContent = msg;
+          el.classList.remove('mistake', 'combo', 'rare', 'epic', 'mythic', 'hype', 'nudge', 'bump');
+          if (kind === 'combo' || kind === 'rare' || kind === 'epic' || kind === 'mythic' || kind === 'hype' || kind === 'nudge') {
+            el.classList.add(kind);
+          } else {
+            el.classList.add('mistake');
+          }
+          el.classList.add('show');
+          if (wasShown) {
+            void el.offsetWidth;
+            el.classList.add('bump');
+          }
+          clearTimeout(this._bannerTimer);
+          this._bannerTimer = setTimeout(() => {
+            el.classList.remove('show', 'bump');
+          }, dur);
+        }
+
+        hideBanner() {
+          clearTimeout(this._bannerTimer);
+          const el = $('topBanner');
+          if (el) el.classList.remove('show', 'bump');
+        }
+
+        clearAlerts() {
+          this.hideBanner();
+          const border = $('pulseBorder');
+          if (border) border.classList.remove('active');
+          const chip = $('chipTimer');
+          if (chip) chip.classList.remove('low');
         }
 
         setTaps(n) { $('tapsN').textContent = n; }
@@ -4166,14 +6152,26 @@
 
         tutorial(msg) { $('tutorial').textContent = msg || ''; }
 
-        showClear({ label, taps, clean, isLast }) {
-          document.body.dataset.state = 'gameover';
+        showClear({ label, taps, clean, isLast, quote, evoText, rarity }) {
+          document.body.dataset.state = 'clear';
+          this.clearAlerts();
           this.hideCongrats();
           this._show('clear');
           $('hud').classList.add('hidden');
           const { t } = I18n;
           $('clearLevel').textContent = label;
+          const ce = $('clearEvo');
+          if (ce) {
+            if (evoText) {
+              ce.textContent = evoText;
+              ce.className = 'cardevo' + (rarity && rarity !== 'common' && rarity !== 'uncommon' ? ' ' + rarity : '');
+              ce.classList.remove('hidden');
+            } else {
+              ce.classList.add('hidden');
+            }
+          }
           $('clearTaps').textContent = taps + ' ' + t('taps');
+          $('clearQuote').textContent = quote || (clean ? t('winCleanLine') : I18n.pickLine('winLines'));
           const stamp = $('stamp');
           if (clean) {
             stamp.classList.remove('hidden');
@@ -4184,6 +6182,32 @@
             $('clearSub').textContent = '';
           }
           $('btnNext').style.display = isLast ? 'none' : '';
+        }
+
+        showGameOver({ label, reason, done, total, quote, evoText, rarity }) {
+          document.body.dataset.state = 'gameover';
+          this.clearAlerts();
+          this.hideCongrats();
+          this._show('gameover');
+          $('hud').classList.add('hidden');
+          const { t } = I18n;
+          $('goIcon').innerHTML = reason === 'lives' ? '&#128148;' : '&#9203;';
+          $('goLevel').textContent = label;
+          const ge = $('goEvo');
+          if (ge) {
+            if (evoText) {
+              ge.textContent = evoText;
+              ge.className = 'cardevo' + (rarity && rarity !== 'common' && rarity !== 'uncommon' ? ' ' + rarity : '');
+              ge.classList.remove('hidden');
+            } else {
+              ge.classList.add('hidden');
+            }
+          }
+          $('goTitle').textContent = reason === 'lives' ? t('noLivesTitle') : t('timeUpTitle');
+          $('goQuote').textContent = quote || I18n.pickLine('gameOverLines');
+          $('goProg').textContent = done + ' / ' + total + ' ' + t('progress');
+          $('btnGoRetry').textContent = t('tryAgain');
+          $('btnGoMenu').textContent = t('menu');
         }
 
         layerToast() { this.toast(I18n.t('layerCleared'), 1200); }
@@ -4245,40 +6269,167 @@
         save.bestStreak = Math.max(save.bestStreak || 0, save.dailyStreak || 0, save.playStreak || 0);
       }
 
+      const TIME_ATTACK_SEC = 180;
+      const RARITY_BONUS = [100, 200, 400, 700, 1200];
+      let taRun = null;
+
+      function cancelTaTimers() {
+        if (taRun && taRun.nextTimer) {
+          clearTimeout(taRun.nextTimer);
+          taRun.nextTimer = 0;
+        }
+      }
+
       function levelLabel() {
         const { t } = I18n;
+        if (cur.mode === 't') return t('taShort') + ' #' + ((taRun ? taRun.shapesCleared : 0) + 1);
         if (cur.mode === 'r') return t('randomN');
         if (cur.mode === 'd') return t('dailyN');
         return cur.mode === 'c' ? t('level') + ' ' + cur.idx : t('endlessN') + ' ' + cur.idx;
       }
 
+      function startTimeAttack() {
+        cancelTaTimers();
+        taRun = {
+          active: true,
+          ended: false,
+          timeLeft: TIME_ATTACK_SEC,
+          lastTickSec: TIME_ATTACK_SEC,
+          shapesCleared: 0,
+          cleanPeels: 0,
+          score: 0,
+          mult: 1,
+          bestMult: 1,
+          streak: 0,
+          prevShapeType: null,
+          nextTimer: 0,
+          prevBestScore: save.taBestScore || 0,
+          prevBestShapes: save.taBestShapes || 0,
+        };
+        const seed = 1 + Math.floor(Math.random() * 2147483647);
+        start('t', seed);
+        ui.showBanner(I18n.t('taStartBanner'), 'hype', 2100);
+      }
+
+      function finishTimeAttack() {
+        if (!taRun || taRun.ended) return;
+        taRun.ended = true;
+        taRun.active = false;
+        cancelTaTimers();
+        if (cur) {
+          cur.done = true;
+          cur.failed = true;
+          if (cur.shellTimer) { clearTimeout(cur.shellTimer); cur.shellTimer = 0; }
+        }
+        const isNewBest = taRun.score > taRun.prevBestScore || taRun.shapesCleared > taRun.prevBestShapes;
+        save.taRuns = (save.taRuns || 0) + 1;
+        save.taBestScore = Math.max(save.taBestScore || 0, taRun.score);
+        save.taBestShapes = Math.max(save.taBestShapes || 0, taRun.shapesCleared);
+        persist();
+        R.fireworks(1.6);
+        AudioSFX.arcadeClear();
+        ui.showTaSummary({
+          shapes: taRun.shapesCleared,
+          score: taRun.score,
+          bestCombo: taRun.bestMult,
+          cleanPeels: taRun.cleanPeels,
+          isNewBest: isNewBest && (taRun.score > 0 || taRun.shapesCleared > 0),
+          quote: I18n.pickLine('taEndQuotes'),
+        });
+      }
+
       function start(mode, idx) {
-        const params = mode === 'c'
-          ? Levels.campaignParams(idx)
-          : mode === 'd'
-            ? Levels.dailyParams(idx)
-            : Levels.endlessParams(idx);
+        if (mode !== 't') {
+          cancelTaTimers();
+          taRun = null;
+        }
+        const params = mode === 't'
+          ? Levels.timeAttackParams(idx, taRun ? taRun.shapesCleared : 0, taRun ? taRun.prevShapeType : null)
+          : mode === 'c'
+            ? Levels.campaignParams(idx)
+            : mode === 'd'
+              ? Levels.dailyParams(idx)
+              : mode === 'r'
+                ? Levels.randomParams(idx)
+                : Levels.endlessParams(idx);
         const level = LevelGen.generateLevel(params);
+        if (mode === 't' && taRun) taRun.prevShapeType = level.shapeType;
+        const activeShape = level.shape && level.shape.type !== 'cube' ? level.shape : null;
         if (cur && cur.shellTimer) { clearTimeout(cur.shellTimer); cur.shellTimer = 0; }
+        const total = level.shells.reduce((sum, sh) => sum + sh.strips.length, 0);
+        const evo = level.evo || params.evo || Evolutions.forCampaign(1);
+        const rarity = level.rarity || 'common';
+        const rarityKey = level.rarityKey || 'rarCommon';
+        const rarityRank = level.rarityRank ?? 0;
+        // Campaign Lv 3+ uses dynamic timer; Time Attack uses shared 3:00 timer; Endless uses 3 Lives
+        const timeLimit = mode === 't' ? TIME_ATTACK_SEC : (mode === 'c' ? Levels.timeLimitFor(idx, total, rarityRank, evo) : 0);
+        const timeLeft = mode === 't' && taRun ? taRun.timeLeft : timeLimit;
+        const lives = mode === 'e' ? 3 : null;
+        const shapeNameKey = (level.shape && level.shape.nameKey) || level.shapeNameKey || 'shapeCube';
+
         cur = {
-          mode, idx, level,
-          states: level.shells.map((sh) => Engine.makeState(level.N, sh.strips)),
-          active: 0, taps: 0, blocked: 0, removed: 0,
-          total: level.shells.reduce((sum, sh) => sum + sh.strips.length, 0),
-          busy: false, done: false, solution: [], history: [], celTimers: [], shellTimer: 0,
+          mode, idx, level, shape: activeShape, shapeNameKey,
+          rarity, rarityKey, rarityRank, evo,
+          states: level.shells.map((sh) => Engine.makeState(level.N, sh.strips, activeShape)),
+          active: 0, taps: 0, blocked: 0, removed: 0, total,
+          busy: false, done: false, failed: false,
+          solution: [], history: [], celTimers: [], shellTimer: 0,
+          timeLimit, timeLeft, lastTickSec: timeLeft > 0 ? Math.ceil(timeLeft) : 0,
+          lives, comboTimes: [], lastComboBannerAt: 0,
         };
         combo = 0;
         R.loadLevel(level);
-        ui.showGame(levelLabel());
+        ui.showGame(levelLabel(), I18n.t(shapeNameKey), {
+          timeLimit: timeLeft,
+          lives,
+          rarity,
+          rarityKey,
+          rarityRank,
+          evo,
+          ta: mode === 't' && taRun ? { shapesCleared: taRun.shapesCleared, score: taRun.score, mult: taRun.mult } : null,
+        });
         if (mode === 'c' && idx === 1) ui.tutorial(I18n.t('tut1'));
+        else if (mode !== 't' && rarityRank >= 2) {
+          const alertKey = rarityRank >= 4 ? 'rareAlertMythic' : rarityRank === 3 ? 'rareAlertEpic' : 'rareAlertRare';
+          AudioSFX.rareAlert(rarityRank);
+          ui.showBanner(I18n.t(alertKey), rarity, 2600);
+        }
         ui.setProgress(0, cur.total);
         ui.setUndoEnabled(false);
+      }
+
+      function evoSummary(c) {
+        if (!c) return '';
+        const rar = I18n.t(c.rarityKey || 'rarCommon');
+        const evoPart = c.evo ? 'M' + c.evo.major + '/' + Evolutions.MAJOR_COUNT + ' · m' + c.evo.minor + '/' + Evolutions.MINOR_COUNT : '';
+        return evoPart ? rar + ' · ' + evoPart : rar;
+      }
+
+      function triggerGameOver(reason) {
+        if (cur && cur.mode === 't') {
+          finishTimeAttack();
+          return;
+        }
+        if (!cur || cur.done || cur.failed) return;
+        cur.failed = true;
+        cur.done = true;
+        if (cur.shellTimer) { clearTimeout(cur.shellTimer); cur.shellTimer = 0; }
+        AudioSFX.gameOver();
+        ui.showGameOver({
+          label: levelLabel() + ' · ' + I18n.t(cur.shapeNameKey || 'shapeCube'),
+          reason,
+          done: cur.removed,
+          total: cur.total,
+          quote: I18n.pickLine('gameOverLines'),
+          evoText: evoSummary(cur),
+          rarity: cur.rarity,
+        });
       }
 
       function onTap(ndcX, ndcY) {
         if (!cur) return;
         if (cur.done) {
-          if (cur.celTimers.length && $('clear').classList.contains('hidden')) {
+          if (cur.mode !== 't' && !cur.failed && cur.celTimers.length && $('clear').classList.contains('hidden')) {
             skipCelebration();
           }
           return;
@@ -4294,16 +6445,50 @@
         if (!res.ok) {
           cur.blocked++;
           combo = 0;
+          cur.comboTimes = [];
           AudioSFX.thunk();
           R.bounce(stripId, res.blocker);
-          if (cur.mode === 'c' && cur.idx === 1) ui.tutorial(I18n.t('tut2'));
-          else ui.toast(I18n.t('blockedTip'), 1100);
+          if (cur.mode === 't' && taRun) {
+            taRun.streak = 0;
+            taRun.mult = 1;
+            ui.setTimeAttackHUD({ shapesCleared: taRun.shapesCleared, score: taRun.score, mult: taRun.mult });
+            ui.showBanner(I18n.pickLine('taMistakeLines'), 'nudge', 1500);
+          } else if (cur.mode === 'c' && cur.idx === 1) {
+            ui.tutorial(I18n.t('tut2'));
+          } else {
+            ui.showBanner(I18n.pickLine('mistakeLines'), 'mistake', 1800);
+          }
+          // Endless Mode: deduct 1 life per mistake; Game Over at 0 lives
+          if (cur.mode === 'e' && cur.lives !== null) {
+            cur.lives = Math.max(0, cur.lives - 1);
+            ui.setLives(cur.lives, true);
+            if (cur.lives <= 0) {
+              setTimeout(() => triggerGameOver('lives'), 320);
+            }
+          }
           return;
         }
 
         const now = performance.now();
         if (now - lastPullAt > 2500) combo = 0;
         lastPullAt = now;
+        if (cur.mode === 't' && taRun) {
+          taRun.streak++;
+          const prevMult = taRun.mult;
+          taRun.mult = Math.min(5, 1 + Math.floor(taRun.streak / 3));
+          taRun.bestMult = Math.max(taRun.bestMult, taRun.mult);
+          taRun.score += 10 * taRun.mult;
+          if (taRun.mult > prevMult) AudioSFX.comboUp(taRun.mult);
+          ui.setTimeAttackHUD({ shapesCleared: taRun.shapesCleared, score: taRun.score, mult: taRun.mult, pop: true });
+        }
+        // Track fast combo streak: 3+ valid peels within 3 seconds
+        cur.comboTimes = cur.comboTimes.filter((t) => now - t <= 3000);
+        cur.comboTimes.push(now);
+        if (cur.comboTimes.length >= 3 && now - cur.lastComboBannerAt > 2200) {
+          cur.lastComboBannerAt = now;
+          ui.showBanner(I18n.pickLine('comboLines'), cur.mode === 't' ? 'hype' : 'combo', 1600);
+        }
+
         AudioSFX.slide(res.strip.cells.length);
         AudioSFX.plink(combo++);
         cur.removed++;
@@ -4326,7 +6511,7 @@
       }
 
       function shellCleared() {
-        if (!cur) return;
+        if (!cur || cur.failed) return;
         if (cur.active + 1 < cur.level.shells.length) {
           cur.active++;
           cur.history = [];
@@ -4372,6 +6557,7 @@
         cur.removed = Math.max(0, cur.removed - 1);
         save.stripsPeeled = Math.max(0, save.stripsPeeled - 1);
         combo = 0;
+        cur.comboTimes = [];
         AudioSFX.unlock();
         AudioSFX.undo();
         R.restoreStrip(entry.strip);
@@ -4382,9 +6568,42 @@
 
       function levelComplete() {
         cur.done = true;
-        AudioSFX.fanfare();
         const clean = cur.blocked === 0;
         save.cubesPeeled++;
+        if (cur.evo) {
+          save.majorEvoBest = Math.max(save.majorEvoBest || 0, cur.evo.major || 0);
+          save.minorEvoBest = Math.max(save.minorEvoBest || 0, cur.evo.minor || 0);
+        }
+        if ((cur.rarityRank || 0) >= 2) {
+          save.rareCleared = (save.rareCleared || 0) + 1;
+        }
+        // Time Attack instant seamless chain-spawn (keeps strict 3:00 clock running!)
+        if (cur.mode === 't' && taRun && !taRun.ended) {
+          taRun.shapesCleared++;
+          if (clean) taRun.cleanPeels++;
+          const rarBonus = RARITY_BONUS[Math.min(4, cur.rarityRank || 0)] || 100;
+          const cleanBonus = clean ? 150 : 0;
+          const pts = rarBonus + cleanBonus;
+          taRun.score += pts;
+          ui.setTimeAttackHUD({ shapesCleared: taRun.shapesCleared, score: taRun.score, mult: taRun.mult, pop: true });
+          save.taBestScore = Math.max(save.taBestScore || 0, taRun.score);
+          save.taBestShapes = Math.max(save.taBestShapes || 0, taRun.shapesCleared);
+          Stats.syncNewAchievements(save);
+          persist();
+          R.fireworks(1.1);
+          AudioSFX.arcadeClear();
+          const line = I18n.pickLine('taClearLines').replace('{pts}', pts);
+          ui.showBanner(line, 'hype', 1500);
+          cancelTaTimers();
+          taRun.nextTimer = setTimeout(() => {
+            if (!taRun || taRun.ended) return;
+            taRun.nextTimer = 0;
+            start('t', 1 + Math.floor(Math.random() * 2147483647));
+          }, 720);
+          return;
+        }
+        ui.clearAlerts();
+        AudioSFX.fanfare();
         if (cur.mode === 'c') {
           if (cur.idx === save.lv && save.lv <= Levels.CAMPAIGN_COUNT) {
             save.lv++;
@@ -4417,12 +6636,16 @@
       }
 
       function celebrate(clean) {
+        const winQuote = clean ? I18n.t('winCleanLine') : I18n.pickLine('winLines');
         const later = (ms, fn) => cur.celTimers.push(setTimeout(fn, ms));
         const showCard = () =>
           ui.showClear({
-            label: levelLabel(),
+            label: levelLabel() + ' · ' + I18n.t(cur.shapeNameKey || 'shapeCube'),
             taps: cur.taps,
             clean,
+            quote: winQuote,
+            evoText: evoSummary(cur),
+            rarity: cur.rarity,
             isLast: (cur.mode === 'c' && cur.idx >= Levels.CAMPAIGN_COUNT) || cur.mode === 'd',
           });
         const sol = cur.solution;
@@ -4456,10 +6679,14 @@
         for (const id of cur.celTimers) clearTimeout(id);
         cur.celTimers = [];
         ui.hideCongrats();
+        const clean = cur.blocked === 0;
         ui.showClear({
-          label: levelLabel(),
+          label: levelLabel() + ' · ' + I18n.t(cur.shapeNameKey || 'shapeCube'),
           taps: cur.taps,
-          clean: cur.blocked === 0,
+          clean,
+          quote: clean ? I18n.t('winCleanLine') : I18n.pickLine('winLines'),
+          evoText: evoSummary(cur),
+          rarity: cur.rarity,
           isLast: (cur.mode === 'c' && cur.idx >= Levels.CAMPAIGN_COUNT) || cur.mode === 'd',
         });
       }
@@ -4476,15 +6703,7 @@
       }
 
       function cellWorldLocal(cell, N) {
-        const s = 2 / N;
-        const p = [
-          -1 + (cell.c[0] + 0.5) * s,
-          -1 + (cell.c[1] + 0.5) * s,
-          -1 + (cell.c[2] + 0.5) * s,
-        ];
-        const ax = cell.n[0] !== 0 ? 0 : cell.n[1] !== 0 ? 1 : 2;
-        p[ax] = (cell.n[ax] > 0 ? 1 : -1) * (1 + R._lift(0));
-        return p;
+        return Geom.voxelFaceletCenter(cell, N, R._lift(0), cur ? cur.shape : null);
       }
 
       function boot() {
@@ -4506,6 +6725,7 @@
 
         ui = new UI({
           onPlay: () => start('c', Math.min(view.lv, Levels.CAMPAIGN_COUNT)),
+          onTimeAttack: () => startTimeAttack(),
           onLevel: (lv) => start('c', lv),
           onEndless: () => start('e', save.endlessBest + 1),
           onRandom: () => start('r', 1 + Math.floor(Math.random() * 2147483647)),
@@ -4516,8 +6736,8 @@
             else if (cur.mode === 'd') ui.showTitle(view);
             else start('e', save.endlessBest + 1);
           },
-          onReplay: () => start(cur.mode, cur.idx),
-          onMenu: () => { if (cur && cur.shellTimer) { clearTimeout(cur.shellTimer); cur.shellTimer = 0; } persist(); ui.showTitle(view); },
+          onReplay: () => (cur.mode === 't' ? startTimeAttack() : start(cur.mode, cur.idx)),
+          onMenu: () => { cancelTaTimers(); taRun = null; if (cur && cur.shellTimer) { clearTimeout(cur.shellTimer); cur.shellTimer = 0; } ui.clearAlerts(); persist(); ui.showTitle(view); },
           onUndo,
           onHint,
           getStats: () => save,
@@ -4584,6 +6804,12 @@
             save.lang = I18n.getLang();
             persist();
             ui.applyLang();
+            if (cur) {
+              $('chipLevel').textContent = levelLabel();
+              $('chipShape').textContent = I18n.t(cur.shapeNameKey || 'shapeCube');
+              const rarChip = $('chipRarity');
+              if (rarChip) rarChip.textContent = I18n.t(cur.rarityKey || 'rarCommon');
+            }
             if (!$('levels').classList.contains('hidden')) ui.showLevels();
             if (!$('stats').classList.contains('hidden')) ui.showStats();
             if (!$('settingsScreen').classList.contains('hidden')) ui.renderThemeGrid();
@@ -4650,11 +6876,39 @@
           const rawDt = Math.max(0, (now - lastTime) / 1000);
           const dt = Math.min(rawDt, 0.05);
           lastTime = now;
-          if (cur && !cur.done && document.body.dataset.state === 'playing' && !document.hidden) {
-            save.timePlayedMs += Math.min(rawDt, 0.25) * 1000;
-            if (now - lastPersistAt > 5000) {
-              lastPersistAt = now;
-              persist();
+          if (document.body.dataset.state === 'playing' && !document.hidden) {
+            if (cur && !cur.done) {
+              save.timePlayedMs += Math.min(rawDt, 0.25) * 1000;
+              if (now - lastPersistAt > 5000) {
+                lastPersistAt = now;
+                persist();
+              }
+            }
+            // Shared strict 3:00 Time Attack timer (never pauses or resets between shapes!)
+            if (taRun && taRun.active && !taRun.ended) {
+              taRun.timeLeft = Math.max(0, taRun.timeLeft - Math.min(rawDt, 0.25));
+              if (cur) cur.timeLeft = taRun.timeLeft;
+              const sec = Math.ceil(taRun.timeLeft);
+              if (sec !== taRun.lastTickSec) {
+                taRun.lastTickSec = sec;
+                ui.setTimer(sec);
+                if (sec <= 10 && sec > 0) AudioSFX.tick();
+              }
+              if (taRun.timeLeft <= 0) {
+                finishTimeAttack();
+              }
+            } else if (cur && !cur.done && cur.timeLimit > 0 && !cur.busy && !cur.failed) {
+              // Normal Levels 3+ countdown timer
+              cur.timeLeft = Math.max(0, cur.timeLeft - Math.min(rawDt, 0.25));
+              const sec = Math.ceil(cur.timeLeft);
+              if (sec !== cur.lastTickSec) {
+                cur.lastTickSec = sec;
+                ui.setTimer(sec);
+                if (sec <= 10 && sec > 0) AudioSFX.tick();
+              }
+              if (cur.timeLeft <= 0) {
+                triggerGameOver('time');
+              }
             }
           }
           IN.update(dt, now);
