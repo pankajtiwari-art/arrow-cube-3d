@@ -3,6 +3,7 @@
 A minimalist 3D ink-on-paper puzzle game where you peel folded ribbon strips off a cube one pull at a time.
 
 **Created by Pankaj Tiwari**
+https://pankajtiwari-art.github.io/arrow-cube-3d/
 
 ---
 
