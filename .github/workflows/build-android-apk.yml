@@ -1,0 +1,252 @@
+name: Build Signed Android APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    name: Build Signed Release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components & accept licenses
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Compute auto-incrementing version
+        id: ver
+        run: |
+          VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))
+          VERSION_NAME="1.0.${GITHUB_RUN_NUMBER}"
+          echo "code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
+          echo "name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "Version: ${VERSION_NAME} (versionCode ${VERSION_CODE})"
+
+      - name: Install web dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Build production web bundle (dist/)
+        run: npm run build
+
+      - name: Bundle Three.js locally for offline APK
+        run: |
+          mkdir -p dist/vendor
+          if curl -sfL "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js" -o dist/vendor/three.module.min.js; then
+            NEEDS_CORE=0
+            if grep -q "three.core.min.js" dist/vendor/three.module.min.js; then
+              NEEDS_CORE=1
+              curl -sfL "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.min.js" -o dist/vendor/three.core.min.js || NEEDS_CORE=2
+            fi
+            if [ "$NEEDS_CORE" != "2" ]; then
+              node -e '
+                const fs = require("fs");
+                const path = require("path");
+                const cdn = "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js";
+                const replaceIn = (file) => {
+                  const s = fs.readFileSync(file, "utf8");
+                  if (s.includes(cdn)) {
+                    fs.writeFileSync(file, s.split(cdn).join("/vendor/three.module.min.js"));
+                    console.log("Rewrote Three.js import in", file);
+                  }
+                };
+                if (fs.existsSync("dist/index.html")) replaceIn("dist/index.html");
+                if (fs.existsSync("dist/assets")) {
+                  for (const f of fs.readdirSync("dist/assets")) {
+                    if (f.endsWith(".js")) replaceIn(path.join("dist/assets", f));
+                  }
+                }
+              '
+            else
+              echo "Warning: three.core.min.js download failed; keeping CDN import."
+              rm -rf dist/vendor
+            fi
+          else
+            echo "Warning: three.module.min.js download failed; keeping CDN import."
+            rm -rf dist/vendor
+          fi
+
+      - name: Install Capacitor 6 for Android packaging
+        run: npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 --legacy-peer-deps
+
+      - name: Generate and sync Android project
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Apply Arrow Cube app launcher icons
+        run: |
+          if [ -s public/pwa-512x512.png ] && command -v convert >/dev/null 2>&1; then
+            RES="android/app/src/main/res"
+            for spec in "mipmap-mdpi:48:108" "mipmap-hdpi:72:162" "mipmap-xhdpi:96:216" "mipmap-xxhdpi:144:324" "mipmap-xxxhdpi:192:432"; do
+              IFS=: read -r folder size fg <<< "$spec"
+              mkdir -p "$RES/$folder"
+              convert public/pwa-512x512.png -resize "${size}x${size}" "$RES/$folder/ic_launcher.png" || true
+              convert public/pwa-512x512.png -resize "${size}x${size}" "$RES/$folder/ic_launcher_round.png" || true
+              convert -size "${fg}x${fg}" xc:"#cbe0f1" \( public/pwa-512x512.png -resize "$((fg * 66 / 100))x$((fg * 66 / 100))" \) -gravity center -composite "$RES/$folder/ic_launcher_foreground.png" || true
+            done
+          fi
+
+      - name: Check Release Keystore secrets
+        id: signcheck
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+            printf '%s' "$KS_B64" | tr -d '\r\n ' | base64 -d > android/app/release.jks
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "Release keystore decoded successfully."
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Release keystore secrets missing — building temporary unsigned Debug APK. Add the 4 ANDROID_* secrets to enable signed in-place updates & GitHub Releases."
+            {
+              echo "### Signed Release APK Setup Needed"
+              echo "Add these 4 repository secrets in **Settings → Secrets and variables → Actions**:"
+              echo "- \`ANDROID_KEYSTORE_BASE64\`"
+              echo "- \`ANDROID_KEYSTORE_PASSWORD\`"
+              echo "- \`ANDROID_KEY_ALIAS\`"
+              echo "- \`ANDROID_KEY_PASSWORD\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Patch Gradle versionCode, versionName & release signing
+        env:
+          VER_CODE: ${{ steps.ver.outputs.code }}
+          VER_NAME: ${{ steps.ver.outputs.name }}
+          IS_SIGNED: ${{ steps.signcheck.outputs.signed }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const file = "android/app/build.gradle";
+            let g = fs.readFileSync(file, "utf8");
+            const code = process.env.VER_CODE;
+            const name = process.env.VER_NAME;
+            if (/versionCode\s+\d+/.test(g)) {
+              g = g.replace(/versionCode\s+\d+/, `versionCode ${code}`);
+            } else {
+              throw new Error("versionCode not found in android/app/build.gradle");
+            }
+            if (/versionName\s+"[^"]*"/.test(g)) {
+              g = g.replace(/versionName\s+"[^"]*"/, `versionName "${name}"`);
+            } else {
+              throw new Error("versionName not found in android/app/build.gradle");
+            }
+            if (process.env.IS_SIGNED === "true" && !g.includes("signingConfigs")) {
+              if (!/^\s*buildTypes\s*\{/m.test(g)) {
+                throw new Error("buildTypes block not found in android/app/build.gradle");
+              }
+              if (!/(^\s*release\s*\{)/m.test(g)) {
+                throw new Error("release block not found in android/app/build.gradle");
+              }
+              // Patch buildTypes.release FIRST before inserting signingConfigs.release!
+              g = g.replace(/(^\s*release\s*\{)/m, "$1\n            signingConfig signingConfigs.release");
+              const signingBlock = [
+                "    signingConfigs {",
+                "        release {",
+                "            storeFile file(\"release.jks\")",
+                "            storePassword System.getenv(\"ANDROID_KEYSTORE_PASSWORD\")",
+                "            keyAlias System.getenv(\"ANDROID_KEY_ALIAS\")",
+                "            keyPassword System.getenv(\"ANDROID_KEY_PASSWORD\")",
+                "        }",
+                "    }",
+                "    buildTypes {",
+              ].join("\n");
+              g = g.replace(/^\s*buildTypes\s*\{/m, signingBlock);
+            }
+            fs.writeFileSync(file, g);
+            console.log("Patched", file, "-> version", name, "(" + code + ")", "signed=" + process.env.IS_SIGNED);
+          '
+
+      - name: Build Signed Release APK
+        if: steps.signcheck.outputs.signed == 'true'
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+          cd ..
+          APK_VER="ArrowCube-${{ steps.ver.outputs.tag }}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$APK_VER"
+          cp android/app/build/outputs/apk/release/app-release.apk "ArrowCube-latest.apk"
+          rm -f android/app/release.jks
+          ls -lh "$APK_VER" "ArrowCube-latest.apk"
+
+      - name: Build Temporary Debug APK (if secrets not added yet)
+        if: steps.signcheck.outputs.signed != 'true'
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+          cd ..
+          cp android/app/build/outputs/apk/debug/app-debug.apk "ArrowCube-debug-setup.apk"
+          ls -lh "ArrowCube-debug-setup.apk"
+
+      - name: Upload Signed APK Artifact
+        if: steps.signcheck.outputs.signed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArrowCube-${{ steps.ver.outputs.tag }}-APK
+          path: ArrowCube-${{ steps.ver.outputs.tag }}.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Debug Setup APK Artifact
+        if: steps.signcheck.outputs.signed != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArrowCube-Debug-Setup-APK
+          path: ArrowCube-debug-setup.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish Signed APK to GitHub Releases
+        if: steps.signcheck.outputs.signed == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: Arrow Cube ${{ steps.ver.outputs.tag }}
+          make_latest: 'true'
+          body: |
+            Signed offline Android Release APK for **Arrow Cube** (`${{ steps.ver.outputs.tag }}`, versionCode `${{ steps.ver.outputs.code }}`).
+
+            - Install over your previous signed Arrow Cube APK to **update in-place without losing saved progress**.
+            - Fully offline-ready (Three.js r180 bundled inside the APK).
+          files: |
+            ArrowCube-${{ steps.ver.outputs.tag }}.apk
+            ArrowCube-latest.apk

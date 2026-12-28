@@ -1,0 +1,12 @@
+{
+  "appId": "com.pankajtiwari.arrowcube",
+  "appName": "Arrow Cube",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#cbe0f1",
+    "allowMixedContent": false
+  }
+}
