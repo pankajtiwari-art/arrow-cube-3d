@@ -4,6 +4,8 @@ A tactile 3D ink-on-paper puzzle game where you peel folded ribbon strips off sc
 
 **Created by Pankaj Tiwari** · Instagram: **`@pankaj_tiwari.0`**
 
+https://pankajtiwari-art.github.io/arrow-cube-3d/
+
 ---
 
 ## Features
