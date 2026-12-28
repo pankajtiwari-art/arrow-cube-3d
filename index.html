@@ -531,13 +531,19 @@
         50% { transform: scale(1.06); box-shadow: 0 2px 0 rgba(21, 21, 21, 0.55), 0 0 0 6px rgba(225, 149, 61, 0); }
       }
       .chip.lives {
-        display: inline-flex; align-items: center; gap: 4px;
-        padding: 6px 11px;
-        font-size: 16px; line-height: 1; letter-spacing: 0.04em;
+        display: inline-flex; align-items: center; gap: 3px;
+        padding: 5px 9px;
+        font-size: 14.5px; line-height: 1; letter-spacing: 0.02em;
       }
-      .chip.lives .heart { display: inline-block; color: #c93b2b; transition: transform 0.2s, opacity 0.2s; }
-      .chip.lives .heart.lost { color: #9aa8b4; opacity: 0.42; transform: scale(0.82); }
+      .chip.lives .heart { display: inline-block; color: #c93b2b; transition: transform 0.25s ease, opacity 0.25s ease; }
+      .chip.lives .heart.lost { color: #9aa8b4; opacity: 0.38; transform: scale(0.78); }
+      .chip.lives .heart.gained { animation: heartGain 0.65s cubic-bezier(0.22, 1.5, 0.36, 1); }
       .chip.lives.shake { animation: hudShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+      @keyframes heartGain {
+        0% { transform: scale(0.7); }
+        45% { transform: scale(1.45); color: #ff2e4d; }
+        100% { transform: scale(1); }
+      }
       .chip.shape {
         font-size: 10.5px; letter-spacing: 0.09em; text-transform: uppercase;
         color: #48535c; padding: 5px 10px; background: rgba(248, 245, 238, 0.78);
@@ -547,19 +553,38 @@
         padding: 5px 9px; border-width: 2px;
       }
       .chip.rarity.common { background: #eef3f7; color: #52606d; border-color: #6c7c89; }
-      .chip.rarity.uncommon { background: #e3f4f1; color: #1f5c57; border-color: #2f6f6a; }
       .chip.rarity.rare {
-        background: #fff0db; color: #9c4a08; border-color: #c96a12;
-        box-shadow: 0 2px 0 rgba(156, 74, 8, 0.55);
+        background: #e3f4f1; color: #165e56; border-color: #1f8a7d;
+        box-shadow: 0 2px 0 rgba(22, 94, 86, 0.45);
       }
-      .chip.rarity.epic {
-        background: #ffe3e0; color: #a12018; border-color: #c0392b;
-        box-shadow: 0 2px 0 rgba(161, 32, 24, 0.65);
+      .chip.rarity.hard {
+        background: #e8ecff; color: #2b3a8c; border-color: #4658c2;
+        box-shadow: 0 2px 0 rgba(43, 58, 140, 0.52);
+      }
+      .chip.rarity.legendary {
+        background: linear-gradient(135deg, #fff5d6 0%, #ffd26a 100%);
+        color: #7c3500; border-color: #c96a12;
+        box-shadow: 0 2px 0 rgba(124, 53, 0, 0.72), 0 0 10px rgba(255, 193, 7, 0.45);
       }
       .chip.rarity.mythic {
-        background: #151515; color: #ffd166; border-color: #ffd166;
-        box-shadow: 0 2px 0 rgba(21, 21, 21, 0.85), 0 0 12px rgba(255, 209, 102, 0.45);
+        background: #151515; color: #ff5b52; border-color: #ff5b52;
+        box-shadow: 0 2px 0 rgba(21, 21, 21, 0.9), 0 0 14px rgba(255, 69, 58, 0.55);
       }
+      .chip.timer.bomb {
+        background: #1d1a1c; color: #ff6b61; border-color: #ff5b52;
+        box-shadow: 0 2px 0 rgba(21, 21, 21, 0.85), 0 0 10px rgba(255, 69, 58, 0.35);
+      }
+      .chip.timer.bomb.frozen {
+        background: #e6fbff; color: #0b6e82; border-color: #15b2d3;
+        box-shadow: 0 2px 0 rgba(11, 110, 130, 0.65), 0 0 12px rgba(21, 178, 211, 0.55);
+        animation: none;
+      }
+      .chip.timer.bomb.defused {
+        background: #e7f9ef; color: #0a7a42; border-color: #16a34a;
+        box-shadow: 0 2px 0 rgba(10, 122, 66, 0.65), 0 0 12px rgba(34, 197, 94, 0.45);
+        animation: none;
+      }
+      .chip.timer.bomb.penalty { animation: hudShake 0.3s ease; }
       .chip.evo {
         font-size: 10px; font-weight: 800; letter-spacing: 0.05em;
         padding: 5px 8px; background: rgba(248, 245, 238, 0.86); color: #2b343c;
@@ -570,11 +595,25 @@
         color: #54606a; background: rgba(227, 236, 243, 0.65);
         border: 1.5px solid #9aa8b4; border-radius: 999px; padding: 3px 11px;
       }
-      .cardevo.rare { color: #9c4a08; border-color: #c96a12; background: #fff0db; }
-      .cardevo.epic { color: #a12018; border-color: #c0392b; background: #ffe3e0; }
-      .cardevo.mythic { color: #ffd166; border-color: #151515; background: #151515; }
+      .cardevo.rare { color: #165e56; border-color: #1f8a7d; background: #e3f4f1; }
+      .cardevo.hard { color: #2b3a8c; border-color: #4658c2; background: #e8ecff; }
+      .cardevo.legendary { color: #7c3500; border-color: #c96a12; background: linear-gradient(135deg, #fff5d6 0%, #ffd26a 100%); }
+      .cardevo.mythic { color: #ff6b61; border-color: #151515; background: #151515; }
+      .card-endless-meta {
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%;
+      }
+      .endless-pill {
+        display: inline-flex; align-items: center; gap: 4px;
+        font-size: 11px; font-weight: 900; letter-spacing: 0.05em;
+        padding: 4px 11px; border-radius: 999px;
+        border: 2px solid #151515; background: #fff6e0; color: #5c3200;
+        box-shadow: 0 2px 0 rgba(21, 21, 21, 0.55);
+      }
+      .endless-pill.hearts { background: #ffe7e4; color: #9c1f16; }
+      .endless-pill.bonus { background: #dcfce7; color: #166534; }
+      .endless-pill.newbest { background: #151515; color: #ffd166; border-color: #ffd166; }
       @media (max-width: 440px) {
-        .chip.lives { padding: 5px 8px; font-size: 13.5px; gap: 3px; }
+        .chip.lives { padding: 4px 7px; font-size: 12px; gap: 2px; }
         .chip.shape, .chip.rarity, .chip.evo { font-size: 9.5px; padding: 3px 7px; }
       }
 
@@ -606,78 +645,195 @@
         90% { transform: translateX(-2px); }
       }
 
-      /* ---------- non-intrusive top notification banner ---------- */
-      #topBanner {
-        position: fixed;
-        top: calc(12px + env(safe-area-inset-top));
-        left: 50%;
-        z-index: 25;
-        pointer-events: none;
-        max-width: min(440px, calc(100vw - 24px));
-        padding: 10px 18px;
-        background: #f6fafd;
-        color: #151515;
-        border: 2.5px solid #151515;
-        border-left: 7px solid var(--accent);
-        border-radius: 13px;
-        box-shadow: 0 4px 0 rgba(21, 21, 21, 0.85), 0 8px 20px rgba(21, 21, 21, 0.16);
-        font-size: 14px;
-        font-weight: 800;
-        line-height: 1.25;
-        text-align: center;
-        letter-spacing: 0.02em;
-        opacity: 0;
-        transform: translate(-50%, -140%);
-        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      /* ---------- rarity & layer badges for IMPOSSIBLE ---------- */
+      .chip.rarity.impossible {
+        background: linear-gradient(135deg, #1b060a 0%, #5c0c1b 55%, #b91c1c 100%);
+        color: #ffe08a; border-color: #f59e0b;
+        box-shadow: 0 2px 0 #090204, 0 0 12px rgba(220, 38, 38, 0.55);
       }
-      #topBanner.show {
-        opacity: 1;
-        transform: translate(-50%, 0);
+      .chip.layer {
+        background: #151515; color: #f6efe2; border-color: #151515;
+        font-size: 10px; font-weight: 900; letter-spacing: 0.06em; padding: 5px 8px;
       }
-      #topBanner.mistake {
-        border-left-color: #c93b2b;
-        background: #fff7f4;
+      .cardevo.impossible {
+        background: linear-gradient(135deg, #1b060a 0%, #7f1d1d 100%);
+        color: #fde68a; border-color: #f59e0b;
       }
-      #topBanner.combo {
-        border-left-color: var(--accent);
-        background: linear-gradient(135deg, #fff9ec 0%, #ffebc4 100%);
+      #btnImpossible {
+        background: linear-gradient(135deg, #1a070b 0%, #520c18 55%, #991b1b 100%);
+        color: #ffefc2;
+        border: 2.5px solid #f59e0b;
+        box-shadow: 0 4px 0 #150406, 0 0 16px rgba(220, 38, 38, 0.35);
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 10px 14px; text-align: left; gap: 10px;
       }
-      #topBanner.rare {
-        border-left-color: #c96a12;
-        background: linear-gradient(135deg, #fff7ea 0%, #ffe2b3 100%);
-      }
-      #topBanner.epic {
-        border-left-color: #c0392b;
-        background: linear-gradient(135deg, #fff2ef 0%, #ffd5cd 100%);
-      }
-      #topBanner.mythic {
-        background: #151515;
-        color: #ffd166;
-        border-color: #ffd166;
-        border-left: 7px solid #ffd166;
-      }
-      #topBanner.bump {
-        animation: bannerBump 0.22s ease;
-      }
-      @keyframes bannerBump {
-        0% { transform: translate(-50%, 0) scale(1); }
-        45% { transform: translate(-50%, 0) scale(1.045); }
-        100% { transform: translate(-50%, 0) scale(1); }
+      #btnImpossible:hover { filter: brightness(1.09); }
+      #btnImpossible:active { transform: translateY(2px); box-shadow: 0 2px 0 #150406; }
+      #impBtnWrap { display: flex; flex-direction: column; gap: 1px; }
+      #impBtnTitle { font-size: 14px; font-weight: 900; letter-spacing: 0.06em; color: #ffe08a; }
+      .imp-sub { font-size: 10.5px; font-weight: 700; opacity: 0.88; color: #fecaca; letter-spacing: 0.02em; }
+      .imp-pill {
+        font-size: 10px; font-weight: 900; letter-spacing: 0.08em;
+        background: #dc2626; color: #fff; border: 1.5px solid #fde68a;
+        border-radius: 999px; padding: 3px 8px; white-space: nowrap;
       }
 
-      body[data-state="playing"] #topBanner {
-        top: calc(92px + env(safe-area-inset-top));
+      /* ---------- subtle vertical pan controls ---------- */
+      #panCtrls {
+        position: fixed;
+        right: calc(10px + env(safe-area-inset-right));
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        z-index: 14;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        pointer-events: auto;
       }
-      #topBanner.hype {
+      .pan-btn {
+        width: 36px; height: 34px;
+        border-radius: 10px;
+        border: 2px solid #151515;
+        background: rgba(248, 244, 236, 0.9);
+        color: #151515;
+        font-size: 13px; font-weight: 900;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 2px 0 rgba(21, 21, 21, 0.78);
+        cursor: pointer; padding: 0;
+        transition: transform 0.1s ease, background 0.15s ease;
+      }
+      .pan-btn:hover { background: #fff; }
+      .pan-btn:active { transform: translateY(2px); box-shadow: 0 0 0 #151515; }
+      .pan-btn.center { height: 28px; font-size: 11px; opacity: 0.88; }
+
+      /* ---------- non-intrusive top-left chat-message pop stack ---------- */
+      #topBanner {
+        position: fixed;
+        top: calc(10px + env(safe-area-inset-top));
+        left: calc(10px + env(safe-area-inset-left));
+        z-index: 25;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 7px;
+        max-width: min(268px, calc(100vw - 24px));
+      }
+      body[data-state="playing"] #topBanner {
+        top: calc(88px + env(safe-area-inset-top));
+      }
+      .chat-msg {
+        position: relative;
+        max-width: 100%;
+        padding: 7px 11px 7px 10px;
+        background: rgba(250, 252, 255, 0.97);
+        color: #151515;
+        border: 2px solid #151515;
+        border-radius: 14px 14px 14px 4px;
+        box-shadow: 0 3px 0 rgba(21, 21, 21, 0.78), 0 6px 14px rgba(21, 21, 21, 0.14);
+        font-size: 11.5px;
+        font-weight: 800;
+        line-height: 1.26;
+        text-align: left;
+        letter-spacing: 0.012em;
+        opacity: 0;
+        transform: translate(-10px, 14px) scale(0.9);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .chat-msg::before {
+        content: "";
+        position: absolute;
+        left: -6px; bottom: 5px;
+        width: 9px; height: 9px;
+        background: inherit;
+        border-left: 2px solid inherit;
+        border-bottom: 2px solid inherit;
+        transform: rotate(45deg);
+        border-bottom-left-radius: 2px;
+      }
+      .chat-msg .chat-tag {
+        font-size: 8.5px;
+        font-weight: 900;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        opacity: 0.72;
+        display: flex; align-items: center; gap: 4px;
+      }
+      .chat-msg.show {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+      }
+      .chat-msg.fading-out {
+        opacity: 0;
+        transform: translate(-6px, -6px) scale(0.94);
+        transition: opacity 0.16s ease, transform 0.16s ease;
+      }
+      .chat-msg.fly-out {
+        opacity: 0;
+        transform: translateY(-48px) scale(0.88);
+        transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+      }
+      .chat-msg.mistake {
+        border-color: #9e2a1e;
+        background: #fff6f3;
+        color: #57120a;
+      }
+      .chat-msg.combo {
+        border-color: #b76f14;
+        background: linear-gradient(135deg, #fff9ec 0%, #ffebc4 100%);
+        color: #4d2800;
+      }
+      .chat-msg.rare {
+        border-color: #156e64;
+        background: linear-gradient(135deg, #f0fffc 0%, #c9f2ea 100%);
+        color: #0e443d;
+      }
+      .chat-msg.hard {
+        border-color: #3a4cb0;
+        background: linear-gradient(135deg, #f2f4ff 0%, #d4dcff 100%);
+        color: #1b2559;
+      }
+      .chat-msg.legendary {
+        border-color: #b45309;
+        background: linear-gradient(135deg, #fff8e2 0%, #ffdb80 100%);
+        color: #5e2700;
+      }
+      .chat-msg.mythic {
+        background: #151515;
+        color: #ff796f;
+        border-color: #ff5b52;
+      }
+      .chat-msg.impossible {
+        background: linear-gradient(135deg, #1b060a 0%, #5c0c1b 100%);
+        color: #ffe08a;
+        border-color: #f59e0b;
+        box-shadow: 0 3px 0 #090204, 0 0 14px rgba(220, 38, 38, 0.45);
+      }
+      .chat-msg.freeze {
+        background: linear-gradient(135deg, #e8fbff 0%, #b5f0ff 100%);
+        border-color: #0b6e82;
+        color: #084a59;
+      }
+      .chat-msg.penalty {
+        background: linear-gradient(135deg, #fff0ee 0%, #ffc7c2 100%);
+        border-color: #a12018;
+        color: #7c140e;
+      }
+      .chat-msg.bonus {
+        border-color: #15803d;
+        background: linear-gradient(135deg, #ecfff4 0%, #c8f7de 100%);
+        color: #11472f;
+      }
+      .chat-msg.hype {
         border-color: #151515;
-        border-left: 7px solid #1e9e68;
         background: linear-gradient(135deg, #fffdf0 0%, #ffe699 55%, #b8f5d6 100%);
         color: #151515;
-        box-shadow: 0 5px 0 rgba(21, 21, 21, 0.85), 0 0 22px rgba(243, 175, 80, 0.45);
       }
-      #topBanner.nudge {
-        border-left-color: #2f6f6a;
-        background: #eefaf8;
+      .chat-msg.nudge {
+        border-color: #2f6f6a;
+        background: rgba(238, 250, 248, 0.97);
         color: #193c3a;
       }
 
@@ -705,11 +861,105 @@
       .ta-stat-box.accent { background: #fff4d6; }
       .ta-stat-val { font-size: 22px; font-weight: 900; color: #151515; line-height: 1.05; font-variant-numeric: tabular-nums; }
       .ta-stat-lbl { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #54606a; }
+
+      /* ---------- minor #3: tactile paper grain + floating dust ---------- */
+      #paperGrain {
+        position: fixed; inset: 0; z-index: 2; pointer-events: none;
+        opacity: 0.28;
+        background-image:
+          radial-gradient(rgba(21, 21, 21, 0.14) 0.7px, transparent 0.7px),
+          radial-gradient(rgba(255, 255, 255, 0.45) 0.8px, transparent 0.8px);
+        background-size: 26px 26px, 38px 38px;
+        background-position: 0 0, 13px 17px;
+      }
+      .dust-speck {
+        position: fixed; width: 4px; height: 4px; border-radius: 50%;
+        background: rgba(255, 252, 240, 0.55); border: 1px solid rgba(21, 21, 21, 0.14);
+        pointer-events: none; z-index: 3;
+        animation: dustDrift 16s linear infinite;
+      }
+      @keyframes dustDrift {
+        0% { transform: translateY(108vh) translateX(0) rotate(0deg); opacity: 0; }
+        12% { opacity: 0.55; }
+        85% { opacity: 0.4; }
+        100% { transform: translateY(-10vh) translateX(28px) rotate(180deg); opacity: 0; }
+      }
+
+      /* ---------- minor #1: paper confetti & ink splatter canvas ---------- */
+      #fxCanvas {
+        position: fixed; inset: 0; width: 100%; height: 100%;
+        z-index: 12; pointer-events: none;
+      }
+
+      /* ---------- minor #37 & major #4: player title, coins & missions ---------- */
+      .title-meta-row {
+        display: flex; align-items: center; justify-content: center;
+        gap: 8px; flex-wrap: wrap;
+      }
+      .rank-pill {
+        display: inline-flex; align-items: center; gap: 5px;
+        background: rgba(248, 245, 238, 0.92); border: 2px solid #151515;
+        border-radius: 999px; padding: 4px 12px;
+        font-size: 11px; font-weight: 900; letter-spacing: 0.08em;
+        text-transform: uppercase; color: #1f2830;
+        box-shadow: 0 2px 0 rgba(21, 21, 21, 0.5);
+      }
+      .rank-bar {
+        width: 100%; height: 6px; border-radius: 999px;
+        background: rgba(21, 21, 21, 0.14); overflow: hidden;
+      }
+      .rank-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.25s; }
+      .rank-card {
+        background: linear-gradient(135deg, #fff9ea 0%, #ffe6b8 100%);
+        border: 2.5px solid #151515; border-radius: 14px;
+        padding: 11px 14px; display: flex; flex-direction: column; gap: 5px;
+        box-shadow: 0 3px 0 rgba(21, 21, 21, 0.6); margin-bottom: 10px;
+      }
+      .rank-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      .rank-card-title { font-size: 15px; font-weight: 900; color: #151515; letter-spacing: 0.04em; }
+      .rank-card-next { font-size: 11px; font-weight: 700; color: #5c3e12; }
+
+      /* ---------- unique #1: origami morph ring flash ---------- */
+      #morphFlash {
+        position: fixed; inset: 0; z-index: 6; pointer-events: none;
+        border: 0 solid rgba(255, 209, 102, 0.85);
+        opacity: 0;
+      }
+      #morphFlash.active {
+        animation: morphPulse 0.65s ease-out forwards;
+      }
+      @keyframes morphPulse {
+        0% { opacity: 0.9; box-shadow: inset 0 0 65px rgba(255, 209, 102, 0.72); }
+        100% { opacity: 0; box-shadow: inset 0 0 0 rgba(255, 209, 102, 0); }
+      }
+      #morphFlash.bomb {
+        animation: bombBlast 0.75s ease-out forwards;
+      }
+      @keyframes bombBlast {
+        0% { opacity: 0.96; background: rgba(255, 70, 50, 0.48); box-shadow: inset 0 0 110px rgba(255, 50, 30, 0.95); }
+        100% { opacity: 0; background: rgba(255, 70, 50, 0); box-shadow: inset 0 0 0 rgba(255, 50, 30, 0); }
+      }
+      #freezeBorder {
+        position: fixed; inset: 0; z-index: 6; pointer-events: none;
+        box-shadow: inset 0 0 55px rgba(34, 211, 238, 0.72);
+        border: 4px solid rgba(21, 178, 211, 0.8);
+        opacity: 0; transition: opacity 0.2s ease;
+      }
+      #freezeBorder.active { opacity: 1; }
     </style>
   </head>
   <body data-state="title">
     <div id="app">
+      <div id="paperGrain" aria-hidden="true"></div>
+      <span class="dust-speck" style="left:12%;animation-delay:0s;animation-duration:17s" aria-hidden="true"></span>
+      <span class="dust-speck" style="left:31%;animation-delay:3.2s;animation-duration:19s" aria-hidden="true"></span>
+      <span class="dust-speck" style="left:54%;animation-delay:6.5s;animation-duration:15s" aria-hidden="true"></span>
+      <span class="dust-speck" style="left:76%;animation-delay:2.1s;animation-duration:21s" aria-hidden="true"></span>
+      <span class="dust-speck" style="left:89%;animation-delay:8.4s;animation-duration:18s" aria-hidden="true"></span>
       <canvas id="gl" aria-label="Arrow Cube 3D puzzle board"></canvas>
+      <canvas id="fxCanvas" aria-hidden="true"></canvas>
+      <div id="morphFlash" aria-hidden="true"></div>
+      <div id="freezeBorder" aria-hidden="true"></div>
 
       <!-- Title Screen -->
       <div id="title" class="screen">
@@ -744,6 +994,9 @@
             <span id="streakLabel" class="streak-lbl">DAY STREAK</span>
           </div>
         </div>
+        <div class="title-meta-row">
+          <div id="titleRank" class="rank-pill">PAPER NOVICE</div>
+        </div>
         <div class="menu">
           <button id="btnPlay" class="big" data-start="true">PLAY</button>
           <button id="btnTimeAttack" class="arcade">
@@ -752,6 +1005,13 @@
               <span id="taBtnSub" class="ta-sub">3-minute shape blitz</span>
             </span>
             <span class="ta-pill">3:00</span>
+          </button>
+          <button id="btnImpossible">
+            <span id="impBtnWrap">
+              <span id="impBtnTitle">&#9760; IMPOSSIBLE</span>
+              <span id="impBtnSub" class="imp-sub">2–3 layers · Bomb · Tiny swarm</span>
+            </span>
+            <span class="imp-pill">BOSS</span>
           </button>
           <button id="btnLevels">LEVELS</button>
           <button id="btnEndless" disabled>Endless unlocks at level 13</button>
@@ -815,6 +1075,13 @@
           <div id="achCount" class="chip small">0/10</div>
         </div>
         <div class="statsbody">
+          <div id="rankCard" class="rank-card">
+            <div class="rank-card-top">
+              <div id="rankCardTitle" class="rank-card-title">PAPER NOVICE</div>
+            </div>
+            <div class="rank-bar"><div id="rankCardFill" class="rank-fill" style="width:0%"></div></div>
+            <div id="rankCardNext" class="rank-card-next">Next: Fold Seeker</div>
+          </div>
           <div id="statsGrid" class="statsgrid"></div>
           <div class="seclabel">
             <span id="achSecTitle">ACHIEVEMENTS</span>
@@ -846,6 +1113,8 @@
                 <span class="heart" data-h="0">&#9829;</span>
                 <span class="heart" data-h="1">&#9829;</span>
                 <span class="heart" data-h="2">&#9829;</span>
+                <span class="heart" data-h="3">&#9829;</span>
+                <span class="heart" data-h="4">&#9829;</span>
               </div>
             </div>
             <div class="hudright">
@@ -857,6 +1126,7 @@
           <div class="hudrow2">
             <div id="chipShape" class="chip shape hidden">CUBE</div>
             <div id="chipRarity" class="chip rarity common hidden">COMMON</div>
+            <div id="chipLayer" class="chip layer hidden">L1/2</div>
             <div id="chipEvo" class="chip evo hidden">M1·m001</div>
             <div id="tapsN" class="chip small">0</div>
             <div id="chipTaCleared" class="chip ta-stat hidden">&#9733; 0</div>
@@ -864,6 +1134,11 @@
             <div id="chipTaMult" class="chip ta-mult hidden">x2</div>
           </div>
           <div id="progress"><div id="progressFill"></div></div>
+        </div>
+        <div id="panCtrls" aria-label="Move shape up or down">
+          <button id="btnPanUp" class="pan-btn" type="button" aria-label="Move shape up">&#9650;</button>
+          <button id="btnPanReset" class="pan-btn center" type="button" aria-label="Center shape">&#9673;</button>
+          <button id="btnPanDown" class="pan-btn" type="button" aria-label="Move shape down">&#9660;</button>
         </div>
         <div id="tutorial"></div>
         <div id="toast"></div>
@@ -881,6 +1156,7 @@
           <div id="clearEvo" class="cardevo">COMMON · M1/100 · m1/150</div>
           <h2 id="clearTitle">CUBE CLEARED</h2>
           <div id="stamp" class="stamp hidden">CLEAN PEEL</div>
+          <div id="clearEndlessMeta" class="card-endless-meta hidden"></div>
           <div id="clearQuote" class="cardquote"></div>
           <div id="clearTaps" class="cardtaps">0 taps</div>
           <div id="clearSub" class="cardsub"></div>
@@ -899,6 +1175,7 @@
           <div id="goLevel" class="cardlevel">LEVEL 3</div>
           <div id="goEvo" class="cardevo">RARE · M1/100 · m1/150</div>
           <h2 id="goTitle">TIME'S UP!</h2>
+          <div id="goEndlessMeta" class="card-endless-meta hidden"></div>
           <div id="goQuote" class="cardquote"></div>
           <div id="goProg" class="cardprog">0 / 0 peeled</div>
           <div class="cardbtns">
@@ -997,9 +1274,16 @@
           majorEvoBest: 0,
           minorEvoBest: 0,
           rareCleared: 0,
+          impossibleCleared: 0,
           taBestShapes: 0,
           taBestScore: 0,
           taRuns: 0,
+          coins: 0,
+          unlockedTrails: ['classic'],
+          selectedTrail: 'classic',
+          unlockedHats: ['paper'],
+          selectedHat: 'paper',
+          dailyMissions: null,
         };
 
         const ICONS = {
@@ -1093,6 +1377,9 @@
             if (typeof raw.dailyCleared !== 'number' || !Number.isFinite(raw.dailyCleared)) {
               out.dailyCleared = raw.dailyLast > 0 ? 1 : 0;
             }
+            if (typeof raw.impossibleCleared !== 'number' || !Number.isFinite(raw.impossibleCleared)) {
+              out.impossibleCleared = 0;
+            }
             out.bestStreak = Math.max(
               Number(raw.bestStreak) || 0,
               Number(raw.dailyStreak) || 0,
@@ -1118,8 +1405,95 @@
             out.taBestShapes = Math.max(0, Math.floor(Number(raw.taBestShapes) || 0));
             out.taBestScore = Math.max(0, Math.floor(Number(raw.taBestScore) || 0));
             out.taRuns = Math.max(0, Math.floor(Number(raw.taRuns) || 0));
+            out.coins = Math.max(0, Math.floor(Number(raw.coins) || 0));
+            out.unlockedTrails = Array.isArray(raw.unlockedTrails) && raw.unlockedTrails.length ? [...new Set(['classic', ...raw.unlockedTrails])] : ['classic'];
+            out.selectedTrail = out.unlockedTrails.includes(raw.selectedTrail) ? raw.selectedTrail : 'classic';
+            out.unlockedHats = Array.isArray(raw.unlockedHats) && raw.unlockedHats.length ? [...new Set(['paper', ...raw.unlockedHats])] : ['paper'];
+            out.selectedHat = out.unlockedHats.includes(raw.selectedHat) ? raw.selectedHat : 'paper';
+            out.dailyMissions = (raw.dailyMissions && typeof raw.dailyMissions === 'object') ? raw.dailyMissions : null;
           }
           return out;
+        }
+
+        const COSMETICS = {
+          trails: [
+            { id: 'classic', cost: 0, nameKey: 'trailClassic', colors: ['#151515', '#f3af50', '#e1953d', '#f6fafd'] },
+            { id: 'gold', cost: 90, nameKey: 'trailGold', colors: ['#ffd166', '#ffb703', '#fff3b0', '#7a4b00'] },
+            { id: 'sakura', cost: 120, nameKey: 'trailSakura', colors: ['#ff9ebb', '#ff5d8f', '#ffe5ec', '#590d22'] },
+            { id: 'arcade', cost: 160, nameKey: 'trailArcade', colors: ['#00bbf9', '#f15bb5', '#fee440', '#00f5d4'] },
+          ],
+          hats: [
+            { id: 'paper', cost: 0, nameKey: 'hatPaper', colors: ['#f6fafd', '#151515'] },
+            { id: 'crown', cost: 140, nameKey: 'hatCrown', colors: ['#ffd166', '#c96a12'] },
+            { id: 'ninja', cost: 180, nameKey: 'hatNinja', colors: ['#c0392b', '#151515'] },
+          ],
+        };
+
+        const RANKS = [
+          { score: 0, key: 'rank0' },
+          { score: 5, key: 'rank1' },
+          { score: 15, key: 'rank2' },
+          { score: 30, key: 'rank3' },
+          { score: 55, key: 'rank4' },
+          { score: 90, key: 'rank5' },
+          { score: 140, key: 'rank6' },
+        ];
+
+        function computeRank(s) {
+          const pts =
+            (s.cubesPeeled || 0) +
+            (s.rareCleared || 0) * 2 +
+            Math.max(0, (s.lv || 1) - 1) +
+            (s.taBestShapes || 0) * 2;
+          let idx = 0;
+          for (let i = 0; i < RANKS.length; i++) {
+            if (pts >= RANKS[i].score) idx = i;
+          }
+          const cur = RANKS[idx];
+          const next = RANKS[idx + 1] || null;
+          const pct = next
+            ? Math.min(100, Math.round(((pts - cur.score) / Math.max(1, next.score - cur.score)) * 100))
+            : 100;
+          return { idx, key: cur.key, nextKey: next ? next.key : null, pts, nextAt: next ? next.score : cur.score, pct };
+        }
+
+        function ensureDailyMissions(s, dayNum) {
+          if (s.dailyMissions && s.dailyMissions.day === dayNum && Array.isArray(s.dailyMissions.items) && s.dailyMissions.items.length === 3) {
+            return s.dailyMissions;
+          }
+          const roll = ((dayNum * 2654435761) >>> 0);
+          const m1Target = [25, 35, 45][roll % 3];
+          const m2Target = [2, 3, 4][(roll >>> 3) % 3];
+          const thirdTypes = [
+            { id: 'rare', target: 1, titleKey: 'mRare', reward: 85 },
+            { id: 'clean', target: 1, titleKey: 'mClean', reward: 80 },
+            { id: 'combo', target: 1, titleKey: 'mCombo', reward: 75 },
+          ];
+          const m3 = thirdTypes[(roll >>> 5) % 3];
+          s.dailyMissions = {
+            day: dayNum,
+            items: [
+              { id: 'strips', target: m1Target, progress: 0, reward: 45, done: false, titleKey: 'mStrips' },
+              { id: 'shapes', target: m2Target, progress: 0, reward: 65, done: false, titleKey: 'mShapes' },
+              { ...m3, progress: 0, done: false },
+            ],
+          };
+          return s.dailyMissions;
+        }
+
+        function bumpMission(s, dayNum, id, amt = 1) {
+          const dm = ensureDailyMissions(s, dayNum);
+          const completed = [];
+          for (const it of dm.items) {
+            if (it.id !== id || it.done) continue;
+            it.progress = Math.min(it.target, (it.progress || 0) + amt);
+            if (it.progress >= it.target) {
+              it.done = true;
+              s.coins = (s.coins || 0) + it.reward;
+              completed.push(it);
+            }
+          }
+          return completed;
         }
 
         function formatDuration(ms) {
@@ -1161,8 +1535,9 @@
         }
 
         return {
-          DEFAULT_SAVE, ICONS, ACHIEVEMENTS,
+          DEFAULT_SAVE, ICONS, ACHIEVEMENTS, COSMETICS, RANKS,
           normalizeSave, formatDuration, evaluateAchievements, syncNewAchievements,
+          computeRank, ensureDailyMissions, bumpMission,
         };
       })();
 
@@ -1337,41 +1712,160 @@
         const SHAPE_TYPES = [
           'cube',
           'staircase',
+          'pillar',
+          'archway',
+          'steps',
           'pyramid',
           'twins',
-          'hollow',
+          'hourglass',
+          'castle',
+          'cross3d',
           'plus',
           'abstract',
+          'diamond',
+          'spire',
+          'fortress',
           'citadel',
-          'arch',
           'helix',
+          'temple',
+          'crown',
+          'colosseum',
+          'hollow',
+          'arch',
+          'cage',
+          'lantern',
+          'donut',
+          'cubevault',
+          'ringtower',
+          // +30 NEW SHAPES (Total 57!)
+          'bench', 'sofa', 'pedestal', 'terrace',
+          'chalice', 'bridge', 'totem2', 'pyramid2',
+          'sphinx', 'anvil', 'zigtower', 'bastion',
+          'palace', 'monument', 'catacomb', 'pagoda2',
+          'atrium', 'frame3d', 'bunker', 'windowcube',
+          'leviathan', 'hypercube', 'cathedral', 'kraken', 'labyrinth',
+          'scorpion', 'obsidian', 'vortex', 'nexus', 'chaos',
         ];
 
         const SHAPE_NAME_KEYS = {
           cube: 'shapeCube',
           staircase: 'shapeStaircase',
+          pillar: 'shapePillar',
+          archway: 'shapeArchway',
+          steps: 'shapeSteps',
           pyramid: 'shapePyramid',
           twins: 'shapeTwins',
-          hollow: 'shapeHollow',
+          hourglass: 'shapeHourglass',
+          castle: 'shapeCastle',
+          cross3d: 'shapeCross3d',
           plus: 'shapePlus',
           abstract: 'shapeAbstract',
+          diamond: 'shapeDiamond',
+          spire: 'shapeSpire',
+          fortress: 'shapeFortress',
           citadel: 'shapeCitadel',
-          arch: 'shapeArch',
           helix: 'shapeHelix',
+          temple: 'shapeTemple',
+          crown: 'shapeCrown',
+          colosseum: 'shapeColosseum',
+          hollow: 'shapeHollow',
+          arch: 'shapeArch',
+          cage: 'shapeCage',
+          lantern: 'shapeLantern',
+          donut: 'shapeDonut',
+          cubevault: 'shapeCubevault',
+          ringtower: 'shapeRingtower',
+          bench: 'shapeBench',
+          sofa: 'shapeSofa',
+          pedestal: 'shapePedestal',
+          terrace: 'shapeTerrace',
+          chalice: 'shapeChalice',
+          bridge: 'shapeBridge',
+          totem2: 'shapeTotem2',
+          pyramid2: 'shapePyramid2',
+          sphinx: 'shapeSphinx',
+          anvil: 'shapeAnvil',
+          zigtower: 'shapeZigtower',
+          bastion: 'shapeBastion',
+          palace: 'shapePalace',
+          monument: 'shapeMonument',
+          catacomb: 'shapeCatacomb',
+          pagoda2: 'shapePagoda2',
+          atrium: 'shapeAtrium',
+          frame3d: 'shapeFrame3d',
+          bunker: 'shapeBunker',
+          windowcube: 'shapeWindowcube',
+          leviathan: 'shapeLeviathan',
+          hypercube: 'shapeHypercube',
+          cathedral: 'shapeCathedral',
+          kraken: 'shapeKraken',
+          labyrinth: 'shapeLabyrinth',
+          scorpion: 'shapeScorpion',
+          obsidian: 'shapeObsidian',
+          vortex: 'shapeVortex',
+          nexus: 'shapeNexus',
+          chaos: 'shapeChaos',
         };
 
-        // Rarity determines knot tightness, hidden arrowhead bias, serpent wrap & decoy traps
+        // 6 Rarity Tiers: Common (0), Rare (1), Hard (2), Legendary (3 - 2 Layers!), Mythic (4 - Hollow Bomb!), Impossible (5 - 2-3 Layers + Bomb + Ultra-Dense!)
         const SHAPE_RARITY = {
-          cube:      { id: 'common',   key: 'rarCommon',   rank: 0, mult: 1.0,  budgetCap: 3, hiddenBoost: 0.00 },
-          staircase: { id: 'common',   key: 'rarCommon',   rank: 0, mult: 1.2,  budgetCap: 3, hiddenBoost: 0.06 },
-          pyramid:   { id: 'uncommon', key: 'rarUncommon', rank: 1, mult: 2.0,  budgetCap: 2, hiddenBoost: 0.14 },
-          twins:     { id: 'uncommon', key: 'rarUncommon', rank: 1, mult: 2.5,  budgetCap: 2, hiddenBoost: 0.18 },
-          hollow:    { id: 'rare',     key: 'rarRare',     rank: 2, mult: 5.0,  budgetCap: 2, hiddenBoost: 0.24 },
-          plus:      { id: 'rare',     key: 'rarRare',     rank: 2, mult: 6.0,  budgetCap: 1, hiddenBoost: 0.28 },
-          abstract:  { id: 'epic',     key: 'rarEpic',     rank: 3, mult: 12.0, budgetCap: 1, hiddenBoost: 0.34 },
-          citadel:   { id: 'epic',     key: 'rarEpic',     rank: 3, mult: 15.0, budgetCap: 1, hiddenBoost: 0.38 },
-          arch:      { id: 'mythic',   key: 'rarMythic',   rank: 4, mult: 30.0, budgetCap: 1, hiddenBoost: 0.44 },
-          helix:     { id: 'mythic',   key: 'rarMythic',   rank: 4, mult: 35.0, budgetCap: 1, hiddenBoost: 0.46 },
+          cube:      { id: 'common',    key: 'rarCommon',    rank: 0, mult: 1.0,  budgetCap: 3, hiddenBoost: 0.00 },
+          staircase: { id: 'common',    key: 'rarCommon',    rank: 0, mult: 1.2,  budgetCap: 3, hiddenBoost: 0.05 },
+          pillar:    { id: 'common',    key: 'rarCommon',    rank: 0, mult: 1.3,  budgetCap: 3, hiddenBoost: 0.06 },
+          archway:   { id: 'common',    key: 'rarCommon',    rank: 0, mult: 1.4,  budgetCap: 3, hiddenBoost: 0.07 },
+          steps:     { id: 'common',    key: 'rarCommon',    rank: 0, mult: 1.5,  budgetCap: 3, hiddenBoost: 0.08 },
+          bench:     { id: 'common',    key: 'rarCommon',    rank: 0, mult: 1.5,  budgetCap: 3, hiddenBoost: 0.08 },
+          sofa:      { id: 'common',    key: 'rarCommon',    rank: 0, mult: 1.6,  budgetCap: 3, hiddenBoost: 0.08 },
+          pedestal:  { id: 'common',    key: 'rarCommon',    rank: 0, mult: 1.6,  budgetCap: 3, hiddenBoost: 0.09 },
+          terrace:   { id: 'common',    key: 'rarCommon',    rank: 0, mult: 1.7,  budgetCap: 3, hiddenBoost: 0.09 },
+          pyramid:   { id: 'rare',      key: 'rarRare',      rank: 1, mult: 2.2,  budgetCap: 2, hiddenBoost: 0.14 },
+          twins:     { id: 'rare',      key: 'rarRare',      rank: 1, mult: 2.5,  budgetCap: 2, hiddenBoost: 0.18 },
+          hourglass: { id: 'rare',      key: 'rarRare',      rank: 1, mult: 2.8,  budgetCap: 2, hiddenBoost: 0.20 },
+          castle:    { id: 'rare',      key: 'rarRare',      rank: 1, mult: 3.1,  budgetCap: 2, hiddenBoost: 0.21 },
+          cross3d:   { id: 'rare',      key: 'rarRare',      rank: 1, mult: 3.4,  budgetCap: 2, hiddenBoost: 0.22 },
+          chalice:   { id: 'rare',      key: 'rarRare',      rank: 1, mult: 3.5,  budgetCap: 2, hiddenBoost: 0.22 },
+          bridge:    { id: 'rare',      key: 'rarRare',      rank: 1, mult: 3.6,  budgetCap: 2, hiddenBoost: 0.23 },
+          totem2:    { id: 'rare',      key: 'rarRare',      rank: 1, mult: 3.7,  budgetCap: 2, hiddenBoost: 0.23 },
+          pyramid2:  { id: 'rare',      key: 'rarRare',      rank: 1, mult: 3.8,  budgetCap: 2, hiddenBoost: 0.24 },
+          plus:      { id: 'hard',      key: 'rarHard',      rank: 2, mult: 5.5,  budgetCap: 2, hiddenBoost: 0.26 },
+          abstract:  { id: 'hard',      key: 'rarHard',      rank: 2, mult: 6.5,  budgetCap: 1, hiddenBoost: 0.30 },
+          diamond:   { id: 'hard',      key: 'rarHard',      rank: 2, mult: 7.0,  budgetCap: 1, hiddenBoost: 0.32 },
+          spire:     { id: 'hard',      key: 'rarHard',      rank: 2, mult: 7.5,  budgetCap: 1, hiddenBoost: 0.33 },
+          fortress:  { id: 'hard',      key: 'rarHard',      rank: 2, mult: 8.2,  budgetCap: 1, hiddenBoost: 0.34 },
+          sphinx:    { id: 'hard',      key: 'rarHard',      rank: 2, mult: 8.5,  budgetCap: 1, hiddenBoost: 0.34 },
+          anvil:     { id: 'hard',      key: 'rarHard',      rank: 2, mult: 8.8,  budgetCap: 1, hiddenBoost: 0.35 },
+          zigtower:  { id: 'hard',      key: 'rarHard',      rank: 2, mult: 9.2,  budgetCap: 1, hiddenBoost: 0.35 },
+          bastion:   { id: 'hard',      key: 'rarHard',      rank: 2, mult: 9.5,  budgetCap: 1, hiddenBoost: 0.36 },
+          citadel:   { id: 'legendary', key: 'rarLegendary', rank: 3, mult: 15.0, budgetCap: 1, hiddenBoost: 0.38 },
+          helix:     { id: 'legendary', key: 'rarLegendary', rank: 3, mult: 18.0, budgetCap: 1, hiddenBoost: 0.40 },
+          temple:    { id: 'legendary', key: 'rarLegendary', rank: 3, mult: 20.0, budgetCap: 1, hiddenBoost: 0.42 },
+          crown:     { id: 'legendary', key: 'rarLegendary', rank: 3, mult: 22.0, budgetCap: 1, hiddenBoost: 0.43 },
+          colosseum: { id: 'legendary', key: 'rarLegendary', rank: 3, mult: 24.0, budgetCap: 1, hiddenBoost: 0.44 },
+          palace:    { id: 'legendary', key: 'rarLegendary', rank: 3, mult: 25.0, budgetCap: 1, hiddenBoost: 0.44 },
+          monument:  { id: 'legendary', key: 'rarLegendary', rank: 3, mult: 26.0, budgetCap: 1, hiddenBoost: 0.45 },
+          catacomb:  { id: 'legendary', key: 'rarLegendary', rank: 3, mult: 27.0, budgetCap: 1, hiddenBoost: 0.45 },
+          pagoda2:   { id: 'legendary', key: 'rarLegendary', rank: 3, mult: 28.0, budgetCap: 1, hiddenBoost: 0.46 },
+          hollow:    { id: 'mythic',    key: 'rarMythic',    rank: 4, mult: 32.0, budgetCap: 1, hiddenBoost: 0.44, hollowCore: true },
+          arch:      { id: 'mythic',    key: 'rarMythic',    rank: 4, mult: 35.0, budgetCap: 1, hiddenBoost: 0.45, hollowCore: true },
+          cage:      { id: 'mythic',    key: 'rarMythic',    rank: 4, mult: 38.0, budgetCap: 1, hiddenBoost: 0.46, hollowCore: true },
+          lantern:   { id: 'mythic',    key: 'rarMythic',    rank: 4, mult: 40.0, budgetCap: 1, hiddenBoost: 0.47, hollowCore: true },
+          donut:     { id: 'mythic',    key: 'rarMythic',    rank: 4, mult: 42.0, budgetCap: 1, hiddenBoost: 0.48, hollowCore: true },
+          cubevault: { id: 'mythic',    key: 'rarMythic',    rank: 4, mult: 45.0, budgetCap: 1, hiddenBoost: 0.49, hollowCore: true },
+          ringtower: { id: 'mythic',    key: 'rarMythic',    rank: 4, mult: 48.0, budgetCap: 1, hiddenBoost: 0.50, hollowCore: true },
+          atrium:    { id: 'mythic',    key: 'rarMythic',    rank: 4, mult: 50.0, budgetCap: 1, hiddenBoost: 0.50, hollowCore: true },
+          frame3d:   { id: 'mythic',    key: 'rarMythic',    rank: 4, mult: 52.0, budgetCap: 1, hiddenBoost: 0.51, hollowCore: true },
+          bunker:    { id: 'mythic',    key: 'rarMythic',    rank: 4, mult: 54.0, budgetCap: 1, hiddenBoost: 0.51, hollowCore: true },
+          windowcube:{ id: 'mythic',    key: 'rarMythic',    rank: 4, mult: 56.0, budgetCap: 1, hiddenBoost: 0.52, hollowCore: true },
+          leviathan: { id: 'impossible', key: 'rarImpossible', rank: 5, mult: 95.0,  budgetCap: 1, hiddenBoost: 0.56, hollowCore: true },
+          hypercube: { id: 'impossible', key: 'rarImpossible', rank: 5, mult: 100.0, budgetCap: 1, hiddenBoost: 0.57, hollowCore: true },
+          cathedral: { id: 'impossible', key: 'rarImpossible', rank: 5, mult: 105.0, budgetCap: 1, hiddenBoost: 0.57, hollowCore: true },
+          kraken:    { id: 'impossible', key: 'rarImpossible', rank: 5, mult: 110.0, budgetCap: 1, hiddenBoost: 0.58, hollowCore: true },
+          labyrinth: { id: 'impossible', key: 'rarImpossible', rank: 5, mult: 115.0, budgetCap: 1, hiddenBoost: 0.58, hollowCore: true },
+          scorpion:  { id: 'impossible', key: 'rarImpossible', rank: 5, mult: 120.0, budgetCap: 1, hiddenBoost: 0.59, hollowCore: true },
+          obsidian:  { id: 'impossible', key: 'rarImpossible', rank: 5, mult: 125.0, budgetCap: 1, hiddenBoost: 0.59, hollowCore: true },
+          vortex:    { id: 'impossible', key: 'rarImpossible', rank: 5, mult: 130.0, budgetCap: 1, hiddenBoost: 0.60, hollowCore: true },
+          nexus:     { id: 'impossible', key: 'rarImpossible', rank: 5, mult: 140.0, budgetCap: 1, hiddenBoost: 0.60, hollowCore: true },
+          chaos:     { id: 'impossible', key: 'rarImpossible', rank: 5, mult: 150.0, budgetCap: 1, hiddenBoost: 0.61, hollowCore: true },
         };
 
         const rarityOf = (type) => SHAPE_RARITY[type] || SHAPE_RARITY.cube;
@@ -1658,6 +2152,535 @@
             return finalizeShape('helix', coords, Math.max(5, H));
           }
 
+          if (type === 'pillar') {
+            // COMMON: Tall Monolith / Domino Block
+            const W = 3, H = tier >= 2 ? 5 : 4, D = 3;
+            for (let x = 0; x < W; x++)
+              for (let y = 0; y < H; y++)
+                for (let z = 0; z < D; z++)
+                  if (!(y === H - 1 && x === 1 && z === 1 && tier >= 1)) coords.push([x, y, z]);
+            return finalizeShape('pillar', coords, H);
+          }
+
+          if (type === 'hourglass') {
+            // RARE: Double-Cone Waisted Hourglass
+            const N = 5;
+            for (let y = 0; y < N; y++) {
+              const dist = Math.abs(y - 2);
+              const lo = dist === 2 ? 0 : dist === 1 ? 1 : 1;
+              const hi = N - 1 - lo;
+              for (let x = lo; x <= hi; x++) {
+                for (let z = lo; z <= hi; z++) {
+                  if (dist === 0 && x !== 2 && z !== 2) continue;
+                  coords.push([x, y, z]);
+                }
+              }
+            }
+            return finalizeShape('hourglass', coords, N);
+          }
+
+          if (type === 'diamond') {
+            // HARD: Faceted Cut-Crystal Diamond (stepped double-pyramid plateaus for rich solvable ribbons)
+            const N = tier >= 2 ? 7 : 5;
+            const c = Math.floor(N / 2);
+            for (let y = 0; y < N; y++) {
+              const dy = Math.abs(y - c);
+              const half = Math.max(0, c - dy);
+              // Broaden mid-shoulder rings so the crystal reads bold and faceted with long ribbon paths
+              const r = dy === 0 ? c : Math.min(c, half + (tier >= 2 ? 1 : 0));
+              for (let x = c - r; x <= c + r; x++) {
+                for (let z = c - r; z <= c + r; z++) {
+                  if (dy === 0 && (x === c - c || x === c + c) && (z === c - c || z === c + c) && N >= 5) continue;
+                  if (x >= 0 && x < N && z >= 0 && z < N) coords.push([x, y, z]);
+                }
+              }
+            }
+            return finalizeShape('diamond', coords, N);
+          }
+
+          if (type === 'temple') {
+            // LEGENDARY: Dense Stepped Pagoda Fortress (high arrow density!)
+            const N = 7;
+            for (let x = 0; x < N; x++) {
+              for (let z = 0; z < N; z++) {
+                coords.push([x, 0, z]);
+                if (x >= 1 && x <= N - 2 && z >= 1 && z <= N - 2) coords.push([x, 1, z]);
+                const border = x === 0 || x === N - 1 || z === 0 || z === N - 1;
+                if (border && (x % 2 === 0 && z % 2 === 0)) coords.push([x, 1, z], [x, 2, z]);
+                if (x >= 1 && x <= N - 2 && z >= 1 && z <= N - 2) {
+                  const b2 = x === 1 || x === N - 2 || z === 1 || z === N - 2;
+                  if (b2 || (x >= 2 && x <= N - 3 && z >= 2 && z <= N - 3)) coords.push([x, 2, z]);
+                }
+                if (x >= 2 && x <= N - 3 && z >= 2 && z <= N - 3) coords.push([x, 3, z], [x, 4, z]);
+                if (x === 3 && z === 3) coords.push([3, 5, 3], [3, 6, 3]);
+              }
+            }
+            return finalizeShape('temple', coords, N);
+          }
+
+          if (type === 'cage') {
+            // MYTHIC (HOLLOW BOMB): Open Vault Cage — massive hollow center exposing the ticking bomb!
+            const N = 5;
+            const hi = N - 1;
+            for (let x = 0; x < N; x++) {
+              for (let y = 0; y < N; y++) {
+                for (let z = 0; z < N; z++) {
+                  const onX = x === 0 || x === hi;
+                  const onY = y === 0 || y === hi;
+                  const onZ = z === 0 || z === hi;
+                  const edges = (onX && onY) || (onX && onZ) || (onY && onZ);
+                  const brace = (y === 2 && (onX && onZ)) || (x === 2 && (onY && onZ)) || (z === 2 && (onX && onY));
+                  if (edges || brace) coords.push([x, y, z]);
+                }
+              }
+            }
+            return finalizeShape('cage', coords, N);
+          }
+
+          if (type === 'lantern') {
+            // MYTHIC (HOLLOW BOMB): Paper Lantern — open windows on all 4 sides showing the bomb inside!
+            const N = 5;
+            const hi = N - 1;
+            for (let x = 0; x < N; x++) {
+              for (let y = 0; y < N; y++) {
+                for (let z = 0; z < N; z++) {
+                  const cap = (y === 0 || y === hi) && !(x === 2 && z === 2);
+                  const cornerPillar = (x === 0 || x === hi) && (z === 0 || z === hi);
+                  const midRing = (y === 2) && (x === 0 || x === hi || z === 0 || z === hi) && (x !== 2 && z !== 2);
+                  if (cap || cornerPillar || midRing) coords.push([x, y, z]);
+                }
+              }
+            }
+            return finalizeShape('lantern', coords, N);
+          }
+
+          if (type === 'donut') {
+            // MYTHIC (HOLLOW BOMB): 3D Torus Ring — wide central tunnel cradling the live bomb!
+            const N = 5;
+            const hi = N - 1;
+            for (let x = 0; x < N; x++) {
+              for (let y = 0; y < N; y++) {
+                for (let z = 1; z <= 3; z++) {
+                  const outer = x === 0 || x === hi || y === 0 || y === hi;
+                  const rim = (z === 2) && (x === 0 || x === hi || y === 0 || y === hi);
+                  const innerHole = x >= 1 && x <= hi - 1 && y >= 1 && y <= hi - 1;
+                  if (innerHole) continue;
+                  if (outer || rim) coords.push([x, y, z]);
+                }
+              }
+            }
+            return finalizeShape('donut', coords, N);
+          }
+
+          if (type === 'archway') {
+            // COMMON: Bold stepped L-Bridge archway
+            const N = 5;
+            for (let x = 0; x < N; x++) {
+              for (let z = 1; z <= 3; z++) {
+                coords.push([x, 0, z]);
+                if (x === 0 || x === 4 || (x >= 1 && x <= 3 && z === 2 && false)) {
+                  coords.push([x, 1, z], [x, 2, z]);
+                }
+                coords.push([x, 3, z]);
+              }
+            }
+            return finalizeShape('archway', coords, N);
+          }
+
+          if (type === 'steps') {
+            // COMMON: Stepped Ziggurat platform
+            const N = 5;
+            for (let x = 0; x < N; x++) {
+              for (let z = 0; z < N; z++) {
+                coords.push([x, 0, z]);
+                if (x >= 0 && x <= 3 && z >= 0 && z <= 3) coords.push([x, 1, z]);
+                if (x >= 1 && x <= 3 && z >= 1 && z <= 3) coords.push([x, 2, z]);
+                if (x >= 1 && x <= 2 && z >= 1 && z <= 2) coords.push([x, 3, z]);
+              }
+            }
+            return finalizeShape('steps', coords, N);
+          }
+
+          if (type === 'castle') {
+            // RARE: Square Keep with 4 raised corner turrets
+            const N = 5;
+            const hi = N - 1;
+            for (let x = 0; x < N; x++) {
+              for (let z = 0; z < N; z++) {
+                coords.push([x, 0, z], [x, 1, z]);
+                const wall = x === 0 || x === hi || z === 0 || z === hi;
+                const corner = (x <= 1 || x >= hi - 1) && (z <= 1 || z >= hi - 1);
+                if (wall || (x === 2 && z === 2)) coords.push([x, 2, z]);
+                if (corner) coords.push([x, 3, z]);
+                if ((x === 0 || x === hi) && (z === 0 || z === hi)) coords.push([x, 4, z]);
+              }
+            }
+            return finalizeShape('castle', coords, N);
+          }
+
+          if (type === 'cross3d') {
+            // RARE: Thick 3D Star Cross slab
+            const N = 5;
+            for (let x = 0; x < N; x++) {
+              for (let y = 0; y < N; y++) {
+                for (let z = 1; z <= 3; z++) {
+                  const midX = x >= 1 && x <= 3;
+                  const midY = y >= 1 && y <= 3;
+                  if (midX || midY) coords.push([x, y, z]);
+                }
+              }
+            }
+            return finalizeShape('cross3d', coords, N);
+          }
+
+          if (type === 'spire') {
+            // HARD: Tall multi-stepped tapered obelisk
+            const N = 6;
+            for (let y = 0; y < N; y++) {
+              const lo = y === 0 ? 0 : y <= 2 ? 1 : y <= 4 ? 1 : 2;
+              const hi = N - 1 - lo;
+              for (let x = lo; x <= hi; x++) {
+                for (let z = lo; z <= hi; z++) {
+                  coords.push([x, y, z]);
+                }
+              }
+            }
+            return finalizeShape('spire', coords, N);
+          }
+
+          if (type === 'fortress') {
+            // HARD: Wide walled courtyard bastion
+            const N = 6;
+            const hi = N - 1;
+            for (let x = 0; x < N; x++) {
+              for (let z = 0; z < N; z++) {
+                coords.push([x, 0, z]);
+                const wall = x === 0 || x === hi || z === 0 || z === hi;
+                const corner = (x <= 1 || x >= hi - 1) && (z <= 1 || z >= hi - 1);
+                const centerKeep = x >= 2 && x <= 3 && z >= 2 && z <= 3;
+                if (wall || centerKeep) coords.push([x, 1, z]);
+                if (wall || centerKeep) coords.push([x, 2, z]);
+                if (corner || centerKeep) coords.push([x, 3, z]);
+                if ((x === 0 || x === hi) && (z === 0 || z === hi)) coords.push([x, 4, z]);
+              }
+            }
+            return finalizeShape('fortress', coords, N);
+          }
+
+          if (type === 'crown') {
+            // LEGENDARY (DOUBLE LAYER): Royal multi-spire crown
+            const N = 6;
+            const hi = N - 1;
+            for (let x = 0; x < N; x++) {
+              for (let z = 0; z < N; z++) {
+                const rim = x === 0 || x === hi || z === 0 || z === hi;
+                coords.push([x, 0, z]);
+                if (rim || (x >= 2 && x <= 3 && z >= 2 && z <= 3)) coords.push([x, 1, z]);
+                if (rim) coords.push([x, 2, z]);
+                const spire = (x === 0 || x === hi) && (z === 0 || z === hi || z === 2 || z === 3)
+                  || (z === 0 || z === hi) && (x === 2 || x === 3);
+                if (spire) coords.push([x, 3, z]);
+                if ((x === 0 || x === hi) && (z === 0 || z === hi)) coords.push([x, 4, z]);
+              }
+            }
+            return finalizeShape('crown', coords, N);
+          }
+
+          if (type === 'colosseum') {
+            // LEGENDARY (DOUBLE LAYER): Grand terraced arena
+            const N = 6;
+            const hi = N - 1;
+            for (let x = 0; x < N; x++) {
+              for (let z = 0; z < N; z++) {
+                const outer = x === 0 || x === hi || z === 0 || z === hi;
+                const mid = x === 1 || x === hi - 1 || z === 1 || z === hi - 1;
+                const corner = (x === 0 || x === hi) && (z === 0 || z === hi);
+                if (!corner) coords.push([x, 0, z]);
+                if ((outer || mid) && !corner) coords.push([x, 1, z]);
+                if (outer && !corner) coords.push([x, 2, z], [x, 3, z]);
+              }
+            }
+            return finalizeShape('colosseum', coords, N);
+          }
+
+          if (type === 'cubevault') {
+            // MYTHIC (HOLLOW BOMB): Reinforced Prism Vault with wide 3x3 window cutouts on every face!
+            const N = 5;
+            const hi = N - 1;
+            for (let x = 0; x < N; x++) {
+              for (let y = 0; y < N; y++) {
+                for (let z = 0; z < N; z++) {
+                  const isX = x === 0 || x === hi;
+                  const isY = y === 0 || y === hi;
+                  const isZ = z === 0 || z === hi;
+                  const edges = (isX ? 1 : 0) + (isY ? 1 : 0) + (isZ ? 1 : 0);
+                  if (edges >= 2) coords.push([x, y, z]);
+                }
+              }
+            }
+            // Add sturdy corner buttresses inside the frame corners while keeping the center wide open for the bomb
+            for (const bx of [1, 3]) {
+              for (const bz of [1, 3]) {
+                coords.push([bx, 0, bz], [bx, 4, bz]);
+              }
+            }
+            return finalizeShape('cubevault', coords, N);
+          }
+
+          if (type === 'ringtower') {
+            // MYTHIC (HOLLOW BOMB): Double-ring Halo Tower cradling the live bomb in the open center!
+            const N = 5;
+            const hi = N - 1;
+            for (let x = 0; x < N; x++) {
+              for (let y = 0; y < N; y++) {
+                for (let z = 0; z < N; z++) {
+                  const outerRing = (x === 0 || x === hi || z === 0 || z === hi) && (y === 0 || y === hi);
+                  const cornerCol = (x === 0 || x === hi) && (z === 0 || z === hi);
+                  const sideCross = (y === 2) && ((x === 0 || x === hi) && z === 2 || (z === 0 || z === hi) && x === 2);
+                  if (outerRing || cornerCol || sideCross) coords.push([x, y, z]);
+                }
+              }
+            }
+            return finalizeShape('ringtower', coords, N);
+          }
+
+          // --- +30 NEW SHAPES (Total 57!) ---
+          if (type === 'bench') {
+            const N = 5;
+            for (let x = 0; x < N; x++) for (let z = 1; z <= 3; z++) { coords.push([x, 1, z]); if (x === 0 || x === 4) coords.push([x, 0, z]); }
+            return finalizeShape('bench', coords, N);
+          }
+          if (type === 'sofa') {
+            const N = 5;
+            for (let x = 0; x < N; x++) for (let z = 0; z < 4; z++) { coords.push([x, 0, z]); if (z === 0 || x === 0 || x === 4) coords.push([x, 1, z]); if (z === 0) coords.push([x, 2, z]); }
+            return finalizeShape('sofa', coords, N);
+          }
+          if (type === 'pedestal') {
+            const N = 5;
+            for (let x = 0; x < N; x++) for (let z = 0; z < N; z++) { coords.push([x, 0, z], [x, 4, z]); if (x >= 1 && x <= 3 && z >= 1 && z <= 3) coords.push([x, 1, z], [x, 2, z], [x, 3, z]); }
+            return finalizeShape('pedestal', coords, N);
+          }
+          if (type === 'terrace') {
+            const N = 5;
+            for (let x = 0; x < N; x++) for (let z = 0; z < N; z++) { coords.push([x, 0, z]); if (z >= 1) coords.push([x, 1, z]); if (z >= 2 && x <= 3) coords.push([x, 2, z]); if (z >= 3 && x <= 2) coords.push([x, 3, z]); }
+            return finalizeShape('terrace', coords, N);
+          }
+          if (type === 'chalice') {
+            const N = 5;
+            for (let x = 0; x < N; x++) for (let z = 0; z < N; z++) {
+              if (x >= 1 && x <= 3 && z >= 1 && z <= 3) coords.push([x, 0, z]);
+              if (x === 2 && z === 2) coords.push([x, 1, z], [x, 2, z]);
+              const rim = x === 0 || x === 4 || z === 0 || z === 4;
+              if (x >= 1 && x <= 3 && z >= 1 && z <= 3) coords.push([x, 3, z]);
+              if (rim) coords.push([x, 4, z]);
+            }
+            return finalizeShape('chalice', coords, N);
+          }
+          if (type === 'bridge') {
+            const N = 6;
+            for (let x = 0; x < N; x++) for (let z = 1; z <= 4; z++) {
+              coords.push([x, 2, z]);
+              if (x <= 1 || x >= 4) coords.push([x, 0, z], [x, 1, z]);
+              if (z === 1 || z === 4) coords.push([x, 3, z]);
+            }
+            return finalizeShape('bridge', coords, N);
+          }
+          if (type === 'totem2') {
+            const N = 5;
+            for (let y = 0; y < 6; y++) for (let x = 1; x <= 3; x++) for (let z = 1; z <= 3; z++) {
+              coords.push([x, y, z]);
+              if ((y === 1 || y === 4) && (x === 1 || x === 3)) { coords.push([x === 1 ? 0 : 4, y, z]); }
+            }
+            return finalizeShape('totem2', coords, N);
+          }
+          if (type === 'pyramid2') {
+            const N = 5;
+            for (let x = 0; x < N; x++) for (let z = 0; z < N; z++) {
+              coords.push([x, 2, z]);
+              if (x >= 1 && x <= 3 && z >= 1 && z <= 3) coords.push([x, 1, z], [x, 3, z]);
+              if (x === 2 && z === 2) coords.push([x, 0, z], [x, 4, z]);
+            }
+            return finalizeShape('pyramid2', coords, N);
+          }
+          if (type === 'sphinx') {
+            const N = 6;
+            for (let x = 0; x < N; x++) for (let z = 0; z < 5; z++) {
+              if (x <= 4) coords.push([x, 0, z], [x, 1, z]);
+              if (z >= 1 && z <= 3 && x <= 3) coords.push([x, 2, z]);
+              if (z >= 1 && z <= 3 && x <= 2) coords.push([x, 3, z], [x, 4, z]);
+              if ((z === 0 || z === 4) && x >= 3) coords.push([x, 0, z]);
+            }
+            return finalizeShape('sphinx', coords, N);
+          }
+          if (type === 'anvil') {
+            const N = 6;
+            for (let x = 0; x < N; x++) for (let z = 1; z <= 4; z++) {
+              if (x >= 1 && x <= 4) coords.push([x, 0, z]);
+              if (x >= 2 && x <= 3) coords.push([x, 1, z], [x, 2, z]);
+              coords.push([x, 3, z]);
+              if (x >= 1 && x <= 5) coords.push([x, 4, z]);
+            }
+            return finalizeShape('anvil', coords, N);
+          }
+          if (type === 'zigtower') {
+            const N = 6;
+            for (let y = 0; y < 6; y++) {
+              const ox = y % 2 === 0 ? 0 : 1;
+              const oz = y % 3 === 0 ? 0 : 1;
+              for (let x = ox; x < ox + 4; x++) for (let z = oz; z < oz + 4; z++) coords.push([x, y, z]);
+            }
+            return finalizeShape('zigtower', coords, N);
+          }
+          if (type === 'bastion') {
+            const N = 6;
+            for (let x = 0; x < N; x++) for (let z = 0; z < N; z++) {
+              coords.push([x, 0, z]);
+              const e = x === 0 || x === 5 || z === 0 || z === 5;
+              const c = (x === 0 || x === 5) && (z === 0 || z === 5);
+              if (e || (x === 2 || x === 3) && (z === 2 || z === 3)) coords.push([x, 1, z], [x, 2, z]);
+              if (c || ((x === 2 || x === 3) && (z === 2 || z === 3))) coords.push([x, 3, z], [x, 4, z]);
+            }
+            return finalizeShape('bastion', coords, N);
+          }
+          if (type === 'palace') {
+            const N = 6;
+            for (let x = 0; x < N; x++) for (let z = 0; z < N; z++) {
+              coords.push([x, 0, z], [x, 1, z]);
+              if (x >= 1 && x <= 4 && z >= 1 && z <= 4) coords.push([x, 2, z], [x, 3, z]);
+              if (x >= 2 && x <= 3 && z >= 2 && z <= 3) coords.push([x, 4, z], [x, 5, z]);
+              if ((x === 0 || x === 5) && (z === 0 || z === 5)) coords.push([x, 2, z], [x, 3, z], [x, 4, z]);
+            }
+            return finalizeShape('palace', coords, N);
+          }
+          if (type === 'monument') {
+            const N = 6;
+            for (let x = 0; x < N; x++) for (let z = 0; z < N; z++) {
+              coords.push([x, 0, z]);
+              const cross = (x >= 2 && x <= 3) || (z >= 2 && z <= 3);
+              if (cross) coords.push([x, 1, z], [x, 2, z], [x, 3, z]);
+              if (x >= 1 && x <= 4 && z >= 1 && z <= 4) coords.push([x, 4, z]);
+              if (x >= 2 && x <= 3 && z >= 2 && z <= 3) coords.push([x, 5, z]);
+            }
+            return finalizeShape('monument', coords, N);
+          }
+          if (type === 'catacomb') {
+            const N = 6;
+            for (let x = 0; x < N; x++) for (let z = 0; z < N; z++) {
+              const outer = x === 0 || x === 5 || z === 0 || z === 5;
+              const inner = x >= 2 && x <= 3 && z >= 2 && z <= 3;
+              coords.push([x, 0, z]);
+              if (outer || inner) coords.push([x, 1, z], [x, 2, z], [x, 3, z]);
+              if (outer) coords.push([x, 4, z]);
+            }
+            return finalizeShape('catacomb', coords, N);
+          }
+          if (type === 'pagoda2') {
+            const N = 6;
+            for (let y = 0; y < 6; y++) {
+              const lo = y === 0 || y === 3 ? 0 : y === 1 || y === 4 ? 1 : 2;
+              const hi = N - 1 - lo;
+              for (let x = lo; x <= hi; x++) for (let z = lo; z <= hi; z++) coords.push([x, y, z]);
+            }
+            return finalizeShape('pagoda2', coords, N);
+          }
+          if (type === 'atrium') {
+            // MYTHIC HOLLOW BOMB
+            const N = 5;
+            for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) for (let z = 0; z < N; z++) {
+              const onRim = x === 0 || x === 4 || z === 0 || z === 4;
+              const cap = (y === 0 || y === 4) && (x === 0 || x === 4 || z === 0 || z === 4);
+              const post = (x === 0 || x === 4) && (z === 0 || z === 4);
+              if (cap || post || (onRim && y === 2 && (x === 2 || z === 2))) coords.push([x, y, z]);
+            }
+            return finalizeShape('atrium', coords, N);
+          }
+          if (type === 'frame3d') {
+            // MYTHIC HOLLOW BOMB
+            const N = 5;
+            for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) for (let z = 0; z < N; z++) {
+              const e = (x === 0 || x === 4 ? 1 : 0) + (y === 0 || y === 4 ? 1 : 0) + (z === 0 || z === 4 ? 1 : 0);
+              if (e >= 2) coords.push([x, y, z]);
+            }
+            return finalizeShape('frame3d', coords, N);
+          }
+          if (type === 'bunker') {
+            // MYTHIC HOLLOW BOMB
+            const N = 5;
+            for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) for (let z = 0; z < N; z++) {
+              const centerHole = x >= 1 && x <= 3 && y >= 1 && y <= 3 && z >= 1 && z <= 3;
+              const win = (x === 2 && y === 2) || (y === 2 && z === 2) || (x === 2 && z === 2);
+              if (!centerHole && !win) coords.push([x, y, z]);
+            }
+            return finalizeShape('bunker', coords, N);
+          }
+          if (type === 'windowcube') {
+            // MYTHIC HOLLOW BOMB
+            const N = 5;
+            for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) for (let z = 0; z < N; z++) {
+              const inside = x >= 1 && x <= 3 && y >= 1 && y <= 3 && z >= 1 && z <= 3;
+              const open = (x >= 1 && x <= 3 && y >= 1 && y <= 3 && (z === 0 || z === 4) && !(x === 2 && y === 2))
+                || (z >= 1 && z <= 3 && y >= 1 && y <= 3 && (x === 0 || x === 4) && !(z === 2 && y === 2));
+              if (!inside && !open) coords.push([x, y, z]);
+            }
+            return finalizeShape('windowcube', coords, N);
+          }
+
+          // --- 10 IMPOSSIBLE (RANK 5) MASSIVE WEIRD HOLLOW BOMB BOSSES (N=7, open 3x3x3 core!) ---
+          if (type === 'leviathan' || type === 'hypercube' || type === 'cathedral' || type === 'kraken'
+            || type === 'labyrinth' || type === 'scorpion' || type === 'obsidian' || type === 'vortex'
+            || type === 'nexus' || type === 'chaos') {
+            const N = 7;
+            const hi = N - 1;
+            const isCore = (x, y, z) => x >= 2 && x <= 4 && y >= 2 && y <= 4 && z >= 2 && z <= 4;
+            for (let x = 0; x < N; x++) {
+              for (let y = 0; y < N; y++) {
+                for (let z = 0; z < N; z++) {
+                  if (isCore(x, y, z)) continue; // Guaranteed wide hollow center for the live Time Bomb!
+                  const bx = x === 0 || x === hi;
+                  const by = y === 0 || y === hi;
+                  const bz = z === 0 || z === hi;
+                  const edges = (bx ? 1 : 0) + (by ? 1 : 0) + (bz ? 1 : 0);
+                  const outer = bx || by || bz;
+                  let keep = false;
+                  if (type === 'leviathan') {
+                    keep = edges >= 2 || (outer && ((x === 3 && y !== 3) || (z === 3 && y !== 3)));
+                    if (y === 0 && ((x === 1 || x === 5) && (z === 1 || z === 5))) keep = true;
+                  } else if (type === 'hypercube') {
+                    keep = edges >= 2 || ((x === 1 || x === 5) && (y === 1 || y === 5) && (z === 1 || z === 5));
+                    if (outer && ((x === 1 || x === 5) && (z === 1 || z === 5) && (y === 0 || y === 6))) keep = true;
+                  } else if (type === 'cathedral') {
+                    keep = edges >= 2 || (y === 0) || (y <= 4 && (x === 0 || x === 6) && (z === 2 || z === 4));
+                    if (y === 6 && (x === 3 || z === 3) && outer) keep = true;
+                  } else if (type === 'kraken') {
+                    keep = edges >= 2 || (y === 0 && (x === 3 || z === 3))
+                      || (y === 1 && (bx || bz) && (x + z) % 2 === 0)
+                      || (y === 5 && (x === 1 || x === 5 || z === 1 || z === 5) && (bx || bz));
+                  } else if (type === 'labyrinth') {
+                    keep = edges >= 2 || (outer && ((x + y * 2 + z * 3) % 3 === 0));
+                  } else if (type === 'scorpion') {
+                    keep = edges >= 2 || (z === 0 && (x === 1 || x === 5) && y <= 4)
+                      || (z === 6 && x === 3 && y >= 1)
+                      || (y === 0 && (x === 2 || x === 4));
+                  } else if (type === 'obsidian') {
+                    keep = edges >= 2 || (outer && (Math.abs(x - 3) + Math.abs(y - 3) + Math.abs(z - 3) >= 4));
+                  } else if (type === 'vortex') {
+                    keep = edges >= 2 || (outer && (((x + y) % 2 === 0 && bz) || ((z + y) % 2 === 0 && bx)));
+                  } else if (type === 'nexus') {
+                    keep = edges >= 2 || (outer && (x === 3 || z === 3 || y === 3) && edges >= 1);
+                  } else {
+                    // chaos — wild asymmetrical multi-window hollow relic
+                    const hash = ((x * 73 + y * 139 + z * 251 + (seed & 255)) >>> 0) % 7;
+                    keep = edges >= 2 || (outer && hash < 3 && !(x === 3 && y === 3) && !(z === 3 && y === 3));
+                  }
+                  // Keep big clear sightline windows on front/back/left/right faces so the bomb is unmistakably visible!
+                  if (keep && ((x === 3 && y === 3 && (z === 0 || z === 6)) || (z === 3 && y === 3 && (x === 0 || x === 6)))) keep = false;
+                  if (keep) coords.push([x, y, z]);
+                }
+              }
+            }
+            return finalizeShape(type, coords, N);
+          }
+
           // EPIC: Random Symmetrical Abstract Voxel Shape (mirror-symmetric across X axis)
           const N = tier >= 2 ? 6 : 5;
           const half = Math.ceil(N / 2);
@@ -1699,23 +2722,22 @@
           return finalizeShape('abstract', coords, N);
         }
 
-        function pickShapeType(seed, avoidType = null, maxRank = 4) {
+        function pickShapeType(seed, avoidType = null, maxRank = 4, rankWeights = null) {
           const rnd = rng(seed >>> 0);
           const allowed = SHAPE_TYPES.filter((t) => t !== avoidType && rarityOf(t).rank <= maxRank);
           const pool = allowed.length ? allowed : SHAPE_TYPES.filter((t) => t !== avoidType);
-          // Weighted so common/uncommon feel snappy while Rare/Epic/Mythic feel special & terrifying!
+          const rw = Array.isArray(rankWeights) && rankWeights.length >= 5 ? rankWeights : [24, 22, 20, 18, 16, 0];
           const weights = pool.map((t) => {
             const r = rarityOf(t).rank;
-            if (r === 0) return 26;
-            if (r === 1) return 22;
-            if (r === 2) return 18;
-            if (r === 3) return 12;
-            return 9;
+            return Math.max(0, rw[r] ?? 0);
           });
-          const total = weights.reduce((a, b) => a + b, 0);
+          let total = weights.reduce((a, b) => a + b, 0);
+          // Fallback safely if all allowed weights are 0
+          const finalWeights = total > 0 ? weights : pool.map(() => 1);
+          if (total <= 0) total = pool.length;
           let roll = rnd() * total;
           for (let i = 0; i < pool.length; i++) {
-            roll -= weights[i];
+            roll -= finalWeights[i];
             if (roll <= 0) return pool[i];
           }
           return pool[pool.length - 1];
@@ -3281,6 +4303,8 @@
                 rarity: shape.rarity,
                 rarityKey: shape.rarityKey,
                 rarityRank: shape.rarityRank,
+                ribbonScale: params.ribbonScale ?? 1,
+                hasBomb: !!params.hasBomb,
                 evo: params.evo || null,
                 shells,
               };
@@ -3336,13 +4360,35 @@
         const CAMPAIGN_COUNT = 200;
         const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
+        // Exact User Rarity Probability Curve:
+        // Lv 1-19:  Common 70%, Rare 30%
+        // Lv 20-39: Common 30%, Rare 30%, Hard 40%
+        // Lv 40-49: Rare 30%, Hard 60%, Legendary 10%
+        // Lv 50-69: Hard 30%, Legendary 60%, Mythic 10%
+        // Lv 70+:   Common 0.1%, Rare 1%, Hard 4%, Legendary 60%, Mythic 35%
+        function rarityWeightsForLevel(lv) {
+          if (lv < 20) return [70, 30, 0, 0, 0];
+          if (lv < 40) return [30, 30, 40, 0, 0];
+          if (lv < 50) return [0, 30, 60, 10, 0];
+          if (lv < 70) return [0, 0, 30, 60, 10];
+          return [0.1, 1, 4, 60, 35];
+        }
+
+        function maxRarityForLevel(lv) {
+          if (lv < 20) return 1;
+          if (lv < 40) return 2;
+          if (lv < 50) return 3;
+          return 4;
+        }
+
         function shapeForCampaign(lv, evo) {
           if (lv === 1) return 'cube';
           let prev = 'cube';
           let picked = 'cube';
           for (let i = 2; i <= lv; i++) {
-            const maxRank = Evolutions.forCampaign(i).maj.maxRarityRank;
-            picked = ShapeGen.pickShapeType((0x51a7e0 ^ (i * 2654435761)) >>> 0, prev, maxRank);
+            const rw = rarityWeightsForLevel(i);
+            const maxRank = maxRarityForLevel(i);
+            picked = ShapeGen.pickShapeType((0x51a7e0 ^ (i * 2654435761)) >>> 0, prev, maxRank, rw);
             prev = picked;
           }
           return picked;
@@ -3350,30 +4396,37 @@
 
         function shapeForEndless(idx) {
           let prev = null;
-          let picked = 'hollow';
+          let picked = 'cube';
           for (let i = 1; i <= idx; i++) {
-            const maxRank = Evolutions.forEndless(i).maj.maxRarityRank;
-            picked = ShapeGen.pickShapeType((0xe1d1e5 ^ (i * 2246822507)) >>> 0, prev, maxRank);
+            const mappedLv = i <= 3 ? i * 5 : 15 + i * 6;
+            const rw = rarityWeightsForLevel(mappedLv);
+            const maxRank = maxRarityForLevel(mappedLv);
+            picked = ShapeGen.pickShapeType((0xe1d1e5 ^ (i * 2246822507)) >>> 0, prev, maxRank, rw);
             prev = picked;
           }
           return picked;
         }
 
-        function buildParams(seed, shapeType, evo, isLv1 = false) {
+        function buildParams(seed, shapeType, evo, isLv1 = false, allowBomb = true) {
           const rar = ShapeGen.rarityOf(shapeType);
           const { maj, min } = evo;
-          // Rare/Epic/Mythic shapes dramatically tighten thread locks, serpent wraps & decoy blockers!
-          const effectiveBudget = isLv1 ? 3 : Math.max(1, Math.min(maj.baseBudget, rar.budgetCap));
-          const tier = isLv1 ? 0 : Math.min(2, Math.max(maj.voxelTier, rar.rank >= 2 ? 2 : rar.rank >= 1 ? 1 : 0));
-          const headBias = clamp(min.headBias + rar.hiddenBoost, 0.25, 0.94);
-          const fillerBudget = isLv1 ? 0 : Math.min(16, maj.fillerBase + min.fillerBonus + rar.rank * 2);
-          const shellCount = (!isLv1 && rar.rank >= 3 && (maj.shellChance2 > 0.32 || rar.rank === 4)) ? 2 : 1;
-          const fill = clamp(maj.fillBase + min.fillBonus + rar.rank * 0.02, 0.72, 0.96);
+          const isLegendary = !isLv1 && rar.rank === 3;
+          const isMythic = !isLv1 && rar.rank === 4;
+          const isImpossible = !isLv1 && rar.rank >= 5;
+          const effectiveBudget = isLv1 ? 3 : (isImpossible ? 1 : Math.max(1, Math.min(maj.baseBudget, rar.budgetCap)));
+          const tier = isLv1 ? 0 : (isImpossible ? 2 : isLegendary ? 2 : Math.min(2, Math.max(maj.voxelTier, rar.rank >= 2 ? 2 : rar.rank >= 1 ? 1 : 0)));
+          const headBias = isImpossible ? 0.90 : clamp(min.headBias + rar.hiddenBoost, 0.25, 0.94);
+          // Legendary: slim dense arrows + 2 layers! Impossible: ultra-slim tiny tangled arrows + 2-3 layers + hollow Time Bomb!
+          const fillerBudget = isLv1 ? 0 : (isImpossible ? 22 : isLegendary ? 14 : Math.min(16, maj.fillerBase + min.fillerBonus + rar.rank * 2));
+          const shellCount = isImpossible ? (Math.abs(seed) % 3 === 0 ? 3 : 2) : (isMythic && allowBomb ? 1 : (isLegendary ? 2 : 1));
+          const fill = isImpossible ? 0.97 : (isLegendary ? 0.96 : clamp(maj.fillBase + min.fillBonus + rar.rank * 0.02, 0.72, 0.96));
+          const ribbonScale = isImpossible ? 0.62 : (isLegendary ? 0.78 : isMythic ? 0.88 : 1.0);
+          const hasBomb = (isMythic || isImpossible) && allowBomb;
 
           if (shapeType === 'cube') {
             if (isLv1) {
               return {
-                seed, shapeType: 'cube', tier: 0, evo,
+                seed, shapeType: 'cube', tier: 0, evo, ribbonScale: 1, hasBomb: false,
                 shells: [{
                   N: 3, maxStrips: 4, minLen: 3, maxLen: 5, fill: 0.45,
                   edgeCross: 0.5, momentum: 0.5, wobble: 0.1,
@@ -3400,29 +4453,33 @@
               wobble: 0.32,
             });
             return {
-              seed, shapeType: 'cube', tier, evo,
-              shells: shellCount === 2 ? [makeShell(0), makeShell(1)] : [makeShell(0)],
+              seed, shapeType: 'cube', tier, evo, ribbonScale: 1, hasBomb: false,
+              shells: Array.from({ length: shellCount }, (_, i) => makeShell(i)),
             };
           }
 
-          const N = rar.rank >= 3 ? 6 : 5;
-          const maxStrips = clamp(maj.stripCapBase + rar.rank * 7, 14, 62);
+          const N = isImpossible ? 7 : isLegendary ? 6 : 5;
+          const maxStrips = isImpossible
+            ? clamp(68 + (Math.abs(seed) % 28), 68, 96)
+            : isLegendary
+              ? clamp(46 + Math.round(maj.id * 0.18), 46, 64)
+              : clamp(maj.stripCapBase + rar.rank * 6, 14, 52);
           const makeVoxelCfg = (sIdx) => ({
             N,
-            minLen: min.minLen,
-            maxLen: clamp(4 + min.maxLenAdd + rar.rank, 4, 12),
+            minLen: isImpossible ? 2 : isLegendary ? 2 : min.minLen,
+            maxLen: isImpossible ? 4 : isLegendary ? 5 : clamp(4 + min.maxLenAdd + rar.rank, 4, 11),
             fill,
-            maxStrips: sIdx === 0 ? maxStrips : Math.round(maxStrips * 0.72),
-            edgeCross: clamp(min.edgeCross + rar.rank * 0.05, 0.35, 0.92),
+            maxStrips: sIdx === 0 ? maxStrips : Math.round(maxStrips * (sIdx === 1 ? 0.72 : 0.56)),
+            edgeCross: isImpossible ? 0.86 : clamp(min.edgeCross + rar.rank * 0.05, 0.35, 0.92),
             threadBudget: effectiveBudget,
-            serpentMix: clamp(min.serpentMix + rar.rank * 0.06, 0.2, 0.8),
+            serpentMix: isImpossible ? 0.62 : clamp(min.serpentMix + rar.rank * 0.05, 0.2, 0.78),
             headBias,
-            fillerBudget: sIdx === 0 ? fillerBudget : Math.round(fillerBudget * 0.6),
+            fillerBudget: sIdx === 0 ? fillerBudget : Math.round(fillerBudget * 0.65),
             rayMinPref: rar.rank >= 2 ? 2 : min.rayMinPref,
           });
           return {
-            seed, shapeType, tier, evo,
-            shells: shellCount === 2 ? [makeVoxelCfg(0), makeVoxelCfg(1)] : [makeVoxelCfg(0)],
+            seed, shapeType, tier, evo, ribbonScale, hasBomb,
+            shells: Array.from({ length: shellCount }, (_, i) => makeVoxelCfg(i)),
           };
         }
 
@@ -3462,24 +4519,47 @@
         }
 
         function timeAttackParams(seed, clearedCount = 0, avoidType = null) {
-          // Brisk arcade progression: starts approachable and ramps up every 2 shapes cleared
-          // Always 1 shell so players blast through tons of varied 3D shapes inside 3:00!
-          const major = clamp(4 + clearedCount * 6, 4, 88);
+          // Brisk arcade progression: no instant-death bomb inside shared 3:00 TA timer
+          const major = clamp(6 + clearedCount * 8, 6, 94);
           const minor = clamp(1 + ((seed >>> 3) % 150), 1, 150);
           const evo = Evolutions.get(major, minor);
-          const maxRank = clearedCount < 1 ? 2 : clearedCount < 3 ? 3 : 4;
-          const shapeType = ShapeGen.pickShapeType(seed, avoidType, maxRank);
-          const built = buildParams(seed, shapeType, evo, false);
+          const mappedLv = 10 + clearedCount * 10;
+          const maxRank = maxRarityForLevel(mappedLv);
+          const rw = rarityWeightsForLevel(mappedLv);
+          const shapeType = ShapeGen.pickShapeType(seed, avoidType, maxRank, rw);
+          const built = buildParams(seed, shapeType, evo, false, false);
           return {
             ...built,
-            tier: clearedCount < 2 ? 0 : clearedCount < 5 ? 1 : 2,
+            tier: clearedCount < 2 ? 0 : clearedCount < 4 ? 1 : 2,
             shells: [built.shells[0]],
           };
         }
 
+        function impossibleParams(idx) {
+          const seed = (0x1a551b1e ^ (idx * 2654435761)) >>> 0;
+          const evo = Evolutions.get(clamp(82 + (idx % 19), 82, 100), clamp(1 + ((seed >>> 4) % 150), 1, 150));
+          const impShapes = ShapeGen.SHAPE_TYPES.filter((t) => ShapeGen.rarityOf(t).rank === 5);
+          const shapeType = impShapes[Math.abs(idx - 1) % impShapes.length] || 'hypercube';
+          const built = buildParams(seed, shapeType, evo, false, true);
+          // Flagship bosses every 3rd level (or index 3, 6, 9...) unleash 3 full layers!
+          const wantLayers = idx % 3 === 0 ? 3 : 2;
+          if (built.shells.length < wantLayers) {
+            const base = built.shells[0];
+            while (built.shells.length < wantLayers) {
+              const sIdx = built.shells.length;
+              built.shells.push({
+                ...base,
+                maxStrips: Math.round(base.maxStrips * (sIdx === 1 ? 0.72 : 0.56)),
+                fillerBudget: Math.round(base.fillerBudget * 0.65),
+              });
+            }
+          }
+          return built;
+        }
+
         const isWall = (lv) => lv >= 20;
 
-        return { CAMPAIGN_COUNT, isWall, timeLimitFor, campaignParams, randomParams, dailyParams, endlessParams, timeAttackParams };
+        return { CAMPAIGN_COUNT, isWall, timeLimitFor, rarityWeightsForLevel, campaignParams, randomParams, dailyParams, endlessParams, timeAttackParams, impossibleParams };
       })();
 
       /* =====================================================================
@@ -3751,17 +4831,89 @@
             shapeCitadel: 'CITADEL',
             shapeArch: 'TRIPLE ARCH',
             shapeHelix: 'HELIX SPIRE',
+            shapePillar: 'MONOLITH',
+            shapeHourglass: 'HOURGLASS',
+            shapeDiamond: 'DIAMOND CORE',
+            shapeTemple: 'PAGODA FORTRESS',
+            shapeCage: 'BOMB VAULT',
+            shapeLantern: 'PAPER LANTERN',
+            shapeDonut: 'TORUS RING',
+            shapeArchway: 'L-BRIDGE',
+            shapeSteps: 'ZIGGURAT',
+            shapeCastle: 'TURRET KEEP',
+            shapeCross3d: 'STAR CROSS',
+            shapeSpire: 'OBELISK',
+            shapeFortress: 'BASTION',
+            shapeCrown: 'ROYAL CROWN',
+            shapeColosseum: 'COLOSSEUM',
+            shapeCubevault: 'PRISM VAULT',
+            shapeRingtower: 'HALO TOWER',
+            shapeBench: 'STONE BENCH',
+            shapeSofa: 'FOLD SOFA',
+            shapePedestal: 'PEDESTAL',
+            shapeTerrace: 'TERRACE',
+            shapeChalice: 'CHALICE',
+            shapeBridge: 'SKY BRIDGE',
+            shapeTotem2: 'TWIN TOTEM',
+            shapePyramid2: 'OCTA CORE',
+            shapeSphinx: 'SPHINX',
+            shapeAnvil: 'IRON ANVIL',
+            shapeZigtower: 'ZIG TOWER',
+            shapeBastion: 'WAR BASTION',
+            shapePalace: 'ROYAL PALACE',
+            shapeMonument: 'MONUMENT',
+            shapeCatacomb: 'CATACOMB',
+            shapePagoda2: 'GRAND PAGODA',
+            shapeAtrium: 'ATRIUM',
+            shapeFrame3d: 'HOLLOW FRAME II',
+            shapeBunker: 'STEEL BUNKER',
+            shapeWindowcube: 'WINDOW VAULT',
+            shapeLeviathan: 'LEVIATHAN',
+            shapeHypercube: 'HYPERCUBE',
+            shapeCathedral: 'CATHEDRAL',
+            shapeKraken: 'KRAKEN CORE',
+            shapeLabyrinth: 'LABYRINTH',
+            shapeScorpion: 'SCORPION',
+            shapeObsidian: 'OBSIDIAN',
+            shapeVortex: 'VORTEX',
+            shapeNexus: 'NEXUS CORE',
+            shapeChaos: 'CHAOS RELIC',
             rarCommon: 'COMMON',
-            rarUncommon: 'UNCOMMON',
+            rarUncommon: 'RARE',
             rarRare: 'RARE',
-            rarEpic: 'EPIC',
+            rarHard: 'HARD',
+            rarEpic: 'LEGENDARY',
+            rarLegendary: 'LEGENDARY',
             rarMythic: 'MYTHIC',
+            rarImpossible: 'IMPOSSIBLE',
+            impBtnTitle: '☠ IMPOSSIBLE',
+            impBtnSub: '2–3 layers · Bomb · Tiny swarm',
+            impBtnBestFmt: 'Cleared: {n} · Boss Mode',
+            impossibleN: 'BOSS',
+            rareAlertImpossible: '☠ IMPOSSIBLE! 2–3 Layers + Bomb + Ultra-tiny swarm!',
+            chatTagMistake: 'OOPS',
+            chatTagCombo: 'STREAK',
+            chatTagRare: 'RARE DROP',
+            chatTagHard: 'WARNING',
+            chatTagLegendary: 'LEGENDARY',
+            chatTagMythic: 'MYTHIC BOMB',
+            chatTagImpossible: '☠ BOSS ALERT',
+            chatTagFreeze: 'FREEZE',
+            chatTagPenalty: 'BOMB -1s',
+            chatTagBonus: 'BONUS',
+            chatTagHype: 'TIME ATTACK',
+            chatTagNudge: 'TIP',
             statMajorEvo: 'Major Evo',
             statMinorEvo: 'Minor Evo',
             statRare: 'Rare Cleared',
-            rareAlertRare: 'RARE SHAPE! Tight interlocking knot ahead!',
-            rareAlertEpic: 'EPIC SHAPE! Single-thread lock — good luck!',
-            rareAlertMythic: 'MYTHIC BOSS! Extreme lock + multi-layer!',
+            rareAlertRare: 'RARE SHAPE! Keep your eyes sharp!',
+            rareAlertHard: 'HARD SHAPE! Tight knots ahead!',
+            rareAlertLegendary: 'LEGENDARY! Double-layer & dense swarm!',
+            rareAlertEpic: 'LEGENDARY! Double-layer & dense swarm!',
+            rareAlertMythic: 'MYTHIC TIME BOMB! Peel arrows to reveal red freeze dots!',
+            bombFrozenBanner: '❄ BOMB FROZEN! Paused for 1 second!',
+            bombPenaltyBanner: '💣 -1s! Wrong arrow sped up the bomb!',
+            bombBoomTitle: 'BOOM! DETONATED!',
             timeUpTitle: "TIME'S UP!",
             noLivesTitle: 'OUT OF LIVES!',
             tryAgain: 'TRY AGAIN',
@@ -3818,6 +4970,42 @@
               'Every single peel was pure joy! Run it back!',
               'You crushed it out there! Keep that winning glow!',
             ],
+            rank0: 'Paper Novice',
+            rank1: 'Fold Seeker',
+            rank2: 'Knot Breaker',
+            rank3: 'Ribbon Sprinter',
+            rank4: 'Chai & Cube Legend',
+            rank5: 'Origami Master',
+            rank6: 'Mythic Maharaja',
+            rankNext: 'Next: {r} ({c}/{n})',
+            rankMax: 'MAX RANK UNLOCKED!',
+            missionsTitle: 'DAILY MISSIONS',
+            shopSecLabel: 'TRAIL & GURUJI SHOP',
+            mStrips: 'Peel {t} strips',
+            mShapes: 'Clear {t} shapes',
+            mRare: 'Clear 1 Rare+ shape',
+            mClean: 'Earn 1 Clean Peel',
+            mCombo: 'Hit a 3× fast streak',
+            missionDoneToast: 'Mission Complete! +{c} Coins!',
+            trailClassic: 'Ink Classic',
+            trailGold: 'Gold Foil',
+            trailSakura: 'Sakura Petals',
+            trailArcade: 'Neon Arcade',
+            hatPaper: 'Classic Paper',
+            hatCrown: 'Golden Crown',
+            hatNinja: 'Ninja Band',
+            shopEquipped: 'EQUIPPED',
+            shopEquip: 'USE',
+            shopNeedCoins: 'Need {c} more coins!',
+            morphBanner: 'ORIGAMI SHIFT! 90° TWIST!',
+            endlessBestFmt: 'BEST LV {n}',
+            endlessHighScore: 'HIGH SCORE: LV {n}',
+            endlessNewBest: 'NEW HIGH SCORE!',
+            endlessHeartsFmt: '♥ {h}/{m}',
+            endlessBonusWarn: 'BONUS ♥ LEVEL! Clear to earn +1 heart!',
+            endlessBonusGain: '+1 ♥ EARNED! ({h}/{m})',
+            endlessBonusFull: 'MILESTONE! Full {m}/{m} hearts!',
+            endlessNextBonus: 'Next +1♥ at LV {n}',
           },
           'hi-dl': {
             title: 'ARROW CUBE',
@@ -3922,17 +5110,89 @@
             shapeCitadel: 'QILA',
             shapeArch: 'TEEN DARWAZE',
             shapeHelix: 'CHAKRI TOWER',
-            rarCommon: 'AAAM',
-            rarUncommon: 'THODA KHAS',
+            shapePillar: 'LAMBA KHAMBA',
+            shapeHourglass: 'DAMRU',
+            shapeDiamond: 'HEERA',
+            shapeTemple: 'MAHAL QILA',
+            shapeCage: 'BOMB PINJRA',
+            shapeLantern: 'LAALTEN',
+            shapeDonut: 'CHALLA RING',
+            shapeArchway: 'PULIYA',
+            shapeSteps: 'PAADI',
+            shapeCastle: 'BURJ QILA',
+            shapeCross3d: 'SITAARA',
+            shapeSpire: 'MINAAR',
+            shapeFortress: 'GARH',
+            shapeCrown: 'SHAAHI TAJ',
+            shapeColosseum: 'AKHAADA',
+            shapeCubevault: 'SHEESHA QILA',
+            shapeRingtower: 'CHAKRA MINAAR',
+            shapeBench: 'BENCH',
+            shapeSofa: 'SOFA SET',
+            shapePedestal: 'CHABUTRA',
+            shapeTerrace: 'CHHAT',
+            shapeChalice: 'PYAALA',
+            shapeBridge: 'PUL',
+            shapeTotem2: 'JODI TOTEM',
+            shapePyramid2: 'ASHTAKON',
+            shapeSphinx: 'SPHINX',
+            shapeAnvil: 'LOHA NIHAAN',
+            shapeZigtower: 'ZIG MINAAR',
+            shapeBastion: 'BURJ GARH',
+            shapePalace: 'RAJMOHAL',
+            shapeMonument: 'SMARAK',
+            shapeCatacomb: 'TAHKHANA',
+            shapePagoda2: 'MAHA PAGODA',
+            shapeAtrium: 'CHOWK',
+            shapeFrame3d: 'KHOKHLA II',
+            shapeBunker: 'BUNKER',
+            shapeWindowcube: 'KHIDKI QILA',
+            shapeLeviathan: 'MAHADANAV',
+            shapeHypercube: 'HYPERCUBE',
+            shapeCathedral: 'BADA GIRJA',
+            shapeKraken: 'KRAKEN',
+            shapeLabyrinth: 'BHOOL BHULAIYA',
+            shapeScorpion: 'BICHHU',
+            shapeObsidian: 'KALA PATTHAR',
+            shapeVortex: 'BHANWAR',
+            shapeNexus: 'NEXUS CORE',
+            shapeChaos: 'CHAOS RAKSHAS',
+            rarCommon: 'COMMON',
+            rarUncommon: 'RARE',
             rarRare: 'RARE',
-            rarEpic: 'EPIC',
+            rarHard: 'HARD',
+            rarEpic: 'LEGENDARY',
+            rarLegendary: 'LEGENDARY',
             rarMythic: 'MYTHIC',
+            rarImpossible: 'IMPOSSIBLE',
+            impBtnTitle: '☠ IMPOSSIBLE',
+            impBtnSub: '2–3 layers · Bomb · Ultra tight!',
+            impBtnBestFmt: 'Jeete: {n} · Boss Mode',
+            impossibleN: 'BOSS',
+            rareAlertImpossible: '☠ IMPOSSIBLE! 2–3 Layers + Bomb + Bahut chhote arrows!',
+            chatTagMistake: 'ARRE!',
+            chatTagCombo: 'DHAMAKA',
+            chatTagRare: 'RARE',
+            chatTagHard: 'KHATRA',
+            chatTagLegendary: 'LEGENDARY',
+            chatTagMythic: 'MYTHIC BOMB',
+            chatTagImpossible: '☠ BOSS ALERT',
+            chatTagFreeze: 'FREEZE',
+            chatTagPenalty: 'BOMB -1s',
+            chatTagBonus: 'BONUS',
+            chatTagHype: 'TIME ATTACK',
+            chatTagNudge: 'TIP',
             statMajorEvo: 'Major Evo',
             statMinorEvo: 'Minor Evo',
             statRare: 'Rare Saaf',
-            rareAlertRare: 'RARE SHAPE AA GAYA! Ab asli dimaag lagega boss!',
-            rareAlertEpic: 'EPIC SHAPE! Ek hi rasta khula hai — dhoondh le!',
-            rareAlertMythic: 'MYTHIC BOSS! Extreme lock + double layer!',
+            rareAlertRare: 'RARE SHAPE! Ab asli maza aayega!',
+            rareAlertHard: 'HARD SHAPE! Bahut tight knot hai bhai!',
+            rareAlertLegendary: 'LEGENDARY! Double layer aur dense arrows!',
+            rareAlertEpic: 'LEGENDARY! Double layer aur dense arrows!',
+            rareAlertMythic: 'MYTHIC TIME BOMB! Arrow hatao aur laal dot dabao!',
+            bombFrozenBanner: '❄ BOMB RUK GAYA! 1 sec freeze mila!',
+            bombPenaltyBanner: '💣 -1s! Galat arrow se bomb tez ho gaya!',
+            bombBoomTitle: 'BOOM! BOMB PHAT GAYA!',
             timeUpTitle: 'TIME KHATAM!',
             noLivesTitle: 'JAAN GAYI BHAI!',
             tryAgain: 'PHIR SE TRY KAR',
@@ -3989,6 +5249,42 @@
               'Aag laga di screen pe! Phir se record tod do!',
               'Mazaa aa gaya boss! Har move kamaal tha!',
             ],
+            rank0: 'Kagaz Kid',
+            rank1: 'Teer Shikaari',
+            rank2: 'Gaanth Todoo',
+            rank3: 'Patti Rocket',
+            rank4: 'Chai & Cube Ustad',
+            rank5: 'Origami Guru',
+            rank6: 'Mythic Maharaja',
+            rankNext: 'Agla: {r} ({c}/{n})',
+            rankMax: 'FULL MAHARAJA LEVEL!',
+            missionsTitle: 'AAJ KE MISSIONS',
+            shopSecLabel: 'TRAIL & GURUJI SHOP',
+            mStrips: '{t} pattiyan kheencho',
+            mShapes: '{t} shapes saaf karo',
+            mRare: '1 Rare+ shape jeeto',
+            mClean: '1 Makhan Peel maaro',
+            mCombo: '3× fast combo maaro',
+            missionDoneToast: 'Mission Poora! +{c} Coins!',
+            trailClassic: 'Asli Ink',
+            trailGold: 'Sone Ki Chamak',
+            trailSakura: 'Gulabi Patti',
+            trailArcade: 'Neon Dhamaka',
+            hatPaper: 'Simple Kagaz',
+            hatCrown: 'Raj Mukut',
+            hatNinja: 'Ninja Patti',
+            shopEquipped: 'LAGA HUA',
+            shopEquip: 'LAGAO',
+            shopNeedCoins: '{c} coins aur chahiye bhai!',
+            morphBanner: 'ORIGAMI SHIFT! 90° GHUM GAYA!',
+            endlessBestFmt: 'BEST LV {n}',
+            endlessHighScore: 'HIGH SCORE: LV {n}',
+            endlessNewBest: 'NAYA HIGH SCORE!',
+            endlessHeartsFmt: '♥ {h}/{m}',
+            endlessBonusWarn: 'BONUS ♥ LEVEL! Clear karo aur +1 dil pao!',
+            endlessBonusGain: '+1 ♥ MILA! ({h}/{m})',
+            endlessBonusFull: 'SHABAASH! Full {m}/{m} dil hain!',
+            endlessNextBonus: 'Agla +1♥ LV {n} par',
           },
         };
 
@@ -4269,7 +5565,85 @@
           });
         }
 
-        return { setSound, soundOn, setVolume, getVolume, unlock, slide, thunk, plink, reveal, fanfare, click, undo, tick, gameOver, rareAlert, arcadeClear, comboUp };
+        function freeze() {
+          if (!ctx || !enabled) return;
+          const now = ctx.currentTime;
+          [880, 1174.66, 1567.98].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.04);
+            const g = ctx.createGain();
+            env(g, now + i * 0.04, 0.004, 0.16, 0.18);
+            osc.connect(g).connect(master);
+            osc.start(now + i * 0.04);
+            osc.stop(now + i * 0.04 + 0.24);
+          });
+        }
+
+        function bombTick(urgent = false) {
+          if (!ctx || !enabled) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          osc.type = urgent ? 'square' : 'triangle';
+          osc.frequency.setValueAtTime(urgent ? 240 : 185, now);
+          osc.frequency.exponentialRampToValueAtTime(95, now + 0.06);
+          const g = ctx.createGain();
+          env(g, now, 0.002, 0.065, urgent ? 0.18 : 0.1);
+          osc.connect(g).connect(master);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+
+        function bombBoom() {
+          if (!ctx || !enabled) return;
+          const now = ctx.currentTime;
+          // Phase 1: short rising pre-detonation surge (0 - 0.36s)
+          const whine = ctx.createOscillator();
+          whine.type = 'sawtooth';
+          whine.frequency.setValueAtTime(160, now);
+          whine.frequency.exponentialRampToValueAtTime(860, now + 0.36);
+          const wg = ctx.createGain();
+          wg.gain.setValueAtTime(0.001, now);
+          wg.gain.exponentialRampToValueAtTime(0.14, now + 0.33);
+          wg.gain.exponentialRampToValueAtTime(0.001, now + 0.39);
+          whine.connect(wg).connect(master);
+          whine.start(now);
+          whine.stop(now + 0.4);
+
+          // Phase 2: heavy cinematic sub-bass detonation + crackling blast tail (starts at +0.36s)
+          const t0 = now + 0.36;
+          const sub = ctx.createOscillator();
+          sub.type = 'sawtooth';
+          sub.frequency.setValueAtTime(135, t0);
+          sub.frequency.exponentialRampToValueAtTime(22, t0 + 1.45);
+          const sg = ctx.createGain();
+          sg.gain.setValueAtTime(0.001, t0);
+          sg.gain.linearRampToValueAtTime(0.42, t0 + 0.025);
+          sg.gain.exponentialRampToValueAtTime(0.001, t0 + 1.5);
+          sub.connect(sg).connect(master);
+          sub.start(t0);
+          sub.stop(t0 + 1.55);
+
+          // Noise roar tail
+          const bufLen = Math.floor(ctx.sampleRate * 1.4);
+          const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufLen, 1.45);
+          const noise = ctx.createBufferSource();
+          noise.buffer = buf;
+          const filt = ctx.createBiquadFilter();
+          filt.type = 'lowpass';
+          filt.frequency.setValueAtTime(1800, t0);
+          filt.frequency.exponentialRampToValueAtTime(140, t0 + 1.3);
+          const ng = ctx.createGain();
+          ng.gain.setValueAtTime(0.32, t0);
+          ng.gain.exponentialRampToValueAtTime(0.001, t0 + 1.35);
+          noise.connect(filt).connect(ng).connect(master);
+          noise.start(t0);
+          noise.stop(t0 + 1.4);
+        }
+
+        return { setSound, soundOn, setVolume, getVolume, unlock, slide, thunk, plink, reveal, fanfare, click, undo, tick, gameOver, rareAlert, arcadeClear, comboUp, freeze, bombTick, bombBoom };
       })();
 
       /* =====================================================================
@@ -4421,7 +5795,7 @@
             pushArrow(
               out,
               center.clone().addScaledVector(nVec, thick * 0.12),
-              fwd, nVec, cellSize, thick, topCol, sideCol
+              fwd, nVec, cellSize * widthMul, thick, topCol, sideCol
             );
           }
         }
@@ -4659,6 +6033,36 @@
           this.flying = [];
           this.bounceRigs = [];
           this.particles = null;
+          this.widthMul = 1;
+          this.bombGroup = null;
+          this.bombSprite = null;
+          this.bombCanvas = null;
+          this.bombCtx = null;
+          this.bombTex = null;
+          this.bombAuraMat = null;
+          this.bombSpark = null;
+          this.bombSparkMat = null;
+          this.bombLastKey = '';
+          this.bombFrozen = false;
+          this.bombDefused = false;
+          this.bombBandMat = null;
+          this.bombSec = 0;
+          this.bombPenaltyFlash = false;
+          this.bombTime = 0;
+          this.freezeDots = new Map();
+          this.blastGroup = null;
+          this.blastShards = [];
+          this.blastCore = null;
+          this.blastRing = null;
+          this.blastTimer = 0;
+          this.blastDur = 0;
+          this.blastDone = null;
+          this.blastFlash = null;
+          this.blastRing2 = null;
+          this.blastSmoke = [];
+          this.blastDetonated = false;
+          this.panY = 0;
+          this.panTargetY = 0;
           this._initParticles();
           this.onResize();
         }
@@ -4685,7 +6089,16 @@
           const fovRad = (this.camera.fov * Math.PI) / 180;
           const halfH = Math.tan(fovRad / 2) * this.camDist;
           const halfW = halfH * this.camera.aspect;
-          this.camera.position.set(CENTER_NUDGE_X * halfW, -CENTER_LIFT * halfH, this.camDist);
+          this.camera.position.set(CENTER_NUDGE_X * halfW, -CENTER_LIFT * halfH - (this.panY || 0), this.camDist);
+          this.camera.lookAt(0, -(this.panY || 0), 0);
+        }
+
+        panBy(dy) {
+          this.panTargetY = Math.min(1.85, Math.max(-1.85, (this.panTargetY || 0) + dy));
+        }
+
+        resetPan() {
+          this.panTargetY = 0;
         }
 
         zoomBy(factor) {
@@ -4736,25 +6149,62 @@
             this._dispose(this.cubeMesh);
             this.cubeMesh = null;
           }
+          this._clearBomb();
+          this.clearFreezeDots();
+          this._clearBlast();
 
           this.level = level;
           this.N = level.N;
           this.shape = level.shape && level.shape.type !== 'cube' ? level.shape : null;
           this.cellSize = this.shape ? this.shape.cellSize : 2 / this.N;
+          this.widthMul = level.ribbonScale || 1;
           this.activeShell = 0;
           this._zoomed = false;
+          this.panTargetY = 0;
+          this.panY = 0;
           this.onResize();
           if (this.shape) {
             this._buildPaperShape(this.shape);
-            if (this.shadow) this.shadow.position.set(0.05, -(this.shape.halfH + 0.41), 0);
+            if (this.shadow) {
+              this.shadow.visible = true;
+              this.shadow.position.set(0.05, -(this.shape.halfH + 0.41), 0);
+            }
           } else {
             this._buildPaperCube(level.N);
-            if (this.shadow) this.shadow.position.set(0.05, -1.41, 0);
+            if (this.shadow) {
+              this.shadow.visible = true;
+              this.shadow.position.set(0.05, -1.41, 0);
+            }
+          }
+          if (level.hasBomb) {
+            this._buildBomb();
           }
           this._buildActiveShell(0);
           for (let i = 1; i < level.shells.length; i++) this._buildDimShell(i);
           this.setRestPose();
-          this.group.scale.setScalar(1);
+          this.group.position.y = 0;
+          // Minor #11: crisp origami unfold / drop-in spawn animation
+          const endQ = this.group.quaternion.clone();
+          const startEuler = new THREE.Euler(REST_POSE.x - 0.34, REST_POSE.y - 0.55, REST_POSE.z + 0.08);
+          const startQ = new THREE.Quaternion().setFromEuler(startEuler);
+          this.group.quaternion.copy(startQ);
+          this.group.scale.setScalar(0.62);
+          this.group.position.y = 0.24;
+          this.anims.push({
+            t: 0,
+            dur: 0.48,
+            tick: (u) => {
+              const e = 1 - Math.pow(1 - u, 3);
+              this.group.quaternion.slerpQuaternions(startQ, endQ, e);
+              this.group.scale.setScalar(0.62 + 0.38 * easeOutBack(u));
+              this.group.position.y = 0.24 * (1 - e);
+            },
+            done: () => {
+              this.group.quaternion.copy(endQ);
+              this.group.scale.setScalar(1);
+              this.group.position.y = 0;
+            },
+          });
         }
 
         applyTheme() {
@@ -4776,6 +6226,7 @@
             const arrays = buildStripArrays(strip, this.N, {
               lift: this._lift(0),
               color: bandColor(this.activeShell, strip.band),
+              widthMul: this.widthMul || 1,
             }, this.shape);
             const mesh = new THREE.Mesh(arraysToGeometry(arrays), this.activeMat);
             mesh.userData.stripId = strip.id;
@@ -4791,6 +6242,7 @@
         setRestPose(pose = REST_POSE) {
           this.group.quaternion.set(0, 0, 0, 1);
           this.group.rotation.set(pose.x, pose.y, pose.z);
+          this.group.position.y = 0;
         }
 
         _lift(shellDelta) {
@@ -4922,6 +6374,7 @@
             const arrays = buildStripArrays(strip, this.N, {
               lift: this._lift(0),
               color: bandColor(shellIdx, strip.band),
+              widthMul: this.widthMul || 1,
             }, this.shape);
             const mesh = new THREE.Mesh(arraysToGeometry(arrays), this.activeMat);
             mesh.userData.stripId = strip.id;
@@ -4958,7 +6411,7 @@
           const ghost = this.dimMeshes.find((m) => m.userData.shellIdx === shellIdx);
           this.activeShell = shellIdx;
           this._buildActiveShell(shellIdx);
-          for (const m of this.stripMeshes.values()) m.scale.setScalar(0.985);
+          for (const m of this.stripMeshes.values()) m.scale.setScalar(0.86);
 
           const rebuildDeeper = () => {
             for (const m of this.dimMeshes.slice()) {
@@ -4971,14 +6424,15 @@
             }
           };
 
+          // Minor #8: dramatic outer -> inner shell pop reveal
           this.anims.push({
             t: 0,
-            dur: 0.7,
+            dur: 0.72,
             tick: (u) => {
               if (ghost) ghost.material.opacity = 1 - u;
-              const s = 0.985 + 0.015 * easeOutBack(u);
+              const s = 0.86 + 0.14 * easeOutBack(u);
               for (const m of this.stripMeshes.values()) m.scale.setScalar(s);
-              this.group.scale.setScalar(1 + 0.03 * Math.sin(u * Math.PI));
+              this.group.scale.setScalar(1 + 0.08 * Math.sin(u * Math.PI));
             },
             done: () => {
               if (ghost) {
@@ -4988,6 +6442,43 @@
               this.group.scale.setScalar(1);
               for (const m of this.stripMeshes.values()) m.scale.setScalar(1);
               rebuildDeeper();
+              if (onDone) onDone();
+            },
+          });
+        }
+
+        // Unique #1: Live origami 90-degree fold/twist morph for Mythic bosses
+        origamiMorph(onDone) {
+          const flash = document.getElementById('morphFlash');
+          if (flash) {
+            flash.classList.remove('active');
+            void flash.offsetWidth;
+            flash.classList.add('active');
+          }
+          this._morphFlip = !this._morphFlip;
+          const axis = this._morphFlip ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+          const startQ = this.group.quaternion.clone();
+          const rotQ = new THREE.Quaternion().setFromAxisAngle(axis, Math.PI / 2);
+          const endQ = rotQ.multiply(startQ.clone());
+          this.anims.push({
+            t: 0,
+            dur: 0.62,
+            tick: (u) => {
+              const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+              this.group.quaternion.slerpQuaternions(startQ, endQ, e);
+              let s = 1;
+              if (u < 0.42) {
+                const k = u / 0.42;
+                s = 1 - 0.19 * Math.sin(k * Math.PI * 0.5);
+              } else {
+                const k = (u - 0.42) / 0.58;
+                s = 0.81 + 0.19 * easeOutBack(k);
+              }
+              this.group.scale.setScalar(s);
+            },
+            done: () => {
+              this.group.quaternion.copy(endQ);
+              this.group.scale.setScalar(1);
               if (onDone) onDone();
             },
           });
@@ -5035,8 +6526,9 @@
 
         _drawRig(rig) {
           const s = rig.s;
-          const halfW = RIBBON_W * 0.5 * s * rig.wScale;
-          const s0 = rig.tailArc + rig.prog - RIBBON_W * 0.5 * s;
+          const wm = this.widthMul || 1;
+          const halfW = RIBBON_W * 0.5 * s * rig.wScale * wm;
+          const s0 = rig.tailArc + rig.prog - RIBBON_W * 0.5 * s * wm;
           const s1 = rig.headArc + rig.prog;
           const samples = railSamples(rig.rail, s0, s1, rig.smp);
           const sink = rig.sink;
@@ -5044,11 +6536,14 @@
           if (samples.length >= 2) {
             emitRibbon(sink, samples, halfW, rig.t3, rig.top, rig.side);
             const tip = samples[samples.length - 1];
+            rig.lastTipLocal = tip.p.clone();
             pushArrow(
               sink,
               tip.p.clone().addScaledVector(tip.n, rig.t3 * 0.12),
-              tip.d, tip.n, s * rig.wScale, rig.t3, rig.top, rig.side
+              tip.d, tip.n, s * rig.wScale * wm, rig.t3, rig.top, rig.side
             );
+          } else {
+            rig.lastTipLocal = null;
           }
           const geo = rig.mesh.geometry;
           geo.attributes.position.needsUpdate = true;
@@ -5079,6 +6574,7 @@
           const arrays = buildStripArrays(strip, this.N, {
             lift: this._lift(0),
             color: bandColor(this.activeShell, strip.band),
+            widthMul: this.widthMul || 1,
           }, this.shape);
           const mesh = new THREE.Mesh(arraysToGeometry(arrays), this.activeMat);
           mesh.userData.stripId = strip.id;
@@ -5151,7 +6647,7 @@
           rig.exitArc = exitArc;
           rig.lipArc = exitArc + cellSize * 0.5;
           rig.fadeSpan = cellSize * 6;
-          const tailStart = rig.tailArc - RIBBON_W * 0.5 * cellSize;
+          const tailStart = rig.tailArc - RIBBON_W * 0.5 * cellSize * (this.widthMul || 1);
           rig.progEnd = rig.lipArc + rig.fadeSpan - tailStart;
           rig.ant = opts.quick ? 0 : 0.11 * cellSize;
           rig.antDur = opts.quick ? 0 : 0.06;
@@ -5160,6 +6656,8 @@
           rig.t = 0;
           rig.done = onDone;
           rig.stripId = strip.id;
+          rig.trail = !!opts.trail;
+          rig.trailAcc = 0;
           rig.burstP = exitPt.clone().addScaledVector(exitDir, cellSize * 0.5);
           this.flying.push(rig);
         }
@@ -5352,11 +6850,596 @@
             rig.mat.opacity = 1 - fade * fade * fade;
             if (!rig.bursted && rig.headArc + rig.prog >= rig.lipArc) {
               rig.bursted = true;
-              this.burst(rig.burstP, rig.top);
+              // Burst only during Win/Loss preview replays — keep normal taps clean!
+              if (rig.trail) this.burst(rig.burstP, rig.top);
             }
             this._drawRig(rig);
+            // Live screen-space glowing ribbon trail ONLY during Win & Loss preview replays
+            if (rig.trail && rig.lastTipLocal && this.camera && this.canvas) {
+              rig.trailAcc = (rig.trailAcc || 0) + dt;
+              if (rig.trailAcc >= 0.014) {
+                rig.trailAcc = 0;
+                const wp = this.group.localToWorld(rig.lastTipLocal.clone());
+                const proj = wp.project(this.camera);
+                if (proj.z >= -1 && proj.z <= 1) {
+                  const rect = this.canvas.getBoundingClientRect();
+                  const sx = rect.left + (proj.x * 0.5 + 0.5) * rect.width;
+                  const sy = rect.top + (-proj.y * 0.5 + 0.5) * rect.height;
+                  FX.trail(sx, sy, '#' + rig.top.getHexString(), rig.mat.opacity);
+                }
+              }
+            }
           }
           this._tickParticles(dt);
+          if (this.bombGroup) {
+            this.bombTime += dt;
+            if (this.bombDefused) {
+              // Calm steady emerald glow when bomb is defused on win!
+              this.bombGroup.scale.setScalar(1 + Math.sin(this.bombTime * 1.4) * 0.015);
+              if (this.bombSpark) this.bombSpark.scale.setScalar(0.28);
+              if (this.bombAuraMat) this.bombAuraMat.opacity = 0.16 + 0.04 * Math.sin(this.bombTime * 1.4);
+            } else {
+              const pulseFreq = this.bombFrozen ? 1.5 : this.bombSec <= 12 ? 9.5 : 3.6;
+              const pulseAmt = this.bombFrozen ? 0.02 : this.bombSec <= 12 ? 0.12 : 0.055;
+              const pulse = 1 + Math.sin(this.bombTime * pulseFreq) * pulseAmt;
+              this.bombGroup.scale.setScalar(pulse);
+              if (this.bombSpark) {
+                const sFlick = this.bombFrozen ? 0.35 : 0.72 + 0.55 * Math.abs(Math.sin(this.bombTime * 27));
+                this.bombSpark.scale.setScalar(sFlick);
+              }
+              if (this.bombAuraMat) {
+                const baseOp = this.bombPenaltyFlash ? 0.42 : this.bombFrozen ? 0.28 : this.bombSec <= 12 ? 0.34 : 0.16;
+                this.bombAuraMat.opacity = baseOp * (0.72 + 0.28 * Math.sin(this.bombTime * pulseFreq));
+              }
+            }
+          }
+          if (this.freezeDots.size) {
+            const tNow = this.bombTime || (this.bombTime += dt);
+            for (const rec of this.freezeDots.values()) {
+              if (!rec.revealed || !rec.group.visible) continue;
+              if (rec.revealAnim < 1) {
+                rec.revealAnim = Math.min(1, rec.revealAnim + dt * 5.2);
+                rec.group.scale.setScalar(easeOutBack(rec.revealAnim));
+              } else if (!rec.used) {
+                const wobble = 1 + 0.2 * Math.sin(tNow * 6.5 + rec.phase);
+                rec.group.scale.setScalar(1.22 * wobble);
+                rec.haloMat.opacity = 0.56 * (0.72 + 0.28 * Math.sin(tNow * 6.5 + rec.phase));
+              }
+            }
+          }
+          // Smooth vertical pan damping
+          if (Math.abs((this.panTargetY || 0) - (this.panY || 0)) > 0.0008) {
+            this.panY += (this.panTargetY - this.panY) * Math.min(1, dt * 11);
+            this._applyCam();
+          }
+          if (this.blastGroup) {
+            this.blastTimer += dt;
+            const total = Math.max(0.01, this.blastDur);
+            const t = this.blastTimer;
+            const preDur = 0.42;
+            const u = Math.min(1, t / total);
+
+            // Phase 1: Pre-detonation tension surge (0 - 0.42s)
+            if (!this.blastDetonated) {
+              const p = Math.min(1, t / preDur);
+              const shake = 0.045 + p * 0.14;
+              this.group.position.set(
+                (Math.random() - 0.5) * shake,
+                (Math.random() - 0.5) * shake,
+                (Math.random() - 0.5) * shake
+              );
+              this.group.scale.setScalar(1 + p * 0.12 + Math.sin(p * 34) * 0.04);
+              if (this.bombGroup) {
+                this.bombGroup.scale.setScalar(1 + p * 0.95);
+                if (this.bombAuraMat) {
+                  this.bombAuraMat.color.setHex(p > 0.55 ? 0xffffff : 0xff2d20);
+                  this.bombAuraMat.opacity = 0.25 + p * 0.7;
+                }
+              }
+              if (t >= preDur) {
+                this._triggerDetonationNow();
+              }
+              return;
+            }
+
+            // Phase 2 & 3: Slow-mo expanding detonation, dual shockwaves, 72 tumbling shards & billowing smoke!
+            const bt = Math.max(0, t - preDur);
+            const bu = Math.min(1, bt / Math.max(0.01, total - preDur));
+            const easeOut = 1 - Math.pow(1 - bu, 3.2);
+            const slowMul = bt < 0.35 ? 0.52 : bt < 0.85 ? 0.78 : 1.0;
+
+            if (this.blastFlash) {
+              this.blastFlash.scale.setScalar(0.6 + easeOut * 6.4);
+              this.blastFlash.material.opacity = Math.max(0, (1 - Math.min(1, bt / 0.52)) * 0.95);
+            }
+            if (this.blastCore) {
+              this.blastCore.scale.setScalar(0.35 + easeOut * 6.0);
+              this.blastCore.material.opacity = Math.max(0, (1 - Math.pow(bu, 1.35)) * 0.92);
+              const colLerp = Math.min(1, bt / 0.9);
+              this.blastCore.material.color.setRGB(1.0, 0.45 * (1 - colLerp * 0.72), 0.08 * (1 - colLerp));
+            }
+            if (this.blastRing) {
+              this.blastRing.scale.setScalar(0.45 + easeOut * 9.2);
+              this.blastRing.material.opacity = Math.max(0, (1 - Math.pow(bu, 1.15)) * 0.92);
+            }
+            if (this.blastRing2) {
+              const r2u = Math.min(1, bt / 1.55);
+              this.blastRing2.scale.setScalar(0.35 + (1 - Math.pow(1 - r2u, 2.8)) * 10.5);
+              this.blastRing2.material.opacity = Math.max(0, (1 - r2u) * 0.78);
+            }
+            for (const sh of this.blastShards) {
+              sh.mesh.position.addScaledVector(sh.vel, dt * slowMul);
+              sh.vel.multiplyScalar(Math.pow(0.48, dt * 0.85));
+              sh.vel.y -= 2.9 * dt * slowMul;
+              sh.mesh.rotation.x += sh.rot.x * dt * slowMul;
+              sh.mesh.rotation.y += sh.rot.y * dt * slowMul;
+              sh.mesh.rotation.z += sh.rot.z * dt * slowMul;
+              const fadeU = Math.max(0, (bu - 0.12) / 0.88);
+              sh.mesh.scale.setScalar(Math.max(0.001, (1 - fadeU * 0.85) * sh.baseScale));
+              if (sh.mesh.material && sh.mesh.material.opacity !== undefined) {
+                sh.mesh.material.opacity = Math.max(0, 1 - Math.pow(fadeU, 1.45));
+              }
+            }
+            for (const sm of this.blastSmoke) {
+              sm.mesh.position.addScaledVector(sm.vel, dt * slowMul);
+              sm.vel.y += 0.35 * dt;
+              const su = Math.min(1, bt / sm.life);
+              sm.mesh.scale.setScalar(sm.baseScale * (0.65 + su * 2.4));
+              sm.mesh.material.opacity = Math.max(0, (1 - su) * sm.baseOp);
+            }
+            if (u >= 1) {
+              const doneCb = this.blastDone;
+              this.blastDone = null;
+              this._clearBlast();
+              if (doneCb) doneCb();
+            }
+          }
+        }
+
+        _clearBlast() {
+          if (this.blastGroup) {
+            this.scene.remove(this.blastGroup);
+            this.blastGroup.traverse((obj) => {
+              if (obj.geometry) obj.geometry.dispose();
+              if (obj.material && obj.material.dispose) obj.material.dispose();
+            });
+          }
+          this.blastGroup = null;
+          this.blastShards = [];
+          this.blastSmoke = [];
+          this.blastCore = null;
+          this.blastFlash = null;
+          this.blastRing = null;
+          this.blastRing2 = null;
+          this.blastTimer = 0;
+          this.blastDur = 0;
+          this.blastDetonated = false;
+          this.group.position.set(0, 0, 0);
+          this.group.scale.setScalar(1);
+        }
+
+        clearAfterBlast() {
+          this._clearBomb();
+          this.clearFreezeDots();
+          this._clearBlast();
+          for (const rig of this.bounceRigs.slice()) rig.clear();
+          this.bounceRigs = [];
+          for (const mesh of this.stripMeshes.values()) this._dispose(mesh);
+          this.stripMeshes.clear();
+          for (const mesh of this.dimMeshes) this._dispose(mesh);
+          this.dimMeshes = [];
+          for (const rig of this.flying) this._endFlight(rig, false);
+          this.flying = [];
+          this.anims = [];
+          if (this.cubeMesh) {
+            this._dispose(this.cubeMesh);
+            this.cubeMesh = null;
+          }
+          if (this.shadow) this.shadow.visible = false;
+        }
+
+        _triggerDetonationNow() {
+          this.blastDetonated = true;
+          this._clearBomb();
+          this.clearFreezeDots();
+          this.group.position.set(0, 0, 0);
+          this.group.scale.setScalar(1);
+          const origin = new THREE.Vector3(0, 0, 0);
+          const bg = this.blastGroup;
+          if (!bg) return;
+
+          // Blinding white-hot center flash
+          const flash = new THREE.Mesh(
+            new THREE.SphereGeometry(0.58, 22, 16),
+            new THREE.MeshBasicMaterial({ color: 0xfff8d6, transparent: true, opacity: 0.96, depthWrite: false, toneMapped: false })
+          );
+          flash.position.copy(origin);
+          bg.add(flash);
+          this.blastFlash = flash;
+
+          // Deep expanding fiery plasma core
+          const core = new THREE.Mesh(
+            new THREE.SphereGeometry(0.48, 24, 18),
+            new THREE.MeshBasicMaterial({ color: 0xff6d00, transparent: true, opacity: 0.92, depthWrite: false, toneMapped: false })
+          );
+          core.position.copy(origin);
+          bg.add(core);
+          this.blastCore = core;
+
+          // Primary camera-facing shockwave ring
+          const ring = new THREE.Mesh(
+            new THREE.TorusGeometry(0.58, 0.085, 10, 40),
+            new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.92, depthWrite: false, toneMapped: false })
+          );
+          ring.position.copy(origin);
+          ring.lookAt(this.camera.position);
+          bg.add(ring);
+          this.blastRing = ring;
+
+          // Secondary horizontal shockwave ring
+          const ring2 = new THREE.Mesh(
+            new THREE.TorusGeometry(0.62, 0.06, 8, 36),
+            new THREE.MeshBasicMaterial({ color: 0xff5b3a, transparent: true, opacity: 0.8, depthWrite: false, toneMapped: false })
+          );
+          ring2.position.copy(origin);
+          ring2.rotation.x = Math.PI / 2;
+          bg.add(ring2);
+          this.blastRing2 = ring2;
+
+          // 72 tumbling paper, ember & charred voxel debris shards!
+          const shardColors = [0xff2d20, 0xff6d00, 0xffea00, 0x1e1e1e, 0xf2eee4, 0xd9483b, 0x4b5563];
+          const shardGeo = new THREE.BoxGeometry(0.24, 0.14, 0.22);
+          for (let i = 0; i < 72; i++) {
+            const cHex = i < 24 ? 0xf2eee4 : shardColors[i % shardColors.length];
+            const mat = new THREE.MeshLambertMaterial({ color: cHex, transparent: true, opacity: 1 });
+            const m = new THREE.Mesh(shardGeo.clone(), mat);
+            const dir = new THREE.Vector3(
+              (Math.random() - 0.5) * 2,
+              (Math.random() - 0.22) * 2,
+              (Math.random() - 0.5) * 2
+            ).normalize();
+            m.position.copy(origin).addScaledVector(dir, 0.15 + Math.random() * 0.85);
+            const baseScale = 0.5 + Math.random() * 1.25;
+            m.scale.setScalar(baseScale);
+            bg.add(m);
+            this.blastShards.push({
+              mesh: m,
+              vel: dir.multiplyScalar(2.4 + Math.random() * 5.2),
+              rot: new THREE.Vector3(Math.random() * 11 - 5.5, Math.random() * 11 - 5.5, Math.random() * 11 - 5.5),
+              baseScale,
+            });
+          }
+
+          // 16 billowing cinematic smoke & ember clouds
+          const smokeGeo = new THREE.SphereGeometry(0.32, 12, 10);
+          for (let i = 0; i < 16; i++) {
+            const dark = i % 2 === 0;
+            const mat = new THREE.MeshBasicMaterial({
+              color: dark ? 0x262626 : 0xb45309,
+              transparent: true,
+              opacity: dark ? 0.5 : 0.42,
+              depthWrite: false,
+            });
+            const m = new THREE.Mesh(smokeGeo.clone(), mat);
+            const dir = new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.8 - 0.1, Math.random() - 0.5).normalize();
+            m.position.copy(origin).addScaledVector(dir, 0.25 + Math.random() * 0.55);
+            const baseScale = 0.65 + Math.random() * 0.85;
+            bg.add(m);
+            this.blastSmoke.push({
+              mesh: m,
+              vel: dir.multiplyScalar(0.9 + Math.random() * 1.4),
+              baseScale,
+              baseOp: dark ? 0.46 : 0.36,
+              life: 1.85 + Math.random() * 0.7,
+            });
+          }
+
+          // Huge layered particle burst
+          this.burst(origin, new THREE.Color(0xff2d20), { count: 60, speed: 3.8, life: 2.6, world: true });
+          this.burst(origin, new THREE.Color(0xffd166), { count: 52, speed: 3.2, life: 2.2, world: true });
+          this.burst(origin, new THREE.Color(0x1f2937), { count: 36, speed: 2.2, life: 2.8, world: true });
+
+          // Completely destroy intact shape & arrow strips so NOTHING remains after the blast!
+          for (const rig of this.bounceRigs.slice()) rig.clear();
+          this.bounceRigs = [];
+          for (const mesh of this.stripMeshes.values()) this._dispose(mesh);
+          this.stripMeshes.clear();
+          for (const mesh of this.dimMeshes) this._dispose(mesh);
+          this.dimMeshes = [];
+          for (const rig of this.flying) this._endFlight(rig, false);
+          this.flying = [];
+          this.anims = [];
+          if (this.cubeMesh) {
+            this._dispose(this.cubeMesh);
+            this.cubeMesh = null;
+          }
+          if (this.shadow) this.shadow.visible = false;
+        }
+
+        explodeShape(onDone) {
+          this._clearBlast();
+          const bg = new THREE.Group();
+          this.scene.add(bg);
+          this.blastGroup = bg;
+          this.blastShards = [];
+          this.blastSmoke = [];
+          this.blastTimer = 0;
+          this.blastDur = 2.95; // Long, dramatic 3-phase cinematic explosion!
+          this.blastDetonated = false;
+          this.blastDone = onDone || null;
+        }
+
+        _clearBomb() {
+          if (!this.bombGroup) return;
+          this.group.remove(this.bombGroup);
+          this.bombGroup.traverse((obj) => {
+            if (obj.geometry) obj.geometry.dispose();
+            if (obj.material) {
+              if (obj.material.map) obj.material.map.dispose();
+              if (obj.material.dispose) obj.material.dispose();
+            }
+          });
+          this.bombGroup = null;
+          this.bombSprite = null;
+          this.bombCanvas = null;
+          this.bombCtx = null;
+          this.bombTex = null;
+          this.bombAuraMat = null;
+          this.bombBandMat = null;
+          this.bombSpark = null;
+          this.bombSparkMat = null;
+          this.bombLastKey = '';
+          this.bombFrozen = false;
+          this.bombDefused = false;
+          this.bombPenaltyFlash = false;
+        }
+
+        _buildBomb() {
+          this._clearBomb();
+          const g = new THREE.Group();
+          const radius = Math.max(0.24, Math.min(0.42, (this.cellSize || 0.4) * 1.1));
+
+          const body = new THREE.Mesh(
+            new THREE.SphereGeometry(radius, 22, 18),
+            new THREE.MeshLambertMaterial({ color: 0x1e2024 })
+          );
+          g.add(body);
+
+          // Metallic rim band around the bomb equator (turns emerald green when defused!)
+          this.bombBandMat = new THREE.MeshLambertMaterial({ color: 0xd9483b });
+          const band = new THREE.Mesh(
+            new THREE.TorusGeometry(radius * 0.98, radius * 0.08, 8, 24),
+            this.bombBandMat
+          );
+          band.rotation.x = Math.PI / 2;
+          g.add(band);
+
+          // Brass collar cylinder
+          const collar = new THREE.Mesh(
+            new THREE.CylinderGeometry(radius * 0.34, radius * 0.4, radius * 0.24, 14),
+            new THREE.MeshLambertMaterial({ color: 0xc99a3a })
+          );
+          collar.position.set(0, radius * 0.94, 0);
+          g.add(collar);
+
+          // Curved-looking angled fuse stem
+          const fuse = new THREE.Mesh(
+            new THREE.CylinderGeometry(radius * 0.07, radius * 0.085, radius * 0.52, 8),
+            new THREE.MeshLambertMaterial({ color: 0xd8c39e })
+          );
+          fuse.position.set(radius * 0.12, radius * 1.24, 0);
+          fuse.rotation.z = -0.38;
+          g.add(fuse);
+
+          // Glowing fuse spark
+          this.bombSparkMat = new THREE.MeshBasicMaterial({ color: 0xffa726, toneMapped: false });
+          this.bombSpark = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.2, 12, 10), this.bombSparkMat);
+          this.bombSpark.position.set(radius * 0.24, radius * 1.48, 0);
+          g.add(this.bombSpark);
+
+          // Translucent pulsing aura shell
+          this.bombAuraMat = new THREE.MeshBasicMaterial({
+            color: 0xff3b30, transparent: true, opacity: 0.18, depthWrite: false, toneMapped: false,
+          });
+          const aura = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.48, 18, 14), this.bombAuraMat);
+          g.add(aura);
+
+          // Crisp live countdown badge sprite
+          const c = document.createElement('canvas');
+          c.width = 256;
+          c.height = 128;
+          this.bombCanvas = c;
+          this.bombCtx = c.getContext('2d');
+          this.bombTex = new THREE.CanvasTexture(c);
+          this.bombTex.colorSpace = THREE.SRGBColorSpace;
+          const spMat = new THREE.SpriteMaterial({
+            map: this.bombTex,
+            transparent: true,
+            depthTest: true,
+            toneMapped: false,
+          });
+          const sprite = new THREE.Sprite(spMat);
+          sprite.scale.set(radius * 3.15, radius * 1.58, 1);
+          sprite.position.set(0, 0, radius * 1.05);
+          g.add(sprite);
+          this.bombSprite = sprite;
+
+          this.bombGroup = g;
+          this.group.add(g);
+          this.bombLastKey = '';
+          this.updateBombVisual(60, false, false, false);
+        }
+
+        updateBombVisual(sec, frozen = false, penaltyFlash = false, defused = false) {
+          if (!this.bombGroup || !this.bombCtx || !this.bombTex) return;
+          const s = Math.max(0, Math.ceil(sec));
+          const key = `${s}|${frozen ? 1 : 0}|${penaltyFlash ? 1 : 0}|${defused ? 1 : 0}`;
+          this.bombSec = s;
+          this.bombFrozen = !!frozen;
+          this.bombDefused = !!defused;
+          this.bombPenaltyFlash = !!penaltyFlash;
+          if (key === this.bombLastKey) return;
+          this.bombLastKey = key;
+
+          const ctx = this.bombCtx;
+          ctx.clearRect(0, 0, 256, 128);
+          const urgent = !defused && s <= 12;
+          const bg = defused ? 'rgba(5,150,105,0.95)'
+            : frozen ? 'rgba(14,116,144,0.92)'
+            : penaltyFlash ? 'rgba(185,28,28,0.96)'
+            : urgent ? 'rgba(220,38,38,0.94)'
+            : 'rgba(24,24,27,0.9)';
+          const border = defused ? '#6ee7b7'
+            : frozen ? '#67e8f9'
+            : penaltyFlash ? '#fecaca'
+            : urgent ? '#fca5a5'
+            : '#f59e0b';
+          const fg = defused ? '#ecfdf5'
+            : frozen ? '#ecfeff'
+            : penaltyFlash ? '#ffffff'
+            : urgent ? '#fee2e2'
+            : '#fef08a';
+
+          ctx.fillStyle = bg;
+          ctx.strokeStyle = border;
+          ctx.lineWidth = 8;
+          ctx.beginPath();
+          const rx = 20, ry = 18, rw = 216, rh = 92, rad = 26;
+          ctx.moveTo(rx + rad, ry);
+          ctx.arcTo(rx + rw, ry, rx + rw, ry + rh, rad);
+          ctx.arcTo(rx + rw, ry + rh, rx, ry + rh, rad);
+          ctx.arcTo(rx, ry + rh, rx, ry, rad);
+          ctx.arcTo(rx, ry, rx + rw, ry, rad);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = fg;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const mins = Math.floor(s / 60);
+          const secs = String(s % 60).padStart(2, '0');
+          const timeText = mins > 0 ? `${mins}:${secs}` : `${s}s`;
+          if (defused) {
+            ctx.font = '900 44px "Avenir Next", Avenir, monospace';
+            ctx.fillText(timeText, 128, 52);
+            ctx.font = '800 18px "Avenir Next", Avenir, sans-serif';
+            ctx.fillStyle = '#bbf7d0';
+            ctx.fillText('DEFUSED', 128, 86);
+          } else if (frozen) {
+            ctx.font = '900 44px "Avenir Next", Avenir, sans-serif';
+            ctx.fillText('FREEZE', 128, 66);
+          } else {
+            ctx.font = '900 58px "Avenir Next", Avenir, monospace';
+            ctx.fillText(timeText, 128, 66);
+          }
+          this.bombTex.needsUpdate = true;
+
+          if (this.bombAuraMat) {
+            this.bombAuraMat.color.setHex(defused ? 0x10b981 : frozen ? 0x06b6d4 : penaltyFlash ? 0xff1744 : urgent ? 0xff2d20 : 0xf59e0b);
+          }
+          if (this.bombBandMat) {
+            this.bombBandMat.color.setHex(defused ? 0x22c55e : frozen ? 0x06b6d4 : 0xd9483b);
+          }
+          if (this.bombSparkMat) {
+            this.bombSparkMat.color.setHex(defused ? 0x34d399 : frozen ? 0x67e8f9 : urgent ? 0xff5252 : 0xffa726);
+          }
+        }
+
+        clearFreezeDots() {
+          for (const rec of this.freezeDots.values()) {
+            this.group.remove(rec.group);
+            rec.group.traverse((obj) => {
+              if (obj.geometry) obj.geometry.dispose();
+              if (obj.material && obj.material.dispose) obj.material.dispose();
+            });
+          }
+          this.freezeDots.clear();
+        }
+
+        buildFreezeDots(dots) {
+          this.clearFreezeDots();
+          if (!dots || !dots.length) return;
+          const s = this.cellSize || 2 / this.N;
+          const lift = this._lift(0) * 0.42;
+          dots.forEach((dot, idx) => {
+            const posArr = Geom.voxelFaceletCenter(dot.cell, this.N, lift, this.shape);
+            const g = new THREE.Group();
+            g.position.set(posArr[0], posArr[1], posArr[2]);
+            // Strictly hidden until the covering arrow strip is peeled away!
+            g.visible = !!dot.revealed;
+
+            const coreMat = new THREE.MeshBasicMaterial({ color: 0xff2d20, toneMapped: false });
+            const core = new THREE.Mesh(new THREE.SphereGeometry(s * 0.16, 14, 12), coreMat);
+            g.add(core);
+
+            const haloMat = new THREE.MeshBasicMaterial({
+              color: 0xff453a, transparent: true, opacity: 0.48, depthWrite: false, toneMapped: false,
+            });
+            const halo = new THREE.Mesh(new THREE.SphereGeometry(s * 0.28, 14, 12), haloMat);
+            g.add(halo);
+
+            // Slightly larger invisible hit mesh for crisp mobile taps once revealed
+            const hitMesh = new THREE.Mesh(
+              new THREE.SphereGeometry(s * 0.36, 10, 8),
+              new THREE.MeshBasicMaterial({ visible: false })
+            );
+            hitMesh.userData.freezeDotId = dot.id;
+            g.add(hitMesh);
+
+            this.group.add(g);
+            this.freezeDots.set(dot.id, {
+              id: dot.id,
+              group: g,
+              coreMat,
+              haloMat,
+              hitMesh,
+              used: !!dot.used,
+              revealed: !!dot.revealed,
+              revealAnim: dot.revealed ? 1 : 0,
+              phase: idx * 1.4,
+            });
+          });
+        }
+
+        setFreezeDotRevealed(dotId, revealed = true) {
+          const rec = this.freezeDots.get(dotId);
+          if (!rec) return;
+          rec.revealed = !!revealed;
+          rec.group.visible = !!revealed;
+          if (revealed) {
+            rec.revealAnim = 0;
+            rec.group.scale.setScalar(0.01);
+          }
+        }
+
+        setFreezeDotUsed(dotId) {
+          const rec = this.freezeDots.get(dotId);
+          if (!rec) return;
+          rec.used = true;
+          rec.coreMat.color.setHex(0x22c55e);
+          rec.haloMat.color.setHex(0x4ade80);
+          rec.haloMat.opacity = 0.22;
+          rec.group.scale.setScalar(1.0);
+        }
+
+        raycastFreezeDot(ndcX, ndcY) {
+          if (!this.freezeDots.size) return null;
+          // STRICTLY only allow tapping dots whose covering arrow has already been removed!
+          const dotTargets = [];
+          for (const rec of this.freezeDots.values()) {
+            if (rec.revealed && !rec.used && rec.group.visible) dotTargets.push(rec.hitMesh);
+          }
+          if (!dotTargets.length) return null;
+          const rc = new THREE.Raycaster();
+          rc.setFromCamera(new THREE.Vector2(ndcX, ndcY), this.camera);
+          const dotHits = rc.intersectObjects(dotTargets, false);
+          if (!dotHits.length) return null;
+          const bestDot = dotHits[0];
+          const dotId = bestDot.object.userData.freezeDotId;
+          const rec = this.freezeDots.get(dotId);
+          if (!rec || !rec.revealed || rec.used || !rec.group.visible) return null;
+          return dotId;
         }
 
         render() {
@@ -5433,6 +7516,7 @@
           canvas.addEventListener('pointermove', (e) => this._move(e));
           canvas.addEventListener('pointerup', (e) => this._up(e));
           canvas.addEventListener('pointercancel', (e) => this._cancel(e));
+          canvas.addEventListener('contextmenu', (e) => e.preventDefault());
           canvas.addEventListener('wheel', (e) => {
             e.preventDefault();
             this._gesture();
@@ -5458,10 +7542,12 @@
             x0: e.clientX, y0: e.clientY,
             t0: performance.now(), moved: 0,
             touch: e.pointerType === 'touch',
+            panning: e.button === 2 || e.shiftKey,
           });
           if (this._pointers.size === 2) {
             const [p1, p2] = [...this._pointers.values()];
             this._pinchDist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+            this._pinchMidY = (p1.y + p2.y) * 0.5;
           }
           this.vel.x = 0;
           this.vel.y = 0;
@@ -5479,11 +7565,20 @@
           if (this._pointers.size === 2) {
             const [p1, p2] = [...this._pointers.values()];
             const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+            const midY = (p1.y + p2.y) * 0.5;
             if (this._pinchDist > 0) this.r.zoomBy(this._pinchDist / Math.max(dist, 1));
+            if (this._pinchMidY !== undefined) {
+              this.r.panBy((midY - this._pinchMidY) * 0.0085);
+            }
             this._pinchDist = dist;
+            this._pinchMidY = midY;
             return;
           }
           if (!this.enabled) return;
+          if (p.panning || e.shiftKey) {
+            this.r.panBy(dy * 0.0085);
+            return;
+          }
           const sens = 0.0052;
           this._rotate(dx * sens, dy * sens);
           this.vel.x = dx * sens;
@@ -5533,6 +7628,89 @@
       }
 
       /* =====================================================================
+       * FX — Canvas 2D trail ribbon sparks for Win & Loss preview replays
+       * ===================================================================== */
+      const FX = (() => {
+        let canvas = null;
+        let ctx = null;
+        let w = 0, h = 0, dpr = 1;
+        let parts = [];
+
+        function resize() {
+          if (!canvas) return;
+          dpr = Math.min(2, window.devicePixelRatio || 1);
+          w = window.innerWidth;
+          h = window.innerHeight;
+          canvas.width = Math.max(1, Math.floor(w * dpr));
+          canvas.height = Math.max(1, Math.floor(h * dpr));
+          if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function init(el) {
+          canvas = el;
+          ctx = canvas ? canvas.getContext('2d') : null;
+          resize();
+        }
+
+        function clear() {
+          parts = [];
+          if (ctx) ctx.clearRect(0, 0, w, h);
+        }
+
+        function trail(x, y, color, alphaMul = 1) {
+          if (!ctx || alphaMul <= 0.05) return;
+          if (parts.length > 260) parts.splice(0, parts.length - 200);
+          for (let i = 0; i < 2; i++) {
+            parts.push({
+              x: x + (Math.random() - 0.5) * 6,
+              y: y + (Math.random() - 0.5) * 6,
+              vx: (Math.random() - 0.5) * 34,
+              vy: (Math.random() - 0.5) * 34 - 8,
+              size: i === 0 ? (6.5 + Math.random() * 4.5) : (3 + Math.random() * 3.2),
+              life: 0,
+              maxLife: i === 0 ? 0.34 : 0.48,
+              color: i === 0 ? color : '#ffd166',
+              alphaMul,
+              ring: i === 0,
+            });
+          }
+        }
+
+        function update(dt) {
+          if (!ctx || !parts.length) return;
+          ctx.clearRect(0, 0, w, h);
+          const next = [];
+          for (let i = 0; i < parts.length; i++) {
+            const p = parts[i];
+            p.life += dt;
+            if (p.life >= p.maxLife) continue;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            const u = p.life / p.maxLife;
+            const alpha = Math.max(0, (1 - u) * (1 - u) * p.alphaMul);
+            const r = Math.max(0.8, p.size * (1 - u * 0.65));
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r * 0.5, 0, Math.PI * 2);
+            ctx.fill();
+            if (p.ring) {
+              ctx.strokeStyle = 'rgba(21,21,21,0.35)';
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+            ctx.restore();
+            next.push(p);
+          }
+          parts = next;
+          if (!parts.length) ctx.clearRect(0, 0, w, h);
+        }
+
+        return { init, resize, clear, trail, update };
+      })();
+
+      /* =====================================================================
        * UI — screens, level grid, HUD, toast & clear card (ui.js)
        * ===================================================================== */
       const $ = (id) => document.getElementById(id);
@@ -5542,8 +7720,14 @@
           this.h = handlers;
           this._toastTimer = 0;
           this._bannerTimer = 0;
+          this._bannerSwapTimer = 0;
+          this._bannerHideTimer = 0;
           $('btnPlay').addEventListener('click', () => { AudioSFX.click(); this.h.onPlay(); });
           $('btnTimeAttack').addEventListener('click', () => { AudioSFX.click(); if (this.h.onTimeAttack) this.h.onTimeAttack(); });
+          $('btnImpossible').addEventListener('click', () => { AudioSFX.click(); if (this.h.onImpossible) this.h.onImpossible(); });
+          $('btnPanUp').addEventListener('click', () => { AudioSFX.click(); if (this.h.onPan) this.h.onPan(0.55); });
+          $('btnPanReset').addEventListener('click', () => { AudioSFX.click(); if (this.h.onPanReset) this.h.onPanReset(); });
+          $('btnPanDown').addEventListener('click', () => { AudioSFX.click(); if (this.h.onPan) this.h.onPan(-0.55); });
           $('btnLevels').addEventListener('click', () => { AudioSFX.click(); this.showLevels(); });
           $('btnEndless').addEventListener('click', () => { AudioSFX.click(); this.h.onEndless(); });
           $('btnRandom').addEventListener('click', () => { AudioSFX.click(); this.h.onRandom(); });
@@ -5640,8 +7824,16 @@
           const { t } = I18n;
           if (this._titleState) {
             const s = this._titleState;
+            const st = this.h.getStats ? this.h.getStats() : Stats.DEFAULT_SAVE;
             $('btnPlay').textContent = s.lv > 1 ? t('continue_') + ' · ' + s.lv : t('play');
-            $('btnEndless').textContent = s.lv > 12 ? t('endless') : t('endlessLocked');
+            if (s.lv > 12) {
+              const best = st.endlessBest || 0;
+              $('btnEndless').textContent = best > 0
+                ? t('endless') + ' · ' + t('endlessBestFmt').replace('{n}', best)
+                : t('endless');
+            } else {
+              $('btnEndless').textContent = t('endlessLocked');
+            }
             const streak = s.dailyStreak > 1 ? ' 🔥' + s.dailyStreak : '';
             $('btnDaily').textContent = s.dailyDoneToday
               ? t('daily') + ' ✓' + streak
@@ -5674,6 +7866,15 @@
               ? t('taBestFmt').replace('{s}', st.taBestShapes || 0).replace('{p}', Number(st.taBestScore || 0).toLocaleString())
               : t('taSub');
           }
+          const impTitleEl = $('impBtnTitle');
+          if (impTitleEl) impTitleEl.textContent = t('impBtnTitle');
+          const impSubEl = $('impBtnSub');
+          if (impSubEl) {
+            const st = this.h.getStats ? this.h.getStats() : Stats.DEFAULT_SAVE;
+            impSubEl.textContent = (st.impossibleCleared || 0) > 0
+              ? t('impBtnBestFmt').replace('{n}', st.impossibleCleared)
+              : t('impBtnSub');
+          }
           $('txtUndo').textContent = t('undo');
           $('txtHint').textContent = t('hint');
           $('txtMenu').textContent = t('menu');
@@ -5695,6 +7896,13 @@
           this.syncSound();
           const data = this.h.getStats ? this.h.getStats() : Stats.DEFAULT_SAVE;
           this.syncVolume(data.volume);
+          this.syncMeta();
+        }
+
+        syncMeta() {
+          const data = this.h.getStats ? this.h.getStats() : Stats.DEFAULT_SAVE;
+          const rank = Stats.computeRank(data);
+          $('titleRank').textContent = I18n.t(rank.key).toUpperCase();
         }
 
         syncSound() {
@@ -5733,10 +7941,8 @@
           const endless = $('btnEndless');
           if (state.lv > 12) {
             endless.disabled = false;
-            endless.textContent = t('endless');
           } else {
             endless.disabled = true;
-            endless.textContent = t('endlessLocked');
           }
           this.applyLang();
         }
@@ -5812,6 +8018,12 @@
           $('hud').classList.add('hidden');
           const data = this.h.getStats ? this.h.getStats() : Stats.DEFAULT_SAVE;
           const { t } = I18n;
+          const rank = Stats.computeRank(data);
+          $('rankCardTitle').textContent = t(rank.key).toUpperCase();
+          $('rankCardFill').style.width = rank.pct + '%';
+          $('rankCardNext').textContent = rank.nextKey
+            ? t('rankNext').replace('{r}', t(rank.nextKey)).replace('{c}', rank.pts).replace('{n}', rank.nextAt)
+            : t('rankMax');
 
           $('statsTitle').textContent = t('statsTitle');
           $('achSecTitle').textContent = t('achievements');
@@ -5981,14 +8193,26 @@
               evoChip.classList.add('hidden');
             }
           }
+          this.setLayer(0, opts.shellCount || 1);
           this.setProgress(0, 1);
           this.setTaps(0);
           this.setUndoEnabled(false);
-          this.setTimer(opts.timeLimit > 0 ? opts.timeLimit : null);
+          this.setTimer(opts.timeLimit > 0 ? opts.timeLimit : null, { bomb: !!opts.hasBomb });
           this.setLives(opts.lives ?? null, false);
           this.setTimeAttackHUD(opts.ta || null);
           this.hideBanner();
           $('tutorial').textContent = '';
+        }
+
+        setLayer(activeIdx, shellCount) {
+          const el = $('chipLayer');
+          if (!el) return;
+          if (!shellCount || shellCount <= 1) {
+            el.classList.add('hidden');
+            return;
+          }
+          el.textContent = 'L' + (activeIdx + 1) + '/' + shellCount;
+          el.classList.remove('hidden');
         }
 
         setTimeAttackHUD(ta) {
@@ -6056,26 +8280,44 @@
           $('btnTaMenu').textContent = t('menu');
         }
 
-        setTimer(seconds) {
+        setTimer(seconds, opts = {}) {
           const chip = $('chipTimer');
           const border = $('pulseBorder');
+          const fBorder = $('freezeBorder');
           if (seconds === null || seconds === undefined) {
             chip.classList.add('hidden');
-            chip.classList.remove('low');
+            chip.classList.remove('low', 'bomb', 'frozen', 'defused', 'penalty');
             border.classList.remove('active');
+            if (fBorder) fBorder.classList.remove('active');
             return;
           }
           const s = Math.max(0, Math.ceil(seconds));
           const mins = Math.floor(s / 60);
           const secs = s % 60;
-          $('timerVal').textContent = mins + ':' + String(secs).padStart(2, '0');
+          const timeStr = mins + ':' + String(secs).padStart(2, '0');
+          if (opts.bomb) {
+            $('timerVal').textContent = (opts.defused ? '✓ ' : opts.frozen ? '❄ ' : '💣 ') + timeStr;
+            chip.classList.add('bomb');
+            chip.classList.toggle('frozen', !!opts.frozen);
+            chip.classList.toggle('defused', !!opts.defused);
+            if (fBorder) fBorder.classList.toggle('active', !!opts.frozen && !opts.defused);
+          } else {
+            $('timerVal').textContent = timeStr;
+            chip.classList.remove('bomb', 'frozen', 'defused');
+            if (fBorder) fBorder.classList.remove('active');
+          }
+          if (opts.penalty) {
+            chip.classList.remove('penalty');
+            void chip.offsetWidth;
+            chip.classList.add('penalty');
+          }
           chip.classList.remove('hidden');
-          const isLow = s > 0 && s <= 10;
+          const isLow = !opts.frozen && !opts.defused && s > 0 && s <= (opts.bomb ? 12 : 10);
           chip.classList.toggle('low', isLow);
           border.classList.toggle('active', isLow);
         }
 
-        setLives(lives, shake = false) {
+        setLives(lives, shake = false, gained = false) {
           const chip = $('chipLives');
           if (lives === null || lives === undefined) {
             chip.classList.add('hidden');
@@ -6085,6 +8327,11 @@
           const hearts = chip.querySelectorAll('.heart');
           hearts.forEach((h, i) => {
             h.classList.toggle('lost', i >= lives);
+            if (gained && i === lives - 1) {
+              h.classList.remove('gained');
+              void h.offsetWidth;
+              h.classList.add('gained');
+            }
           });
           if (shake) {
             chip.classList.remove('shake');
@@ -6101,39 +8348,76 @@
           app.classList.add('shake');
         }
 
-        showBanner(msg, kind = 'mistake', dur = 1800) {
-          const el = $('topBanner');
-          const wasShown = el.classList.contains('show');
-          el.textContent = msg;
-          el.classList.remove('mistake', 'combo', 'rare', 'epic', 'mythic', 'hype', 'nudge', 'bump');
-          if (kind === 'combo' || kind === 'rare' || kind === 'epic' || kind === 'mythic' || kind === 'hype' || kind === 'nudge') {
-            el.classList.add(kind);
-          } else {
-            el.classList.add('mistake');
+        showBanner(msg, kind = 'mistake', dur = 4000) {
+          const wrap = $('topBanner');
+          if (!wrap) return;
+          const valid = ['mistake', 'combo', 'rare', 'hard', 'legendary', 'epic', 'mythic', 'impossible', 'hype', 'nudge', 'bonus', 'freeze', 'penalty'];
+          const cls = valid.includes(kind) ? kind : 'mistake';
+          const tagMap = {
+            mistake: 'chatTagMistake',
+            combo: 'chatTagCombo',
+            rare: 'chatTagRare',
+            hard: 'chatTagHard',
+            legendary: 'chatTagLegendary',
+            epic: 'chatTagLegendary',
+            mythic: 'chatTagMythic',
+            impossible: 'chatTagImpossible',
+            freeze: 'chatTagFreeze',
+            penalty: 'chatTagPenalty',
+            bonus: 'chatTagBonus',
+            hype: 'chatTagHype',
+            nudge: 'chatTagNudge',
+          };
+
+          // Smoothly retire excess bubbles so the chat stack stays crisp (max 2 visible)
+          const active = [...wrap.querySelectorAll('.chat-msg:not(.fly-out):not(.fading-out)')];
+          if (active.length >= 2) {
+            const old = active[0];
+            old.classList.add('fading-out');
+            old.classList.remove('show');
+            setTimeout(() => { if (old.parentNode) old.parentNode.removeChild(old); }, 180);
           }
-          el.classList.add('show');
-          if (wasShown) {
-            void el.offsetWidth;
-            el.classList.add('bump');
-          }
-          clearTimeout(this._bannerTimer);
-          this._bannerTimer = setTimeout(() => {
-            el.classList.remove('show', 'bump');
+
+          const bubble = document.createElement('div');
+          bubble.className = 'chat-msg ' + cls;
+          const tagEl = document.createElement('span');
+          tagEl.className = 'chat-tag';
+          tagEl.textContent = I18n.t(tagMap[cls] || 'chatTagMistake');
+          const txtEl = document.createElement('span');
+          txtEl.textContent = msg;
+          bubble.appendChild(tagEl);
+          bubble.appendChild(txtEl);
+          wrap.appendChild(bubble);
+
+          void bubble.offsetWidth;
+          bubble.classList.add('show');
+
+          setTimeout(() => {
+            if (!bubble.parentNode) return;
+            bubble.classList.remove('show');
+            bubble.classList.add('fly-out');
+            setTimeout(() => {
+              if (bubble.parentNode) bubble.parentNode.removeChild(bubble);
+            }, 420);
           }, dur);
         }
 
         hideBanner() {
           clearTimeout(this._bannerTimer);
-          const el = $('topBanner');
-          if (el) el.classList.remove('show', 'bump');
+          clearTimeout(this._bannerSwapTimer);
+          clearTimeout(this._bannerHideTimer);
+          const wrap = $('topBanner');
+          if (wrap) wrap.innerHTML = '';
         }
 
         clearAlerts() {
           this.hideBanner();
           const border = $('pulseBorder');
           if (border) border.classList.remove('active');
+          const fBorder = $('freezeBorder');
+          if (fBorder) fBorder.classList.remove('active');
           const chip = $('chipTimer');
-          if (chip) chip.classList.remove('low');
+          if (chip) chip.classList.remove('low', 'bomb', 'frozen', 'defused', 'penalty');
         }
 
         setTaps(n) { $('tapsN').textContent = n; }
@@ -6152,7 +8436,30 @@
 
         tutorial(msg) { $('tutorial').textContent = msg || ''; }
 
-        showClear({ label, taps, clean, isLast, quote, evoText, rarity }) {
+        _renderEndlessMeta(containerId, meta) {
+          const wrap = $(containerId);
+          if (!wrap) return;
+          if (!meta) {
+            wrap.classList.add('hidden');
+            wrap.innerHTML = '';
+            return;
+          }
+          const { t } = I18n;
+          wrap.innerHTML = '';
+          const addPill = (txt, cls) => {
+            const sp = document.createElement('span');
+            sp.className = 'endless-pill ' + cls;
+            sp.textContent = txt;
+            wrap.appendChild(sp);
+          };
+          addPill(t('endlessHighScore').replace('{n}', meta.highScore), meta.isNewBest ? 'newbest' : '');
+          if (meta.isNewBest) addPill(t('endlessNewBest'), 'newbest');
+          addPill(t('endlessHeartsFmt').replace('{h}', meta.hearts).replace('{m}', meta.maxHearts), 'hearts');
+          if (meta.bonusMsg) addPill(meta.bonusMsg, 'bonus');
+          wrap.classList.remove('hidden');
+        }
+
+        showClear({ label, taps, clean, isLast, quote, evoText, rarity, endlessMeta }) {
           document.body.dataset.state = 'clear';
           this.clearAlerts();
           this.hideCongrats();
@@ -6170,6 +8477,7 @@
               ce.classList.add('hidden');
             }
           }
+          this._renderEndlessMeta('clearEndlessMeta', endlessMeta || null);
           $('clearTaps').textContent = taps + ' ' + t('taps');
           $('clearQuote').textContent = quote || (clean ? t('winCleanLine') : I18n.pickLine('winLines'));
           const stamp = $('stamp');
@@ -6184,14 +8492,14 @@
           $('btnNext').style.display = isLast ? 'none' : '';
         }
 
-        showGameOver({ label, reason, done, total, quote, evoText, rarity }) {
+        showGameOver({ label, reason, done, total, quote, evoText, rarity, endlessMeta }) {
           document.body.dataset.state = 'gameover';
           this.clearAlerts();
           this.hideCongrats();
           this._show('gameover');
           $('hud').classList.add('hidden');
           const { t } = I18n;
-          $('goIcon').innerHTML = reason === 'lives' ? '&#128148;' : '&#9203;';
+          $('goIcon').innerHTML = reason === 'bomb' ? '&#128163;' : reason === 'lives' ? '&#128148;' : '&#9203;';
           $('goLevel').textContent = label;
           const ge = $('goEvo');
           if (ge) {
@@ -6203,7 +8511,8 @@
               ge.classList.add('hidden');
             }
           }
-          $('goTitle').textContent = reason === 'lives' ? t('noLivesTitle') : t('timeUpTitle');
+          this._renderEndlessMeta('goEndlessMeta', endlessMeta || null);
+          $('goTitle').textContent = reason === 'bomb' ? t('bombBoomTitle') : reason === 'lives' ? t('noLivesTitle') : t('timeUpTitle');
           $('goQuote').textContent = quote || I18n.pickLine('gameOverLines');
           $('goProg').textContent = done + ' / ' + total + ' ' + t('progress');
           $('btnGoRetry').textContent = t('tryAgain');
@@ -6255,6 +8564,30 @@
 
       function persist() { storeSave(save); }
 
+      const ENDLESS_MAX_HEARTS = 5;
+      let endlessRun = null;
+
+      function isEndlessBonusLevel(lv) {
+        if (lv < 5 || lv % 5 !== 0) return false;
+        const q = lv / 5;
+        return (q & (q - 1)) === 0; // 5, 10, 20, 40, 80, 160...
+      }
+
+      function nextEndlessBonusLevel(lv) {
+        let m = 5;
+        while (m <= lv) m *= 2;
+        return m;
+      }
+
+      function startEndlessRun() {
+        endlessRun = {
+          active: true,
+          hearts: ENDLESS_MAX_HEARTS,
+          prevBest: save.endlessBest || 0,
+        };
+        start('e', 1);
+      }
+
       function updatePlayStreak() {
         const today = todayNum();
         if (save.lastPlayDay === today) {
@@ -6282,6 +8615,7 @@
 
       function levelLabel() {
         const { t } = I18n;
+        if (cur.mode === 'i') return t('impossibleN') + ' #' + cur.idx;
         if (cur.mode === 't') return t('taShort') + ' #' + ((taRun ? taRun.shapesCleared : 0) + 1);
         if (cur.mode === 'r') return t('randomN');
         if (cur.mode === 'd') return t('dailyN');
@@ -6343,15 +8677,26 @@
           cancelTaTimers();
           taRun = null;
         }
-        const params = mode === 't'
-          ? Levels.timeAttackParams(idx, taRun ? taRun.shapesCleared : 0, taRun ? taRun.prevShapeType : null)
-          : mode === 'c'
-            ? Levels.campaignParams(idx)
-            : mode === 'd'
-              ? Levels.dailyParams(idx)
-              : mode === 'r'
-                ? Levels.randomParams(idx)
-                : Levels.endlessParams(idx);
+        if (mode !== 'e') {
+          endlessRun = null;
+        } else if (!endlessRun || !endlessRun.active) {
+          endlessRun = { active: true, hearts: ENDLESS_MAX_HEARTS, prevBest: save.endlessBest || 0 };
+        }
+        if (cur && cur.celTimers) { for (const id of cur.celTimers) clearTimeout(id); }
+        if (cur && cur.lossTimers) { for (const id of cur.lossTimers) clearTimeout(id); }
+        FX.clear();
+
+        const params = mode === 'i'
+          ? Levels.impossibleParams(idx)
+          : mode === 't'
+            ? Levels.timeAttackParams(idx, taRun ? taRun.shapesCleared : 0, taRun ? taRun.prevShapeType : null)
+            : mode === 'c'
+              ? Levels.campaignParams(idx)
+              : mode === 'd'
+                ? Levels.dailyParams(idx)
+                : mode === 'r'
+                  ? Levels.randomParams(idx)
+                  : Levels.endlessParams(idx);
         const level = LevelGen.generateLevel(params);
         if (mode === 't' && taRun) taRun.prevShapeType = level.shapeType;
         const activeShape = level.shape && level.shape.type !== 'cube' ? level.shape : null;
@@ -6361,38 +8706,79 @@
         const rarity = level.rarity || 'common';
         const rarityKey = level.rarityKey || 'rarCommon';
         const rarityRank = level.rarityRank ?? 0;
-        // Campaign Lv 3+ uses dynamic timer; Time Attack uses shared 3:00 timer; Endless uses 3 Lives
-        const timeLimit = mode === 't' ? TIME_ATTACK_SEC : (mode === 'c' ? Levels.timeLimitFor(idx, total, rarityRank, evo) : 0);
+        // Mythic hollow shapes carry an active ticking Time Bomb (except Time Attack)
+        const hasBomb = !!level.hasBomb && mode !== 't';
+        // Campaign Lv 3+ uses dynamic timer; Time Attack uses shared 3:00 timer; Mythic Bomb uses live bomb timer; Endless carries 5 Hearts
+        const timeLimit = mode === 't'
+          ? TIME_ATTACK_SEC
+          : hasBomb
+            ? Math.round(Math.max(55, 22 + total * 1.9))
+            : (mode === 'c' ? Levels.timeLimitFor(idx, total, rarityRank, evo) : 0);
         const timeLeft = mode === 't' && taRun ? taRun.timeLeft : timeLimit;
-        const lives = mode === 'e' ? 3 : null;
+        const lives = mode === 'e' ? endlessRun.hearts : null;
         const shapeNameKey = (level.shape && level.shape.nameKey) || level.shapeNameKey || 'shapeCube';
+
+        // Pick 3-5 evenly distributed red freeze dots tucked under arrows on Mythic Bomb shapes
+        const freezeDots = [];
+        if (hasBomb && level.shells[0] && level.shells[0].strips.length) {
+          const strips = level.shells[0].strips;
+          const want = Math.min(5, Math.max(3, Math.floor(strips.length / 5)), strips.length);
+          const step = Math.max(1, Math.floor(strips.length / want));
+          for (let i = 0; i < strips.length && freezeDots.length < want; i += step) {
+            const st = strips[i];
+            if (!st || !st.cells || !st.cells.length) continue;
+            const cellIdx = st.cells.length > 2 ? Math.floor((st.cells.length - 1) / 2) : 0;
+            freezeDots.push({
+              id: 'fd_' + freezeDots.length,
+              stripId: st.id,
+              cell: st.cells[cellIdx],
+              used: false,
+              revealed: false,
+            });
+          }
+        }
 
         cur = {
           mode, idx, level, shape: activeShape, shapeNameKey,
           rarity, rarityKey, rarityRank, evo,
           states: level.shells.map((sh) => Engine.makeState(level.N, sh.strips, activeShape)),
           active: 0, taps: 0, blocked: 0, removed: 0, total,
-          busy: false, done: false, failed: false,
-          solution: [], history: [], celTimers: [], shellTimer: 0,
+          busy: false, done: false, failed: false, failReason: '',
+          solution: [], history: [], celTimers: [], lossTimers: [], shellTimer: 0,
           timeLimit, timeLeft, lastTickSec: timeLeft > 0 ? Math.ceil(timeLeft) : 0,
+          hasBomb, bombFreezeTimer: 0, bombPenaltyFlash: 0, freezeDots, lastBombFrozen: false,
           lives, comboTimes: [], lastComboBannerAt: 0,
+          lastMorphAt: 0, endlessMeta: null,
         };
         combo = 0;
         R.loadLevel(level);
+        if (hasBomb) {
+          R.buildFreezeDots(cur.freezeDots);
+          R.updateBombVisual(Math.ceil(cur.timeLeft), false, false);
+        }
         ui.showGame(levelLabel(), I18n.t(shapeNameKey), {
           timeLimit: timeLeft,
+          hasBomb,
           lives,
           rarity,
           rarityKey,
           rarityRank,
           evo,
+          shellCount: level.shells.length,
           ta: mode === 't' && taRun ? { shapesCleared: taRun.shapesCleared, score: taRun.score, mult: taRun.mult } : null,
         });
-        if (mode === 'c' && idx === 1) ui.tutorial(I18n.t('tut1'));
-        else if (mode !== 't' && rarityRank >= 2) {
-          const alertKey = rarityRank >= 4 ? 'rareAlertMythic' : rarityRank === 3 ? 'rareAlertEpic' : 'rareAlertRare';
-          AudioSFX.rareAlert(rarityRank);
-          ui.showBanner(I18n.t(alertKey), rarity, 2600);
+        if (mode === 'c' && idx === 1) {
+          ui.tutorial(I18n.t('tut1'));
+        } else if (mode === 'e' && isEndlessBonusLevel(idx)) {
+          ui.showBanner(I18n.t('endlessBonusWarn'), 'bonus', 4000);
+        } else if (mode !== 't' && rarityRank >= 1) {
+          const alertKey = rarityRank >= 5 ? 'rareAlertImpossible'
+            : rarityRank === 4 ? 'rareAlertMythic'
+            : rarityRank === 3 ? 'rareAlertLegendary'
+            : rarityRank === 2 ? 'rareAlertHard'
+            : 'rareAlertRare';
+          if (rarityRank >= 2) AudioSFX.rareAlert(rarityRank);
+          ui.showBanner(I18n.t(alertKey), rarity, 4000);
         }
         ui.setProgress(0, cur.total);
         ui.setUndoEnabled(false);
@@ -6405,6 +8791,81 @@
         return evoPart ? rar + ' · ' + evoPart : rar;
       }
 
+      function buildEndlessGoMeta() {
+        if (!cur || cur.mode !== 'e') return null;
+        const best = save.endlessBest || 0;
+        const prev = endlessRun ? endlessRun.prevBest : best;
+        return {
+          highScore: best,
+          isNewBest: best > prev && best > 0,
+          hearts: cur.lives ?? 0,
+          maxHearts: ENDLESS_MAX_HEARTS,
+          bonusMsg: '',
+        };
+      }
+
+      function showGameOverCard(reason) {
+        if (!cur) return;
+        FX.clear();
+        ui.showGameOver({
+          label: levelLabel() + ' · ' + I18n.t(cur.shapeNameKey || 'shapeCube'),
+          reason: reason || cur.failReason || 'time',
+          done: cur.removed,
+          total: cur.total,
+          quote: I18n.pickLine('gameOverLines'),
+          evoText: evoSummary(cur),
+          rarity: cur.rarity,
+          endlessMeta: buildEndlessGoMeta(),
+        });
+      }
+
+      function skipLossPreview() {
+        if (!cur) return;
+        for (const id of cur.lossTimers) clearTimeout(id);
+        cur.lossTimers = [];
+        if (cur.failReason === 'bomb') R.clearAfterBlast();
+        showGameOverCard(cur.failReason);
+      }
+
+      function previewLossReplay(reason) {
+        const later = (ms, fn) => cur.lossTimers.push(setTimeout(fn, ms));
+        ui.clearAlerts();
+        // Bomb detonation: epic 3D blast destroys shape & bomb completely — NOTHING lingers!
+        if (reason === 'bomb') {
+          R.explodeShape(() => {
+            later(260, () => showGameOverCard('bomb'));
+          });
+          // Fallback timer sized for the full 2.95s cinematic blast
+          later(3500, () => {
+            if (cur && cur.failed && $('gameover').classList.contains('hidden')) {
+              R.clearAfterBlast();
+              showGameOverCard('bomb');
+            }
+          });
+          return;
+        }
+        const shellSol = cur.solution.filter((entry) => entry.shell === cur.active);
+        if (!shellSol.length) {
+          later(420, () => showGameOverCard(reason));
+          return;
+        }
+        const stepMs = Math.min(165, Math.max(42, 2000 / shellSol.length));
+        const spanMs = shellSol.length * stepMs;
+        later(320, () => {
+          R.rebuildActive();
+          R.celebrationSpin((spanMs + 700) / 1000);
+          shellSol.forEach((entry, idx) => {
+            later(360 + idx * stepMs, () => {
+              R.fly(entry.strip, entry.res, () => {}, { quick: true, trail: true });
+              if (idx % Math.max(1, Math.ceil(shellSol.length / 5)) === 0) {
+                AudioSFX.plink(Math.min(5, Math.floor((idx / Math.max(1, shellSol.length)) * 5)));
+              }
+            });
+          });
+        });
+        later(360 + spanMs + 750, () => showGameOverCard(reason));
+      }
+
       function triggerGameOver(reason) {
         if (cur && cur.mode === 't') {
           finishTimeAttack();
@@ -6413,17 +8874,21 @@
         if (!cur || cur.done || cur.failed) return;
         cur.failed = true;
         cur.done = true;
+        cur.failReason = reason;
         if (cur.shellTimer) { clearTimeout(cur.shellTimer); cur.shellTimer = 0; }
-        AudioSFX.gameOver();
-        ui.showGameOver({
-          label: levelLabel() + ' · ' + I18n.t(cur.shapeNameKey || 'shapeCube'),
-          reason,
-          done: cur.removed,
-          total: cur.total,
-          quote: I18n.pickLine('gameOverLines'),
-          evoText: evoSummary(cur),
-          rarity: cur.rarity,
-        });
+        if (reason === 'bomb') {
+          AudioSFX.bombBoom();
+          const flash = $('morphFlash');
+          if (flash) {
+            flash.classList.remove('active', 'bomb');
+            void flash.offsetWidth;
+            flash.classList.add('bomb');
+          }
+          ui.shakeScreen();
+        } else {
+          AudioSFX.gameOver();
+        }
+        previewLossReplay(reason);
       }
 
       function onTap(ndcX, ndcY) {
@@ -6431,10 +8896,33 @@
         if (cur.done) {
           if (cur.mode !== 't' && !cur.failed && cur.celTimers.length && $('clear').classList.contains('hidden')) {
             skipCelebration();
+          } else if (cur.mode !== 't' && cur.failed && cur.lossTimers.length && $('gameover').classList.contains('hidden')) {
+            skipLossPreview();
           }
           return;
         }
         if (cur.busy) return;
+
+        // Mythic Time Bomb: check red glowing freeze dots FIRST!
+        if (cur.hasBomb && cur.freezeDots && cur.freezeDots.length) {
+          const hitDotId = R.raycastFreezeDot(ndcX, ndcY);
+          if (hitDotId) {
+            const dot = cur.freezeDots.find((d) => d.id === hitDotId);
+            if (dot && !dot.used) {
+              dot.used = true;
+              cur.bombFreezeTimer = 1.0;
+              cur.lastBombFrozen = true;
+              R.setFreezeDotUsed(dot.id);
+              AudioSFX.freeze();
+              ui.showBanner(I18n.t('bombFrozenBanner'), 'freeze', 4000);
+              const sec = Math.ceil(cur.timeLeft);
+              ui.setTimer(sec, { bomb: true, frozen: true });
+              R.updateBombVisual(sec, true, false);
+            }
+            return;
+          }
+        }
+
         const stripId = R.raycast(ndcX, ndcY);
         if (stripId === null || stripId === undefined) return;
         const state = cur.states[cur.active];
@@ -6448,19 +8936,34 @@
           cur.comboTimes = [];
           AudioSFX.thunk();
           R.bounce(stripId, res.blocker);
-          if (cur.mode === 't' && taRun) {
+          // Mythic Time Bomb: wrong/blocked arrow tap instantly deducts 1 second!
+          if (cur.hasBomb) {
+            cur.timeLeft = Math.max(0, cur.timeLeft - 1);
+            cur.bombPenaltyFlash = 0.45;
+            const sec = Math.ceil(cur.timeLeft);
+            cur.lastTickSec = sec;
+            const frozen = cur.bombFreezeTimer > 0;
+            ui.setTimer(sec, { bomb: true, frozen, penalty: true });
+            R.updateBombVisual(sec, frozen, true);
+            ui.showBanner(I18n.t('bombPenaltyBanner'), 'penalty', 4000);
+            if (cur.timeLeft <= 0) {
+              setTimeout(() => triggerGameOver('bomb'), 260);
+              return;
+            }
+          } else if (cur.mode === 't' && taRun) {
             taRun.streak = 0;
             taRun.mult = 1;
             ui.setTimeAttackHUD({ shapesCleared: taRun.shapesCleared, score: taRun.score, mult: taRun.mult });
-            ui.showBanner(I18n.pickLine('taMistakeLines'), 'nudge', 1500);
+            ui.showBanner(I18n.pickLine('taMistakeLines'), 'nudge', 4000);
           } else if (cur.mode === 'c' && cur.idx === 1) {
             ui.tutorial(I18n.t('tut2'));
           } else {
-            ui.showBanner(I18n.pickLine('mistakeLines'), 'mistake', 1800);
+            ui.showBanner(I18n.pickLine('mistakeLines'), 'mistake', 4000);
           }
-          // Endless Mode: deduct 1 life per mistake; Game Over at 0 lives
+          // Endless Mode: carry over 5 hearts across levels; Game Over at 0 hearts
           if (cur.mode === 'e' && cur.lives !== null) {
             cur.lives = Math.max(0, cur.lives - 1);
+            if (endlessRun) endlessRun.hearts = cur.lives;
             ui.setLives(cur.lives, true);
             if (cur.lives <= 0) {
               setTimeout(() => triggerGameOver('lives'), 320);
@@ -6472,6 +8975,7 @@
         const now = performance.now();
         if (now - lastPullAt > 2500) combo = 0;
         lastPullAt = now;
+
         if (cur.mode === 't' && taRun) {
           taRun.streak++;
           const prevMult = taRun.mult;
@@ -6486,7 +8990,7 @@
         cur.comboTimes.push(now);
         if (cur.comboTimes.length >= 3 && now - cur.lastComboBannerAt > 2200) {
           cur.lastComboBannerAt = now;
-          ui.showBanner(I18n.pickLine('comboLines'), cur.mode === 't' ? 'hype' : 'combo', 1600);
+          ui.showBanner(I18n.pickLine('comboLines'), cur.mode === 't' ? 'hype' : 'combo', 4000);
         }
 
         AudioSFX.slide(res.strip.cells.length);
@@ -6497,12 +9001,35 @@
         if (cur.mode === 'c' && cur.idx === 1 && cur.removed === 1) ui.tutorial(I18n.t('tut3'));
         if (cur.mode === 'c' && cur.idx === 1 && cur.removed === 2) ui.tutorial('');
 
+        // Unique #1: Mythic Origami Bosses live 90-degree twist/morph every 5 strips!
+        if (
+          cur.rarityRank >= 4 &&
+          cur.removed > 0 &&
+          cur.removed % 5 === 0 &&
+          cur.removed < cur.total &&
+          cur.lastMorphAt !== cur.removed
+        ) {
+          cur.lastMorphAt = cur.removed;
+          R.origamiMorph();
+          AudioSFX.reveal();
+          ui.showBanner(I18n.t('morphBanner'), 'mythic', 4000);
+        }
+
         cur.solution.push({
+          shell: cur.active,
           strip: res.strip,
           res: { ray: res.ray, exitCell: res.exitCell, exitDir: res.exitDir },
         });
         cur.history.push({ strip: res.strip, shell: cur.active });
         ui.setUndoEnabled(true);
+        if (cur.hasBomb && cur.active === 0 && cur.freezeDots) {
+          for (const dot of cur.freezeDots) {
+            if (dot.stripId === res.strip.id) {
+              dot.revealed = true;
+              R.setFreezeDotRevealed(dot.id, true);
+            }
+          }
+        }
         R.fly(res.strip, res, () => {});
         if (Engine.cleared(state)) {
           cur.busy = true;
@@ -6516,6 +9043,7 @@
           cur.active++;
           cur.history = [];
           ui.setUndoEnabled(false);
+          ui.setLayer(cur.active, cur.level.shells.length);
           ui.layerToast();
           AudioSFX.reveal();
           R.revealShell(cur.active, () => {
@@ -6549,7 +9077,7 @@
           return;
         }
         for (let i = cur.solution.length - 1; i >= 0; i--) {
-          if (cur.solution[i].strip.id === entry.strip.id) {
+          if (cur.solution[i].shell === entry.shell && cur.solution[i].strip.id === entry.strip.id) {
             cur.solution.splice(i, 1);
             break;
           }
@@ -6561,6 +9089,14 @@
         AudioSFX.unlock();
         AudioSFX.undo();
         R.restoreStrip(entry.strip);
+        if (cur.hasBomb && entry.shell === 0 && cur.freezeDots) {
+          for (const dot of cur.freezeDots) {
+            if (dot.stripId === entry.strip.id) {
+              dot.revealed = false;
+              R.setFreezeDotRevealed(dot.id, false);
+            }
+          }
+        }
         ui.setProgress(cur.removed, cur.total);
         ui.setUndoEnabled(cur.history.length > 0);
         ui.toast(I18n.t('undone'), 1000);
@@ -6593,7 +9129,7 @@
           R.fireworks(1.1);
           AudioSFX.arcadeClear();
           const line = I18n.pickLine('taClearLines').replace('{pts}', pts);
-          ui.showBanner(line, 'hype', 1500);
+          ui.showBanner(line, 'hype', 4000);
           cancelTaTimers();
           taRun.nextTimer = setTimeout(() => {
             if (!taRun || taRun.ended) return;
@@ -6602,7 +9138,17 @@
           }, 720);
           return;
         }
+        // Mythic Time Bomb: lock bomb in GREEN DEFUSED state at the exact remaining time & keep it visible during win preview!
+        if (cur.hasBomb) {
+          cur.defusedSec = Math.max(0, Math.ceil(cur.timeLeft));
+          R.updateBombVisual(cur.defusedSec, false, false, true);
+          R.clearFreezeDots();
+          ui.setTimer(cur.defusedSec, { bomb: true, frozen: false, defused: true });
+        }
         ui.clearAlerts();
+        if (cur.hasBomb) {
+          ui.setTimer(cur.defusedSec, { bomb: true, frozen: false, defused: true });
+        }
         AudioSFX.fanfare();
         if (cur.mode === 'c') {
           if (cur.idx === save.lv && save.lv <= Levels.CAMPAIGN_COUNT) {
@@ -6612,10 +9158,33 @@
           view.lv = Math.min(Math.max(view.lv, cur.idx + 1, save.lv), Levels.CAMPAIGN_COUNT);
           if (clean && !save.stamps.includes(cur.idx)) save.stamps.push(cur.idx);
         } else if (cur.mode === 'e') {
-          if (cur.idx > save.endlessBest) {
+          const prevBest = endlessRun ? endlessRun.prevBest : (save.endlessBest || 0);
+          if (cur.idx > (save.endlessBest || 0)) {
             save.endlessBest = cur.idx;
             save.clearedTotal++;
           }
+          let bonusMsg = '';
+          if (isEndlessBonusLevel(cur.idx) && endlessRun) {
+            if (endlessRun.hearts < ENDLESS_MAX_HEARTS) {
+              endlessRun.hearts = Math.min(ENDLESS_MAX_HEARTS, endlessRun.hearts + 1);
+              cur.lives = endlessRun.hearts;
+              ui.setLives(cur.lives, false, true);
+              bonusMsg = I18n.t('endlessBonusGain')
+                .replace('{h}', endlessRun.hearts)
+                .replace('{m}', ENDLESS_MAX_HEARTS);
+            } else {
+              bonusMsg = I18n.t('endlessBonusFull').replace(/\{m\}/g, ENDLESS_MAX_HEARTS);
+            }
+          } else {
+            bonusMsg = I18n.t('endlessNextBonus').replace('{n}', nextEndlessBonusLevel(cur.idx));
+          }
+          cur.endlessMeta = {
+            highScore: save.endlessBest || 0,
+            isNewBest: (save.endlessBest || 0) > prevBest,
+            hearts: endlessRun ? endlessRun.hearts : (cur.lives ?? ENDLESS_MAX_HEARTS),
+            maxHearts: ENDLESS_MAX_HEARTS,
+            bonusMsg,
+          };
         } else if (cur.mode === 'd') {
           save.dailyCleared++;
           if (save.dailyLast !== todayNum()) {
@@ -6624,6 +9193,9 @@
             save.clearedTotal++;
           }
           save.bestStreak = Math.max(save.bestStreak, save.dailyStreak);
+        } else if (cur.mode === 'i') {
+          save.impossibleCleared = (save.impossibleCleared || 0) + 1;
+          save.clearedTotal++;
         } else if (cur.mode === 'r') {
           save.randomCleared++;
         }
@@ -6638,7 +9210,8 @@
       function celebrate(clean) {
         const winQuote = clean ? I18n.t('winCleanLine') : I18n.pickLine('winLines');
         const later = (ms, fn) => cur.celTimers.push(setTimeout(fn, ms));
-        const showCard = () =>
+        const showCard = () => {
+          FX.clear();
           ui.showClear({
             label: levelLabel() + ' · ' + I18n.t(cur.shapeNameKey || 'shapeCube'),
             taps: cur.taps,
@@ -6646,22 +9219,24 @@
             quote: winQuote,
             evoText: evoSummary(cur),
             rarity: cur.rarity,
+            endlessMeta: cur.endlessMeta || null,
             isLast: (cur.mode === 'c' && cur.idx >= Levels.CAMPAIGN_COUNT) || cur.mode === 'd',
           });
-        const sol = cur.solution;
+        };
+        const sol = cur.solution.filter((entry) => entry.shell === cur.active);
         if (!sol.length) {
           later(700, showCard);
           return;
         }
-        const stepMs = Math.min(160, Math.max(34, 2400 / sol.length));
+        const stepMs = Math.min(160, Math.max(38, 2400 / sol.length));
         const spanMs = sol.length * stepMs;
         later(520, () => {
           R.rebuildActive();
           R.celebrationSpin((spanMs + 900) / 1000);
           sol.forEach((entry, idx) => {
             later(560 + idx * stepMs, () => {
-              R.fly(entry.strip, entry.res, () => {}, { quick: true });
-              if (idx % Math.ceil(sol.length / 6) === 0) {
+              R.fly(entry.strip, entry.res, () => {}, { quick: true, trail: true });
+              if (idx % Math.max(1, Math.ceil(sol.length / 6)) === 0) {
                 AudioSFX.plink(Math.min(5, Math.floor((idx / sol.length) * 6)));
               }
             });
@@ -6678,6 +9253,7 @@
       function skipCelebration() {
         for (const id of cur.celTimers) clearTimeout(id);
         cur.celTimers = [];
+        FX.clear();
         ui.hideCongrats();
         const clean = cur.blocked === 0;
         ui.showClear({
@@ -6687,6 +9263,7 @@
           quote: clean ? I18n.t('winCleanLine') : I18n.pickLine('winLines'),
           evoText: evoSummary(cur),
           rarity: cur.rarity,
+          endlessMeta: cur.endlessMeta || null,
           isLast: (cur.mode === 'c' && cur.idx >= Levels.CAMPAIGN_COUNT) || cur.mode === 'd',
         });
       }
@@ -6709,6 +9286,7 @@
       function boot() {
         const canvas = $('gl');
         R = new CubeRenderer(canvas);
+        FX.init($('fxCanvas'));
 
         save = Stats.normalizeSave(loadSave());
         updatePlayStreak();
@@ -6726,18 +9304,37 @@
         ui = new UI({
           onPlay: () => start('c', Math.min(view.lv, Levels.CAMPAIGN_COUNT)),
           onTimeAttack: () => startTimeAttack(),
+          onImpossible: () => start('i', (save.impossibleCleared || 0) + 1),
+          onPan: (dy) => R.panBy(dy),
+          onPanReset: () => R.resetPan(),
           onLevel: (lv) => start('c', lv),
-          onEndless: () => start('e', save.endlessBest + 1),
+          onEndless: () => startEndlessRun(),
           onRandom: () => start('r', 1 + Math.floor(Math.random() * 2147483647)),
           onDaily: () => start('d', todayNum()),
           onNext: () => {
-            if (cur.mode === 'c') start('c', Math.min(cur.idx + 1, Levels.CAMPAIGN_COUNT));
+            if (cur.mode === 'i') start('i', cur.idx + 1);
+            else if (cur.mode === 'c') start('c', Math.min(cur.idx + 1, Levels.CAMPAIGN_COUNT));
             else if (cur.mode === 'r') start('r', 1 + Math.floor(Math.random() * 2147483647));
             else if (cur.mode === 'd') ui.showTitle(view);
-            else start('e', save.endlessBest + 1);
+            else start('e', cur.idx + 1); // Carry over remaining hearts to next Endless level!
           },
-          onReplay: () => (cur.mode === 't' ? startTimeAttack() : start(cur.mode, cur.idx)),
-          onMenu: () => { cancelTaTimers(); taRun = null; if (cur && cur.shellTimer) { clearTimeout(cur.shellTimer); cur.shellTimer = 0; } ui.clearAlerts(); persist(); ui.showTitle(view); },
+          onReplay: () => {
+            if (cur.mode === 't') startTimeAttack();
+            else if (cur.mode === 'e') startEndlessRun();
+            else start(cur.mode, cur.idx);
+          },
+          onMenu: () => {
+            cancelTaTimers();
+            taRun = null;
+            endlessRun = null;
+            if (cur && cur.shellTimer) { clearTimeout(cur.shellTimer); cur.shellTimer = 0; }
+            if (cur && cur.celTimers) { for (const id of cur.celTimers) clearTimeout(id); cur.celTimers = []; }
+            if (cur && cur.lossTimers) { for (const id of cur.lossTimers) clearTimeout(id); cur.lossTimers = []; }
+            FX.clear();
+            ui.clearAlerts();
+            persist();
+            ui.showTitle(view);
+          },
           onUndo,
           onHint,
           getStats: () => save,
@@ -6817,7 +9414,7 @@
         });
 
         IN = new Input(canvas, R, onTap, () => AudioSFX.unlock());
-        window.addEventListener('resize', () => R.onResize());
+        window.addEventListener('resize', () => { R.onResize(); FX.resize(); });
         document.addEventListener('visibilitychange', () => {
           if (document.hidden) persist();
         });
@@ -6897,6 +9494,35 @@
               if (taRun.timeLeft <= 0) {
                 finishTimeAttack();
               }
+            } else if (cur && cur.hasBomb && !cur.done && !cur.busy && !cur.failed) {
+              // Mythic hollow Time Bomb countdown (pauses for 1.0s when a red freeze dot is tapped!)
+              const stepDt = Math.min(rawDt, 0.25);
+              if (cur.bombPenaltyFlash > 0) {
+                cur.bombPenaltyFlash = Math.max(0, cur.bombPenaltyFlash - stepDt);
+              }
+              const wasFrozen = cur.lastBombFrozen;
+              if (cur.bombFreezeTimer > 0) {
+                cur.bombFreezeTimer = Math.max(0, cur.bombFreezeTimer - stepDt);
+                cur.lastBombFrozen = cur.bombFreezeTimer > 0;
+                const sec = Math.ceil(cur.timeLeft);
+                if (!wasFrozen) {
+                  ui.setTimer(sec, { bomb: true, frozen: true });
+                }
+                R.updateBombVisual(sec, true, cur.bombPenaltyFlash > 0);
+              } else {
+                cur.timeLeft = Math.max(0, cur.timeLeft - stepDt);
+                const sec = Math.ceil(cur.timeLeft);
+                if (sec !== cur.lastTickSec || wasFrozen) {
+                  cur.lastTickSec = sec;
+                  cur.lastBombFrozen = false;
+                  ui.setTimer(sec, { bomb: true, frozen: false });
+                  if (sec > 0 && !wasFrozen) AudioSFX.bombTick(sec <= 12);
+                }
+                R.updateBombVisual(sec, false, cur.bombPenaltyFlash > 0);
+                if (cur.timeLeft <= 0) {
+                  triggerGameOver('bomb');
+                }
+              }
             } else if (cur && !cur.done && cur.timeLimit > 0 && !cur.busy && !cur.failed) {
               // Normal Levels 3+ countdown timer
               cur.timeLeft = Math.max(0, cur.timeLeft - Math.min(rawDt, 0.25));
@@ -6914,6 +9540,7 @@
           IN.update(dt, now);
           R.update(dt);
           R.render();
+          FX.update(dt);
           scheduleNext(tick);
         }
         requestAnimationFrame(tick);
