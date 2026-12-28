@@ -4,11 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <title>Arrow Cube</title>
-    <meta name="description" content="Peel the 3D ink-on-paper cube one ribbon strip at a time. 200 campaign levels, Endless mode, Random cubes, and Daily Challenges." />
+    <meta name="description" content="Peel folded 3D ink-on-paper ribbon arrows off sculptural shapes. Created by Pankaj Tiwari." />
     <meta property="og:title" content="Arrow Cube" />
-    <meta property="og:description" content="Peel the 3D ink-on-paper cube one ribbon strip at a time. 200 campaign levels, Endless mode, Random cubes, and Daily Challenges." />
+    <meta property="og:description" content="Peel folded 3D ink-on-paper ribbon arrows off sculptural shapes. Created by Pankaj Tiwari." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#cbe0f1" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Arrow Cube" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js" crossorigin="anonymous" />
     <style>
       /* ARROW CUBE — ink on paper. */
       :root {
@@ -19,18 +27,24 @@
         --screen-tint: rgba(235, 240, 244, 0.55);
       }
       * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-      html, body { height: 100%; overflow: hidden; }
+      html, body { height: 100%; overflow: hidden; overscroll-behavior: none; -webkit-touch-callout: none; }
       body {
         font-family: "Avenir Next", Avenir, Futura, "Trebuchet MS", -apple-system, "Segoe UI", sans-serif;
         background: var(--bg);
         color: #151515;
         user-select: none;
         -webkit-user-select: none;
+        -webkit-touch-callout: none;
         touch-action: none;
-        transition: background 0.25s ease;
+        transition: background 0.45s ease;
       }
       #app { position: fixed; inset: 0; }
       #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+      /* m33: micro-grain anti-banding backdrop overlay */
+      #paperGrain {
+        position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.042;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+      }
 
       .hidden { display: none !important; }
 
@@ -264,7 +278,7 @@
       .panelhead { width: min(520px, 92vw); display: flex; justify-content: flex-start; }
       #levelGrid {
         width: min(520px, 92vw); max-height: 62vh; overflow-y: auto;
-        display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; padding: 4px;
+        display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 4px;
       }
       .lvbtn { padding: 0; height: 46px; font-size: 15px; border-radius: 10px; position: relative; }
       .lvbtn.done { background: #e3ecf3; }
@@ -879,6 +893,224 @@
         opacity: 0; transition: opacity 0.2s ease;
       }
       #freezeBorder.active { opacity: 1; }
+
+      /* ---------- Mega Upgrade UI & FX (M23–M92, m3–m149) ---------- */
+      .streak-badge { cursor: pointer; }
+      .streak-badge.done-today {
+        border-color: #1f7a3e;
+        background: linear-gradient(135deg, #f3fff5 0%, #ffe6ad 55%, #ffc766 100%);
+      }
+      .streak-badge.tier-7 .flame-svg { transform: scale(1.12); filter: drop-shadow(0 0 6px rgba(255,123,0,.7)); }
+      .streak-badge.tier-30 .flame-svg { transform: scale(1.2); filter: drop-shadow(0 0 10px rgba(255,50,20,.88)); }
+      .streak-badge.tier-30 { animation: streakGlowHot 1.5s ease-in-out infinite; }
+      @keyframes streakGlowHot {
+        0%,100% { box-shadow: 0 4px 0 rgba(21,21,21,.85), 0 0 18px rgba(255,87,34,.55); transform: scale(1); }
+        50% { box-shadow: 0 4px 0 rgba(21,21,21,.85), 0 0 32px rgba(255,193,7,.85); transform: scale(1.04); }
+      }
+      .streak-badge.sparkle-burst::after {
+        content: '✨'; position: absolute; right: -8px; top: -10px; font-size: 18px;
+        animation: popFadeUp 0.9s ease-out forwards; pointer-events: none;
+      }
+      @keyframes popFadeUp {
+        0% { opacity: 1; transform: translateY(4px) scale(0.7); }
+        100% { opacity: 0; transform: translateY(-22px) scale(1.3); }
+      }
+      .credit-btn {
+        cursor: pointer; border: none; background: transparent; box-shadow: none;
+        padding: 4px 10px; font-size: 12px; font-weight: 800; color: #20303c;
+        text-decoration: underline dotted rgba(21,21,21,0.45);
+      }
+      .credit-btn:active { transform: none; box-shadow: none; opacity: 0.7; }
+      .daily-wrap { position: relative; width: 100%; }
+      .daily-wrap button { width: 100%; }
+      .daily-badge-dot {
+        position: absolute; top: -6px; right: -4px; width: 16px; height: 16px;
+        border-radius: 50%; border: 2px solid #151515; font-size: 10px;
+        display: flex; align-items: center; justify-content: center;
+        pointer-events: none; font-weight: 900;
+      }
+      .daily-badge-dot.sparkle { background: #ffd600; color: #151515; animation: streakGlow 1.6s infinite; }
+      .daily-badge-dot.check { background: #16a34a; color: #fff; }
+      .title-quick-row { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; width: min(340px, 90vw); }
+      .title-quick-row button.mini { flex: 1 1 auto; min-width: 82px; padding: 7px 10px; font-size: 11.5px; }
+      .btn-install {
+        background: linear-gradient(135deg, #1d4ed8, #0ea5e9) !important;
+        color: #fff !important; font-size: 11.5px !important; padding: 7px 12px !important;
+      }
+
+      /* HINT rainbow shimmer (m3) */
+      #btnHint { position: relative; overflow: hidden; }
+      #btnHint .btn-ico {
+        display: inline-block;
+        animation: hintShimmer 2.8s linear infinite;
+      }
+      @keyframes hintShimmer {
+        0%, 100% { filter: drop-shadow(0 0 0 rgba(255,255,255,0)); transform: scale(1); }
+        25% { filter: drop-shadow(0 0 5px #ff1744); transform: scale(1.08); }
+        50% { filter: drop-shadow(0 0 5px #00e676); transform: scale(1); }
+        75% { filter: drop-shadow(0 0 5px #00e5ff); transform: scale(1.08); }
+      }
+
+      /* Cracked heart shatter (m67) */
+      .heart.shatter { display: inline-block; animation: heartBreak 0.48s ease-out forwards; }
+      @keyframes heartBreak {
+        0% { transform: scale(1.4) rotate(-8deg); color: #ff1744; opacity: 1; }
+        45% { transform: scale(0.95) rotate(16deg) translateY(3px); opacity: 0.7; }
+        100% { transform: scale(0.7) translateY(10px); opacity: 0.25; }
+      }
+
+      /* Layer new record ring (m68) */
+      #chipLevel.new-record {
+        box-shadow: 0 0 0 2.5px #f59e0b, 0 0 16px rgba(245,158,11,0.75);
+        animation: recRing 1.4s ease-in-out infinite;
+      }
+      @keyframes recRing {
+        0%,100% { box-shadow: 0 0 0 2px #f59e0b, 0 0 8px rgba(245,158,11,0.45); }
+        50% { box-shadow: 0 0 0 3px #ffd600, 0 0 20px rgba(255,214,0,0.85); }
+      }
+
+      /* Timer penalty flash (m74) & frost glow (m77) */
+      #chipTimer.pen-flash { animation: penEdge 0.42s ease-out; }
+      @keyframes penEdge {
+        0% { box-shadow: 0 0 0 4px #ff1744, 0 0 18px rgba(255,23,68,0.85); transform: scale(1.08); }
+        100% { box-shadow: 0 3px 0 rgba(21,21,21,0.7); transform: scale(1); }
+      }
+      #chipTimer.frost-glow {
+        border-color: #06b6d4 !important;
+        box-shadow: 0 0 16px rgba(34,211,238,0.85), inset 0 0 8px rgba(103,232,249,0.5) !important;
+        background: #ecfeff !important; color: #0e7490 !important;
+      }
+      #chipTimer.l2-warn { border-color: #d97706; background: #fff7ed; color: #9a3412; }
+
+      /* Floating -1s/-2s micro pop (m75) */
+      .pen-pop {
+        position: fixed; z-index: 40; pointer-events: none;
+        font-weight: 900; font-size: 20px; color: #dc2626;
+        text-shadow: 0 2px 0 #fff, 0 0 8px rgba(220,38,38,0.45);
+        transform: translate(-50%, -50%);
+        animation: penFloat 0.85s cubic-bezier(.22,1,.36,1) forwards;
+      }
+      @keyframes penFloat {
+        0% { opacity: 1; transform: translate(-50%, -20%) scale(0.8); }
+        25% { opacity: 1; transform: translate(-50%, -85%) scale(1.25); }
+        100% { opacity: 0; transform: translate(-50%, -175%) scale(0.95); }
+      }
+
+      /* Blindfold badge (M24) */
+      #chipBlind { background: #1e1b4b; color: #e0e7ff; border-color: #4f46e5; }
+
+      /* Chapters bar & mode toggles (M23, M24, M25) */
+      .lvl-controls {
+        display: flex; flex-direction: column; gap: 8px; width: min(560px, 94vw); align-items: center;
+      }
+      .lvl-toggles { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+      .mode-chip {
+        display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+        border: 2px solid #151515; border-radius: 999px; background: #f6fafd;
+        font-size: 11.5px; font-weight: 800; cursor: pointer;
+        box-shadow: 0 2px 0 rgba(21,21,21,0.65);
+      }
+      .mode-chip.on { background: #151515; color: #fff; }
+      .chapter-tabs {
+        display: flex; gap: 6px; overflow-x: auto; max-width: 100%; padding: 4px 2px;
+        scrollbar-width: thin;
+      }
+      .ch-tab {
+        white-space: nowrap; flex-shrink: 0; padding: 6px 11px; border-radius: 10px;
+        border: 2px solid #151515; background: #f6fafd; font-size: 11px; font-weight: 800;
+        cursor: pointer; box-shadow: 0 2px 0 rgba(21,21,21,0.6);
+      }
+      .ch-tab.active { background: var(--accent); color: #151515; }
+      .ch-banner {
+        width: min(560px, 94vw); background: rgba(255,255,255,0.88);
+        border: 2px solid #151515; border-radius: 12px; padding: 8px 14px;
+        display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800;
+      }
+
+      /* Custom Builder, Stickers, Modals */
+      .panel-card {
+        width: min(470px, 94vw);
+        max-height: calc(100vh - 44px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+        overflow-y: auto;
+        background: rgba(246,250,253,0.97);
+        border: 3px solid #151515; border-radius: 18px; padding: 18px 20px;
+        box-shadow: 0 8px 0 rgba(21,21,21,0.78);
+        display: flex; flex-direction: column; gap: 12px;
+      }
+      .sel-row { display: flex; flex-direction: column; gap: 5px; }
+      .sel-row label { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #334155; }
+      .sel-row select, .sel-row input[type="text"], .sel-row input[type="number"] {
+        font: inherit; font-weight: 700; padding: 8px 10px;
+        border: 2px solid #151515; border-radius: 10px; background: #fff; color: #151515;
+      }
+      .opt-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+      .opt-pill {
+        padding: 5px 8px; border-radius: 9px; border: 2px solid #151515;
+        background: #fff; font-size: 10.5px; font-weight: 800; cursor: pointer;
+      }
+      .opt-pill.active { background: #151515; color: #fff; }
+      .opt-pill:disabled { opacity: 0.42; cursor: not-allowed; }
+      .sticker-grid {
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px;
+      }
+      .sticker-card {
+        border: 2px solid #151515; border-radius: 12px; background: #fff;
+        padding: 8px 6px; text-align: center; display: flex; flex-direction: column; gap: 4px; align-items: center;
+        box-shadow: 0 2px 0 rgba(21,21,21,0.5);
+      }
+      .sticker-card.locked { opacity: 0.5; background: #e2e8f0; }
+      .sticker-icon { font-size: 24px; line-height: 1; }
+      .sticker-name { font-size: 10px; font-weight: 900; letter-spacing: 0.03em; }
+      .sticker-rar { font-size: 8.5px; font-weight: 800; padding: 1px 6px; border-radius: 99px; border: 1px solid #151515; }
+      .ach-prog { height: 5px; width: 100%; background: rgba(21,21,21,0.14); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+      .ach-prog > div { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.3s ease; }
+      .modal-backdrop {
+        position: fixed; inset: 0; z-index: 60; background: rgba(15,23,42,0.58);
+        display: flex; align-items: center; justify-content: center; padding: 16px;
+      }
+      .modal-box {
+        width: min(390px, 94vw); max-height: 88vh; overflow-y: auto;
+        background: #f8fafc; border: 3px solid #151515; border-radius: 18px;
+        padding: 18px 20px; box-shadow: 0 8px 0 rgba(21,21,21,0.85);
+        display: flex; flex-direction: column; gap: 11px; text-align: center;
+      }
+      .ig-pill {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        padding: 8px 14px; border: 2px solid #151515; border-radius: 999px;
+        background: linear-gradient(135deg, #fdf2f8, #fce7f3 50%, #ffedd5);
+        font-weight: 900; font-size: 13px; color: #9d174d;
+      }
+      .streak-dots { display: flex; justify-content: center; gap: 6px; }
+      .streak-dot {
+        width: 24px; height: 24px; border-radius: 50%; border: 2px solid #151515;
+        font-size: 10px; font-weight: 900; display: flex; align-items: center; justify-content: center;
+        background: #e2e8f0; color: #475569;
+      }
+      .streak-dot.lit { background: #f59e0b; color: #151515; }
+      #sharePreviewCanvas { width: 100%; height: auto; border: 2px solid #151515; border-radius: 12px; }
+      #offlinePill {
+        position: fixed; bottom: calc(12px + env(safe-area-inset-bottom)); left: 12px; z-index: 80;
+        background: #d97706; color: #fff; border: 2px solid #151515; border-radius: 999px;
+        padding: 5px 12px; font-size: 11px; font-weight: 800; box-shadow: 0 3px 0 rgba(21,21,21,0.7);
+      }
+      .new-rec-stamp {
+        display: inline-block; padding: 3px 10px; border: 2px solid #b45309; color: #b45309;
+        background: #fef3c7; border-radius: 8px; font-weight: 900; font-size: 11px;
+        transform: rotate(-3deg); letter-spacing: 0.08em;
+      }
+      .custom-tool-row { display: flex; gap: 6px; flex-wrap: wrap; }
+      .custom-tool-row button.mini { flex: 1 1 auto; }
+      .boss-meta-badge {
+        display: inline-block; padding: 2px 8px; border-radius: 99px; border: 1.5px solid #151515;
+        background: #fee2e2; color: #991b1b; font-size: 10.5px; font-weight: 900; margin-top: 2px;
+      }
+      @media (max-width: 380px) {
+        .menu { width: min(300px, 92vw); gap: 8px; }
+        button { padding: 10px 14px; font-size: 14.5px; }
+        button.big { font-size: 17px; padding: 12px 16px; }
+        .chip, .chipbtn { font-size: 10.5px; padding: 4px 8px; }
+        .set-card, .panel-card { padding: 14px 12px; }
+      }
     </style>
   </head>
   <body data-state="title">
@@ -942,25 +1174,44 @@
           <button id="btnLevels">LEVELS</button>
           <button id="btnEndless" disabled>Endless unlocks at level 13</button>
           <button id="btnRandom">RANDOM CUBE</button>
-          <button id="btnDaily">DAILY CHALLENGE</button>
+          <div class="daily-wrap">
+            <button id="btnDaily">DAILY CHALLENGE</button>
+            <span id="dailyDot" class="daily-badge-dot hidden" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="title-quick-row">
+          <button id="btnBuilder" class="mini">&#9881; BUILDER</button>
+          <button id="btnStickers" class="mini">&#128218; STICKERS</button>
+          <button id="btnInstallApp" class="mini btn-install hidden">&#8681; INSTALL</button>
         </div>
         <div class="settings">
           <button id="btnSettings" class="mini">SETTINGS</button>
           <button id="btnStats" class="mini">STATS</button>
           <button id="btnLang" class="mini">HINGLISH</button>
         </div>
-        <div class="credit">Created by Pankaj Tiwari</div>
+        <button id="creditBadge" class="credit-btn" type="button">Created by Pankaj Tiwari</button>
       </div>
 
-      <!-- Level Select Screen -->
+      <!-- Level Select Screen (M23 Chapters, M24 Blindfold, M25 Ironman) -->
       <div id="levels" class="screen hidden">
         <div class="panelhead">
           <button id="btnBack" class="mini">BACK</button>
         </div>
+        <div class="lvl-controls">
+          <div class="lvl-toggles">
+            <button id="tglIronman" class="mode-chip" type="button">&#128148; 1-Heart Ironman: OFF</button>
+            <button id="tglBlindfold" class="mode-chip" type="button">&#128065; Blindfold (5s): OFF</button>
+          </div>
+          <div id="chapterTabs" class="chapter-tabs"></div>
+          <div id="chapterBanner" class="ch-banner">
+            <span id="chBannerName">Chapter 1: First Folds</span>
+            <span id="chBannerProg">0 / 25</span>
+          </div>
+        </div>
         <div id="levelGrid"></div>
       </div>
 
-      <!-- Settings & Theme Picker Screen -->
+      <!-- Settings & Customization Screen -->
       <div id="settingsScreen" class="screen hidden">
         <div class="set-card">
           <div class="set-head">
@@ -971,6 +1222,7 @@
           <div class="set-row">
             <button id="btnSound" class="mini">Sound: ON</button>
             <button id="btnSettingsLang" class="mini">HINGLISH</button>
+            <button id="btnSettingsInstall" class="mini btn-install hidden">&#8681; INSTALL</button>
           </div>
           <div class="vol-row">
             <div class="vol-head">
@@ -988,8 +1240,86 @@
               <label class="pick-item"><span id="lblPickPri">Ribbon</span><input id="pickPri" type="color" value="#c85a32" /></label>
               <label class="pick-item"><span id="lblPickAcc">Accent</span><input id="pickAcc" type="color" value="#f2b138" /></label>
             </div>
+            <div class="custom-tool-row">
+              <button id="btnRandPalette" class="mini" type="button">&#127922; RANDOMIZE</button>
+              <button id="btnResetPalette" class="mini" type="button">&#8634; DEFAULT</button>
+            </div>
             <button id="btnApplyCustom" class="mini">APPLY CUSTOM PALETTE</button>
           </div>
+          <div class="sel-row">
+            <label id="lblEvent">SEASONAL PAPER EVENT</label>
+            <div id="eventPills" class="opt-pills"></div>
+          </div>
+          <div class="sel-row">
+            <label id="lblRainbowPal">RAINBOW HINT PALETTE</label>
+            <div id="rainbowPills" class="opt-pills"></div>
+          </div>
+          <div class="sel-row">
+            <label id="lblScratchStyle">SCRATCH MARK STYLE</label>
+            <div id="scratchPills" class="opt-pills"></div>
+          </div>
+          <div class="sel-row">
+            <label id="lblTrailStyle">PEEL TRAIL STYLE</label>
+            <div id="trailPills" class="opt-pills"></div>
+          </div>
+          <div class="sel-row">
+            <label id="lblStampStyle">CLEAN PEEL STAMP DESIGN</label>
+            <div id="stampPills" class="opt-pills"></div>
+          </div>
+          <div class="sel-row">
+            <label id="lblGfxQuality">GRAPHICS QUALITY</label>
+            <div id="gfxPills" class="opt-pills"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Puzzle Builder Screen (M31 & M79) -->
+      <div id="builderScreen" class="screen hidden">
+        <div class="panel-card">
+          <div class="set-head">
+            <button id="btnBuilderBack" class="mini">BACK</button>
+            <h2 id="builderTitle">PUZZLE BUILDER</h2>
+            <span style="width:52px"></span>
+          </div>
+          <div class="sel-row">
+            <label for="bldShape">Shape</label>
+            <select id="bldShape"></select>
+          </div>
+          <div class="sel-row">
+            <label for="bldTier">Size Tier</label>
+            <select id="bldTier">
+              <option value="1">Compact (Tier 1)</option>
+              <option value="2">Standard (Tier 2)</option>
+              <option value="3">Grand (Tier 3)</option>
+            </select>
+          </div>
+          <div class="sel-row">
+            <label for="bldDensity">Arrow Density</label>
+            <input id="bldDensity" type="range" min="1" max="100" value="65" />
+          </div>
+          <div class="sel-row">
+            <label for="bldSeed">Seed Code</label>
+            <input id="bldSeed" type="text" maxlength="16" placeholder="e.g. PANKAJ7" />
+          </div>
+          <div class="lvl-toggles">
+            <button id="bldBlind" class="mode-chip" type="button">&#128065; Blindfold (5s): OFF</button>
+          </div>
+          <div class="custom-tool-row">
+            <button id="btnBldPlay" class="big" style="flex:1">PLAY</button>
+            <button id="btnBldShare" class="mini">&#128279; COPY LINK</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collectible Origami Sticker Book (M71) -->
+      <div id="stickersScreen" class="screen hidden">
+        <div class="panel-card" style="width:min(560px,95vw)">
+          <div class="set-head">
+            <button id="btnStickersBack" class="mini">BACK</button>
+            <h2 id="stickersTitle">STICKER BOOK</h2>
+            <div id="stickersCount" class="chip small">0/72</div>
+          </div>
+          <div id="stickersGrid" class="sticker-grid"></div>
         </div>
       </div>
 
@@ -1053,6 +1383,7 @@
             <div id="chipShape" class="chip shape hidden">CUBE</div>
             <div id="chipRarity" class="chip rarity common hidden">COMMON</div>
             <div id="chipLayer" class="chip layer hidden">L1/2</div>
+            <div id="chipBlind" class="chip hidden">BLIND 5s</div>
             <div id="chipEvo" class="chip evo hidden">M1·m001</div>
             <div id="tapsN" class="chip small">0</div>
           </div>
@@ -1071,6 +1402,7 @@
       <div id="clear" class="screen hidden">
         <div class="card">
           <div id="clearLevel" class="cardlevel">LEVEL 1</div>
+          <div id="clearBossBadge" class="boss-meta-badge hidden"></div>
           <div id="clearEvo" class="cardevo">COMMON · M1/100 · m1/150</div>
           <h2 id="clearTitle">CUBE CLEARED</h2>
           <div id="stamp" class="stamp hidden">CLEAN PEEL</div>
@@ -1080,6 +1412,8 @@
           <div id="clearSub" class="cardsub"></div>
           <div class="cardbtns">
             <button id="btnNext" class="big">NEXT</button>
+            <button id="btnClearShare" class="mini">&#128247; SHARE CARD</button>
+            <button id="btnClearLink" class="mini">&#128279; LINK</button>
             <button id="btnReplay">REPLAY</button>
             <button id="btnClearMenu">MENU</button>
           </div>
@@ -1091,6 +1425,8 @@
         <div class="card gameover">
           <div id="goIcon" class="go-icon" aria-hidden="true">&#9203;</div>
           <div id="goLevel" class="cardlevel">LEVEL 3</div>
+          <div id="goBossBadge" class="boss-meta-badge hidden"></div>
+          <div id="goNewRec" class="new-rec-stamp hidden">NEW RECORD!</div>
           <div id="goEvo" class="cardevo">RARE · M1/100 · m1/150</div>
           <h2 id="goTitle">TIME'S UP!</h2>
           <div id="goEndlessMeta" class="card-endless-meta hidden"></div>
@@ -1098,10 +1434,63 @@
           <div id="goProg" class="cardprog">0 / 0 peeled</div>
           <div class="cardbtns">
             <button id="btnGoRetry" class="big">TRY AGAIN</button>
+            <button id="btnGoShare" class="mini">&#128247; SHARE CARD</button>
             <button id="btnGoMenu">MENU</button>
           </div>
         </div>
       </div>
+
+      <!-- Credits / About Modal (m59) -->
+      <div id="creditsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-box">
+          <h2>ARROW CUBE</h2>
+          <p style="font-size:13px;font-weight:700;color:#334155">Handcrafted 3D ink-on-paper ribbon puzzle game.</p>
+          <div style="font-weight:900;font-size:15px">Created by Pankaj Tiwari</div>
+          <div class="ig-pill">&#128248; Instagram: pankaj_tiwari.0</div>
+          <div style="font-size:11.5px;color:#64748b;font-weight:700">72 Sculptural Shapes · 200 Levels · Non-Stop ASMR Layers · Impossible Bosses · Offline PWA</div>
+          <button id="btnCloseCredits" class="mini">CLOSE</button>
+        </div>
+      </div>
+
+      <!-- Streak History & Milestones Modal (m129, m126, m107) -->
+      <div id="streakModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-box">
+          <h2 id="streakModalTitle">DAILY STREAK</h2>
+          <div id="streakModalDays" style="font-size:28px;font-weight:900;color:#b53214">1 DAY</div>
+          <div id="streakMilestone" style="font-size:12.5px;font-weight:800;color:#9a3412"></div>
+          <div id="streakFreezeInfo" class="chip small" style="align-self:center">Freeze Tokens: 0</div>
+          <div id="streakDots" class="streak-dots"></div>
+          <div id="streakBestTxt" style="font-size:12px;font-weight:700;color:#475569"></div>
+          <button id="btnCloseStreak" class="mini">CLOSE</button>
+        </div>
+      </div>
+
+      <!-- Shareable Score Card PNG Modal (M77) -->
+      <div id="shareModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-box">
+          <h2>SCORE CARD</h2>
+          <canvas id="sharePreviewCanvas" width="720" height="440"></canvas>
+          <div class="custom-tool-row">
+            <button id="btnDownloadCard" class="big" style="flex:1;font-size:14px">DOWNLOAD PNG</button>
+            <button id="btnCloseShare" class="mini">CLOSE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- iOS PWA Install Guide (M91) -->
+      <div id="iosInstallModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-box">
+          <h3>Install Arrow Cube</h3>
+          <p style="font-size:13px;font-weight:600;color:#334155;line-height:1.5">
+            1. Tap the <strong>Share</strong> button in Safari.<br/>
+            2. Scroll down and tap <strong>Add to Home Screen</strong>.
+          </p>
+          <button id="btnCloseIosInstall" class="mini">CLOSE</button>
+        </div>
+      </div>
+
+      <!-- Offline Indicator (M91) -->
+      <div id="offlinePill" class="hidden">Offline Mode — Playing Cached Copy</div>
     </div>
 
     <script type="module">
@@ -1166,6 +1555,23 @@
           unlockedHats: ['paper'],
           selectedHat: 'paper',
           dailyMissions: null,
+          // Mega upgrade persistent fields
+          hintsUsed: 0,
+          bestCombo: 0,
+          totalTaps: 0,
+          validTaps: 0,
+          fastestLayerMs: 0,
+          clearedShapes: [],
+          streakFreezes: 0,
+          lastFreezeGrantStreak: 0,
+          eventTheme: 'none',
+          rainbowPalette: 'spectrum',
+          scratchStyle: 'prism',
+          trailStyle: 'sparkle',
+          stampStyle: 'classic',
+          gfxQuality: 'balanced',
+          ironman: false,
+          blindfold: false,
         };
 
         const ICONS = {
@@ -1232,6 +1638,57 @@
             value: (s) => Math.floor(s.timePlayedMs / 60000),
             titleKey: 'achTime10m', descKey: 'achTime10mDesc',
           },
+          // +10 NEW ACHIEVEMENTS (m123 — Total 20!)
+          {
+            id: 'cubes_25', icon: 'cube', target: 25,
+            value: (s) => s.cubesPeeled,
+            titleKey: 'achCubes25', descKey: 'achCubes25Desc',
+          },
+          {
+            id: 'strip_250', icon: 'zap', target: 250,
+            value: (s) => s.stripsPeeled,
+            titleKey: 'achStrip250', descKey: 'achStrip250Desc',
+          },
+          {
+            id: 'endless_10', icon: 'infinity', target: 10,
+            value: (s) => s.endlessBest || 0,
+            titleKey: 'achEndless10', descKey: 'achEndless10Desc',
+          },
+          {
+            id: 'endless_25', icon: 'infinity', target: 25,
+            value: (s) => s.endlessBest || 0,
+            titleKey: 'achEndless25', descKey: 'achEndless25Desc',
+          },
+          {
+            id: 'imp_1', icon: 'trophy', target: 1,
+            value: (s) => s.impossibleCleared || 0,
+            titleKey: 'achImp1', descKey: 'achImp1Desc',
+          },
+          {
+            id: 'imp_5', icon: 'trophy', target: 5,
+            value: (s) => s.impossibleCleared || 0,
+            titleKey: 'achImp5', descKey: 'achImp5Desc',
+          },
+          {
+            id: 'combo_8', icon: 'zap', target: 8,
+            value: (s) => s.bestCombo || 0,
+            titleKey: 'achCombo8', descKey: 'achCombo8Desc',
+          },
+          {
+            id: 'rainbow_10', icon: 'star', target: 10,
+            value: (s) => s.hintsUsed || 0,
+            titleKey: 'achRainbow10', descKey: 'achRainbow10Desc',
+          },
+          {
+            id: 'stickers_12', icon: 'award', target: 12,
+            value: (s) => Array.isArray(s.clearedShapes) ? s.clearedShapes.length : 0,
+            titleKey: 'achStickers12', descKey: 'achStickers12Desc',
+          },
+          {
+            id: 'streak_7', icon: 'sun', target: 7,
+            value: (s) => s.bestStreak || 0,
+            titleKey: 'achStreak7', descKey: 'achStreak7Desc',
+          },
         ];
 
         function normalizeSave(raw) {
@@ -1269,6 +1726,22 @@
             );
             out.playStreak = Math.max(0, Number(raw.playStreak) || 0);
             out.lastPlayDay = Math.max(0, Number(raw.lastPlayDay) || 0);
+            out.hintsUsed = Math.max(0, Number(raw.hintsUsed) || 0);
+            out.bestCombo = Math.max(0, Number(raw.bestCombo) || 0);
+            out.totalTaps = Math.max(0, Number(raw.totalTaps) || 0);
+            out.validTaps = Math.max(0, Number(raw.validTaps) || 0);
+            out.fastestLayerMs = Math.max(0, Number(raw.fastestLayerMs) || 0);
+            out.clearedShapes = Array.isArray(raw.clearedShapes) ? raw.clearedShapes.slice() : [];
+            out.streakFreezes = Math.max(0, Number(raw.streakFreezes) || 0);
+            out.lastFreezeGrantStreak = Math.max(0, Number(raw.lastFreezeGrantStreak) || 0);
+            out.eventTheme = typeof raw.eventTheme === 'string' ? raw.eventTheme : 'none';
+            out.rainbowPalette = typeof raw.rainbowPalette === 'string' ? raw.rainbowPalette : 'spectrum';
+            out.scratchStyle = typeof raw.scratchStyle === 'string' ? raw.scratchStyle : 'prism';
+            out.trailStyle = typeof raw.trailStyle === 'string' ? raw.trailStyle : 'sparkle';
+            out.stampStyle = typeof raw.stampStyle === 'string' ? raw.stampStyle : 'classic';
+            out.gfxQuality = typeof raw.gfxQuality === 'string' ? raw.gfxQuality : 'balanced';
+            out.ironman = !!raw.ironman;
+            out.blindfold = !!raw.blindfold;
             out.theme = typeof raw.theme === 'string' ? raw.theme : 'classic';
             if (raw.customTheme && typeof raw.customTheme === 'object') {
               out.customTheme = {
@@ -1624,6 +2097,11 @@
           'atrium', 'frame3d', 'bunker', 'windowcube',
           'leviathan', 'hypercube', 'cathedral', 'kraken', 'labyrinth',
           'scorpion', 'obsidian', 'vortex', 'nexus', 'chaos',
+          // M45: +10 New Non-Impossible Shapes
+          'gazebo', 'obelisk', 'gatehouse', 'cloister', 'dome',
+          'lantern2', 'crossarch', 'hourglass2', 'twinspires', 'skylight',
+          // M46: +5 New Impossible Boss Shapes
+          'mcitadel', 'fractalcross', 'crownedmono', 'spirallattice', 'vaultboss',
         ];
 
         const SHAPE_NAME_KEYS = {
@@ -1684,6 +2162,21 @@
           vortex: 'shapeVortex',
           nexus: 'shapeNexus',
           chaos: 'shapeChaos',
+          gazebo: 'shapeGazebo',
+          obelisk: 'shapeObelisk',
+          gatehouse: 'shapeGatehouse',
+          cloister: 'shapeCloister',
+          dome: 'shapeDome',
+          lantern2: 'shapeLantern2',
+          crossarch: 'shapeCrossarch',
+          hourglass2: 'shapeHourglass2',
+          twinspires: 'shapeTwinspires',
+          skylight: 'shapeSkylight',
+          mcitadel: 'shapeMcitadel',
+          fractalcross: 'shapeFractalcross',
+          crownedmono: 'shapeCrownedmono',
+          spirallattice: 'shapeSpirallattice',
+          vaultboss: 'shapeVaultboss',
         };
 
         // 6 Rarity Tiers: Common (0), Rare (1), Hard (2), Legendary (3 - 2 Layers!), Mythic (4 - Hollow Bomb!), Impossible (5 - 2-3 Layers + Bomb + Ultra-Dense!)
@@ -1745,6 +2238,23 @@
           vortex:    { id: 'impossible', key: 'rarImpossible', rank: 5, mult: 130.0, budgetCap: 1, hiddenBoost: 0.60, hollowCore: true },
           nexus:     { id: 'impossible', key: 'rarImpossible', rank: 5, mult: 140.0, budgetCap: 1, hiddenBoost: 0.60, hollowCore: true },
           chaos:     { id: 'impossible', key: 'rarImpossible', rank: 5, mult: 150.0, budgetCap: 1, hiddenBoost: 0.61, hollowCore: true },
+          // M45: +10 New Non-Impossible Shapes
+          gazebo:    { id: 'common',     key: 'rarCommon',     rank: 0, mult: 1.5,   budgetCap: 3, hiddenBoost: 0.08 },
+          obelisk:   { id: 'common',     key: 'rarCommon',     rank: 0, mult: 1.6,   budgetCap: 3, hiddenBoost: 0.08 },
+          gatehouse: { id: 'rare',       key: 'rarRare',       rank: 1, mult: 3.2,   budgetCap: 2, hiddenBoost: 0.20 },
+          cloister:  { id: 'rare',       key: 'rarRare',       rank: 1, mult: 3.5,   budgetCap: 2, hiddenBoost: 0.22 },
+          dome:      { id: 'rare',       key: 'rarRare',       rank: 1, mult: 3.6,   budgetCap: 2, hiddenBoost: 0.22 },
+          hourglass2:{ id: 'hard',       key: 'rarHard',       rank: 2, mult: 8.4,   budgetCap: 1, hiddenBoost: 0.34 },
+          crossarch: { id: 'hard',       key: 'rarHard',       rank: 2, mult: 9.0,   budgetCap: 1, hiddenBoost: 0.35 },
+          twinspires:{ id: 'legendary',  key: 'rarLegendary',  rank: 3, mult: 24.0,  budgetCap: 1, hiddenBoost: 0.44 },
+          lantern2:  { id: 'mythic',     key: 'rarMythic',     rank: 4, mult: 46.0,  budgetCap: 1, hiddenBoost: 0.50, hollowCore: true },
+          skylight:  { id: 'mythic',     key: 'rarMythic',     rank: 4, mult: 52.0,  budgetCap: 1, hiddenBoost: 0.52, hollowCore: true },
+          // M46: +5 New Impossible Boss Shapes
+          mcitadel:      { id: 'impossible', key: 'rarImpossible', rank: 5, mult: 155.0, budgetCap: 1, hiddenBoost: 0.61, hollowCore: true },
+          fractalcross:  { id: 'impossible', key: 'rarImpossible', rank: 5, mult: 160.0, budgetCap: 1, hiddenBoost: 0.62, hollowCore: true },
+          crownedmono:   { id: 'impossible', key: 'rarImpossible', rank: 5, mult: 165.0, budgetCap: 1, hiddenBoost: 0.62, hollowCore: true },
+          spirallattice: { id: 'impossible', key: 'rarImpossible', rank: 5, mult: 170.0, budgetCap: 1, hiddenBoost: 0.63, hollowCore: true },
+          vaultboss:     { id: 'impossible', key: 'rarImpossible', rank: 5, mult: 180.0, budgetCap: 1, hiddenBoost: 0.64, hollowCore: true },
         };
 
         const rarityOf = (type) => SHAPE_RARITY[type] || SHAPE_RARITY.cube;
@@ -2504,10 +3014,97 @@
             return finalizeShape('windowcube', coords, N);
           }
 
-          // --- 10 IMPOSSIBLE (RANK 5) MASSIVE WEIRD HOLLOW BOMB BOSSES (N=7, open 3x3x3 core!) ---
+          // M45: +10 New Non-Impossible Sculptural Shapes
+          if (type === 'gazebo') {
+            const N = 4;
+            for (let x = 0; x < N; x++) for (let z = 0; z < N; z++) coords.push([x, 0, z], [x, 3, z]);
+            for (const [cx, cz] of [[0,0],[3,0],[0,3],[3,3]]) coords.push([cx, 1, cz], [cx, 2, cz]);
+            return finalizeShape(type, coords, N);
+          }
+          if (type === 'obelisk') {
+            const N = 5;
+            for (let y = 0; y < N; y++) {
+              const r = y === 0 ? 2 : y <= 2 ? 1 : 0;
+              for (let x = 2 - r; x <= 2 + r; x++) for (let z = 2 - r; z <= 2 + r; z++) coords.push([x, y, z]);
+            }
+            return finalizeShape(type, coords, N);
+          }
+          if (type === 'gatehouse') {
+            const N = 5;
+            for (let x = 0; x < N; x++) for (let y = 0; y < 4; y++) for (let z = 1; z <= 3; z++) {
+              if (x >= 1 && x <= 3 && y <= 1 && z === 2) continue;
+              if (y === 3 && (x === 1 || x === 3)) continue;
+              coords.push([x, y, z]);
+            }
+            return finalizeShape(type, coords, N);
+          }
+          if (type === 'cloister') {
+            const N = 5;
+            for (let x = 0; x < N; x++) for (let z = 0; z < N; z++) {
+              const edge = x === 0 || x === 4 || z === 0 || z === 4;
+              const isCorner = (x === 0 || x === 4) && (z === 0 || z === 4);
+              if (edge) { coords.push([x, 0, z]); if ((x + z) % 2 === 0 || isCorner) coords.push([x, 1, z]); coords.push([x, 2, z]); }
+            }
+            return finalizeShape(type, coords, N);
+          }
+          if (type === 'dome') {
+            const N = 5;
+            for (let x = 0; x < N; x++) for (let z = 0; z < N; z++) {
+              coords.push([x, 0, z]);
+              const d = Math.abs(x - 2) + Math.abs(z - 2);
+              if (d <= 3) coords.push([x, 1, z]);
+              if (d <= 2) coords.push([x, 2, z]);
+              if (d <= 1) coords.push([x, 3, z]);
+            }
+            return finalizeShape(type, coords, N);
+          }
+          if (type === 'hourglass2') {
+            const N = 5;
+            for (let y = 0; y < N; y++) {
+              const r = Math.abs(y - 2);
+              for (let x = 2 - r; x <= 2 + r; x++) for (let z = 2 - r; z <= 2 + r; z++) coords.push([x, y, z]);
+              if (r === 0) coords.push([2, y, 2]);
+            }
+            return finalizeShape(type, coords, N);
+          }
+          if (type === 'crossarch') {
+            const N = 5;
+            for (let y = 0; y < 4; y++) for (let i = 0; i < N; i++) {
+              if (y === 0 || y === 3 || i === 0 || i === 4) {
+                coords.push([i, y, 2], [2, y, i]);
+              }
+            }
+            coords.push([2, 4, 2]);
+            return finalizeShape(type, coords, N);
+          }
+          if (type === 'twinspires') {
+            const N = 5;
+            for (let x = 0; x < N; x++) for (let z = 0; z < N; z++) coords.push([x, 0, z]);
+            for (let y = 1; y < 5; y++) {
+              coords.push([1, y, 2], [3, y, 2]);
+              if (y <= 2) coords.push([1, y, 1], [3, y, 3]);
+            }
+            coords.push([2, 2, 2]);
+            return finalizeShape(type, coords, N);
+          }
+          if (type === 'lantern2' || type === 'skylight') {
+            const N = 5;
+            for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) for (let z = 0; z < N; z++) {
+              const inside = x >= 1 && x <= 3 && y >= 1 && y <= 3 && z >= 1 && z <= 3;
+              if (inside) continue;
+              const hole = type === 'lantern2'
+                ? ((x === 2 || z === 2) && (y === 2 || y === 3) && (x === 0 || x === 4 || z === 0 || z === 4))
+                : ((x >= 1 && x <= 3 && z >= 1 && z <= 3 && y === 4) || ((x === 2 || z === 2) && y === 2));
+              if (!hole) coords.push([x, y, z]);
+            }
+            return finalizeShape(type, coords, N);
+          }
+
+          // --- 15 IMPOSSIBLE (RANK 5) MASSIVE WEIRD HOLLOW BOMB BOSSES (N=7, open 3x3x3 core!) ---
           if (type === 'leviathan' || type === 'hypercube' || type === 'cathedral' || type === 'kraken'
             || type === 'labyrinth' || type === 'scorpion' || type === 'obsidian' || type === 'vortex'
-            || type === 'nexus' || type === 'chaos') {
+            || type === 'nexus' || type === 'chaos' || type === 'mcitadel' || type === 'fractalcross'
+            || type === 'crownedmono' || type === 'spirallattice' || type === 'vaultboss') {
             const N = 7;
             const hi = N - 1;
             const isCore = (x, y, z) => x >= 2 && x <= 4 && y >= 2 && y <= 4 && z >= 2 && z <= 4;
@@ -2546,8 +3143,17 @@
                     keep = edges >= 2 || (outer && (((x + y) % 2 === 0 && bz) || ((z + y) % 2 === 0 && bx)));
                   } else if (type === 'nexus') {
                     keep = edges >= 2 || (outer && (x === 3 || z === 3 || y === 3) && edges >= 1);
+                  } else if (type === 'mcitadel') {
+                    keep = edges >= 2 || y === 0 || (outer && (x === 1 || x === 5 || z === 1 || z === 5) && y <= 5 && (x + z) % 2 === 0);
+                  } else if (type === 'fractalcross') {
+                    keep = edges >= 2 || (outer && ((x === 3 || y === 3) && (z === 0 || z === 6) || (z === 3 || y === 3) && (x === 0 || x === 6)));
+                  } else if (type === 'crownedmono') {
+                    keep = edges >= 2 || (y === 6 && (x + z) % 2 === 0 && outer) || (y <= 1 && outer);
+                  } else if (type === 'spirallattice') {
+                    keep = edges >= 2 || (outer && ((x + z + y) % 2 === 0) && Math.abs(y - 3) <= 2);
+                  } else if (type === 'vaultboss') {
+                    keep = edges >= 2 || (outer && (x % 2 === 0 && z % 2 === 0) || (y === 0 && edges >= 1));
                   } else {
-                    // chaos — wild asymmetrical multi-window hollow relic
                     const hash = ((x * 73 + y * 139 + z * 251 + (seed & 255)) >>> 0) % 7;
                     keep = edges >= 2 || (outer && hash < 3 && !(x === 3 && y === 3) && !(z === 3 && y === 3));
                   }
@@ -4693,6 +5299,63 @@
             achCubes10Desc: 'Peel 10 cubes total',
             achTime10m: 'Dedicated Peeler',
             achTime10mDesc: 'Play for 10 minutes',
+            achCubes25: 'Cube Veteran',
+            achCubes25Desc: 'Peel 25 cubes total',
+            achStrip250: 'Ribbon Ripper',
+            achStrip250Desc: 'Peel 250 ribbon strips',
+            achEndless10: 'Layer Surfer',
+            achEndless10Desc: 'Reach Layer 10 in Non-Stop',
+            achEndless25: 'Layer Legend',
+            achEndless25Desc: 'Reach Layer 25 in Non-Stop',
+            achImp1: 'Boss Breaker',
+            achImp1Desc: 'Beat 1 Impossible Boss',
+            achImp5: 'Boss Slayer',
+            achImp5Desc: 'Beat 5 Impossible Bosses',
+            achCombo8: 'Smooth Operator',
+            achCombo8Desc: 'Hit an 8x clean peel combo',
+            achRainbow10: 'Rainbow Hunter',
+            achRainbow10Desc: 'Use 10 Rainbow Hints',
+            achStickers12: 'Sticker Collector',
+            achStickers12Desc: 'Collect 12 shape stickers',
+            achStreak7: 'On Fire',
+            achStreak7Desc: 'Reach a 7-day play streak',
+            l2PenaltyWarn: 'L2: Wrong tap = -2s!',
+            impRoastLines: [
+              'Boss says thanks for the free second!',
+              'Wrong arrow! The fuse is grinning.',
+              'Oops — read the arrowheads first!',
+              'That arrow is locked tighter than a vault.',
+              'Tick tock! Precision beats panic.',
+              'Not that one! Try scanning the corners.',
+              'Ouch! Even the bomb flinched.',
+              'Blocked! Check what sits in front.',
+              'Careful — Layer 2 bites twice as hard!',
+              'Easy tiger, breathe and peel clean.',
+              'That strip refused to budge.',
+              'Look for an open edge lane!',
+              'Wrong pull! Clock just sped up.',
+              'Almost! Rotate a touch and re-check.',
+              'The Boss appreciates your donation.',
+            ],
+            nonstopHypeLines: [
+              'New Best Layer! Smooth like butter!',
+              'Record shattered — keep flowing!',
+              'Unstoppable ASMR mastery!',
+              'Peak paper-folding energy right here!',
+              'That transition? Pure cinema.',
+              'New high score! You own this cube!',
+              'Cleanest fingers in the room!',
+              'Legend status unlocked!',
+              'Top layer record beaten!',
+              'Keep the rhythm alive!',
+            ],
+            streakMilestones: {
+              3: 'Warming Up — 3 Days!',
+              7: 'Full Flame — 1 Week! (+1 Freeze)',
+              14: 'Unstoppable — 2 Weeks!',
+              30: 'Grandmaster Flame — 30 Days!',
+              100: 'Immortal Peeler — 100 Days!',
+            },
             shapeCube: 'CLASSIC CUBE',
             shapePyramid: 'PYRAMID',
             shapeHollow: 'HOLLOW FRAME',
@@ -4750,6 +5413,21 @@
             shapeVortex: 'VORTEX',
             shapeNexus: 'NEXUS CORE',
             shapeChaos: 'CHAOS RELIC',
+            shapeGazebo: 'GAZEBO',
+            shapeObelisk: 'TALL OBELISK',
+            shapeGatehouse: 'GATEHOUSE',
+            shapeCloister: 'CLOISTER',
+            shapeDome: 'PAPER DOME',
+            shapeLantern2: 'ROYAL LANTERN',
+            shapeCrossarch: 'CROSS ARCH',
+            shapeHourglass2: 'GRAND HOURGLASS',
+            shapeTwinspires: 'TWIN SPIRES',
+            shapeSkylight: 'SKYLIGHT VAULT',
+            shapeMcitadel: 'MEGA CITADEL',
+            shapeFractalcross: 'FRACTAL CROSS',
+            shapeCrownedmono: 'CROWNED MONOLITH',
+            shapeSpirallattice: 'SPIRAL LATTICE',
+            shapeVaultboss: 'IRON VAULT BOSS',
             rarCommon: 'COMMON',
             rarUncommon: 'RARE',
             rarRare: 'RARE',
@@ -4940,6 +5618,63 @@
             achCubes10Desc: '10 dabbe khali kar de',
             achTime10m: 'Vella Pro Max',
             achTime10mDesc: '10 minute lagaataar khel',
+            achCubes25: 'Dabba Ustaad',
+            achCubes25Desc: '25 dabbe uda diye bhai!',
+            achStrip250: 'Ribbon Faadu',
+            achStrip250Desc: '250 strip kheench maari!',
+            achEndless10: 'Layer Ka Baap',
+            achEndless10Desc: 'Non-Stop me Layer 10 pohunch!',
+            achEndless25: 'Asli Legend',
+            achEndless25Desc: 'Non-Stop Layer 25 — system faad!',
+            achImp1: 'Boss Toda',
+            achImp1Desc: 'Ek Impossible Boss pel diya!',
+            achImp5: 'Boss Killer',
+            achImp5Desc: '5 Boss ko dhool chata di!',
+            achCombo8: 'Smooth Operator',
+            achCombo8Desc: '8x bina ruke combo maar!',
+            achRainbow10: 'Rainbow Premi',
+            achRainbow10Desc: '10 baar Rainbow Hint liya!',
+            achStickers12: 'Sticker Seth',
+            achStickers12Desc: '12 shape stickers jama kar!',
+            achStreak7: 'Aag Laga Di',
+            achStreak7Desc: '7 din lagataar khel bhai!',
+            l2PenaltyWarn: 'L2: Galat pe -2s seedha!',
+            impRoastLines: [
+              'Oye hero! Galat arrow pe bomb hans raha hai!',
+              'Arrey bhai dekh ke maar, time nikal raha hai!',
+              'Ye wala band hai, khet ka raasta mat pakad!',
+              'Seedha penalty mili — aakhein khol ke khel!',
+              'Boss bol raha hai: thanks time daan karne ke liye!',
+              'Dhak-dhak badh gayi? Thoda ghooma ke dekh!',
+              'Ye ribbon chipka hua hai, pehle dusra kheench!',
+              'Bhai jaldbaazi me kaam bigad jaata hai!',
+              'Layer 2 pe galat = double chot seedhi!',
+              'Kya kar raha hai yaar, saamne wala khula hai!',
+              'Bomb gussa ho gaya, ab focus kar!',
+              'Chappal padegi galat tap pe!',
+              'Shant reh, corners check kar pehle!',
+              'Dheere-dheere bhai, race nahi shatranj hai!',
+              'Ek aur galat aur game tata bye-bye!',
+            ],
+            nonstopHypeLines: [
+              'Kya baat bhai! Naya Layer record tod diya!',
+              'Systumm hang kar diya tune!',
+              'Butter smooth peeling, maza aa gaya!',
+              'Bhai ASMR king ban gaya hai tu!',
+              'Agla level bhi tere aage chhota lag raha!',
+              'Oye hoye — High Score ki aag!',
+              'Haath me jaadu hai tera bhai!',
+              'Bilkul filmi scene tha ye!',
+              'Naya record pakka, screen pe naam likhwa!',
+              'Aise hi kheenchta reh sher!',
+            ],
+            streakMilestones: {
+              3: 'Garam Ho Raha Hai — 3 Din!',
+              7: 'Asli Aag — 1 Hafta! (+1 Freeze)',
+              14: 'Rukne Ka Naam Nahi — 2 Hafte!',
+              30: 'Dilli Ka Maharaja — 30 Din!',
+              100: 'Amar Peeler — 100 Din!',
+            },
             shapeCube: 'ASLI DABBA',
             shapePyramid: 'PYRAMID',
             shapeHollow: 'KHOKHLA FRAME',
@@ -4997,6 +5732,21 @@
             shapeVortex: 'BHANWAR',
             shapeNexus: 'NEXUS CORE',
             shapeChaos: 'CHAOS RAKSHAS',
+            shapeGazebo: 'CHHATRI',
+            shapeObelisk: 'OONCHA KHAMBA',
+            shapeGatehouse: 'BADA DARWAZA',
+            shapeCloister: 'BARAAMDA',
+            shapeDome: 'GUMBAD',
+            shapeLantern2: 'SHAHI LAALTEN',
+            shapeCrossarch: 'CROSS PUL',
+            shapeHourglass2: 'BADA DAMRU',
+            shapeTwinspires: 'JUDWA MINAAR',
+            shapeSkylight: 'ROSHANDAAN',
+            shapeMcitadel: 'MAHA QILA',
+            shapeFractalcross: 'DAANAV CROSS',
+            shapeCrownedmono: 'TAJ KHAMBA',
+            shapeSpirallattice: 'CHAKKAR JAAL',
+            shapeVaultboss: 'LOHA TIJORI',
             rarCommon: 'COMMON',
             rarUncommon: 'RARE',
             rarRare: 'RARE',
@@ -5498,7 +6248,39 @@
           });
         }
 
-        return { setSound, soundOn, setVolume, getVolume, unlock, slide, thunk, plink, reveal, fanfare, click, undo, tick, gameOver, rareAlert, arcadeClear, comboUp, freeze, bombTick, bombBoom, goldHint, asmrMorph };
+        // M64: Lush ASMR slow-motion swoosh for the final arrow of a layer
+        function slowFinish() {
+          if (!sound || !ctx || !master) return;
+          const now = ctx.currentTime;
+          const bufLen = Math.floor(ctx.sampleRate * 1.15);
+          const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) ch[i] = (Math.random() * 2 - 1) * Math.sin((i / bufLen) * Math.PI);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const filt = ctx.createBiquadFilter();
+          filt.type = 'bandpass';
+          filt.frequency.setValueAtTime(1400, now);
+          filt.frequency.exponentialRampToValueAtTime(280, now + 1.1);
+          filt.Q.value = 1.6;
+          const ng = ctx.createGain();
+          env(ng, now, 0.08, 0.16, 1.05);
+          src.connect(filt).connect(ng).connect(master);
+          src.start(now);
+          src.stop(now + 1.16);
+          [220, 329.63, 440, 659.25].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + 0.1 + i * 0.07);
+            const g = ctx.createGain();
+            env(g, now + 0.1 + i * 0.07, 0.12, 0.065, 1.15);
+            osc.connect(g).connect(master);
+            osc.start(now + 0.1 + i * 0.07);
+            osc.stop(now + 1.38);
+          });
+        }
+
+        return { setSound, soundOn, setVolume, getVolume, unlock, slide, thunk, plink, reveal, fanfare, click, undo, tick, gameOver, rareAlert, arcadeClear, comboUp, freeze, bombTick, bombBoom, goldHint, asmrMorph, slowFinish };
       })();
 
       /* =====================================================================
@@ -5879,7 +6661,10 @@
           this.dimMat = new THREE.MeshLambertMaterial({
             vertexColors: true, transparent: true, opacity: 1,
           });
-          this.rainbowTex = this._makeRainbowTexture();
+          this._rainbowPalette = 'spectrum';
+          this._scratchStyle = 'prism';
+          this._gfxQuality = 'balanced';
+          this.rainbowTex = this._makeRainbowTexture('spectrum');
           this.goldMat = new THREE.MeshLambertMaterial({
             map: this.rainbowTex,
             emissive: 0x1a1a22,
@@ -5891,10 +6676,14 @@
           this.stripMeshes = new Map();
           this.goldenStrips = new Set();
           this.goldenScratches = new Map();
-          this.goldScratchTex = this._makeGoldenScratchTexture();
+          this.goldScratchTex = this._makeGoldenScratchTexture('prism');
           this._rainbowPhase = 0;
           this._tmpCol = new THREE.Color();
           this._hintAnim = null;
+          this._blindMode = false;
+          this._blindHidden = false;
+          this._lastMorphDoneAt = 0;
+          this._lastHintId = null;
           this.dimMeshes = [];
           this.anims = [];
           this.flying = [];
@@ -5950,6 +6739,71 @@
           if (!this._zoomed) this.camDist = this.baseDist;
           this._applyCam();
           this.camera.updateProjectionMatrix();
+        }
+
+        // M92: Smart Graphics Quality Preset
+        setGraphicsQuality(q) {
+          this._gfxQuality = q || 'balanced';
+          if (this.isSoftwareGl) {
+            this.renderer.setPixelRatio(1);
+          } else if (q === 'battery') {
+            this.renderer.setPixelRatio(1);
+          } else if (q === 'ultra') {
+            this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2.5));
+          } else {
+            this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+          }
+          FX.setCap(q === 'battery' ? 60 : q === 'ultra' ? 280 : 160);
+          this.onResize();
+        }
+
+        // M67: Live Rainbow Hint Palette switcher
+        setRainbowPalette(pal) {
+          this._rainbowPalette = pal || 'spectrum';
+          const old = this.rainbowTex;
+          this.rainbowTex = this._makeRainbowTexture(this._rainbowPalette);
+          this.goldMat.map = this.rainbowTex;
+          this.goldMat.needsUpdate = true;
+          if (old) old.dispose();
+        }
+
+        // M66: Live Scratch Mark Style switcher
+        setScratchStyle(style) {
+          this._scratchStyle = style || 'prism';
+          const old = this.goldScratchTex;
+          this.goldScratchTex = this._makeGoldenScratchTexture(this._scratchStyle);
+          for (const grp of this.goldenScratches.values()) {
+            grp.traverse((o) => {
+              if (o.isMesh && o.material && o.material.map === old) {
+                o.material.map = this.goldScratchTex;
+                o.material.needsUpdate = true;
+              }
+            });
+          }
+          if (old) old.dispose();
+        }
+
+        // M24: Blindfold Memory Mode ghost outline toggle
+        setBlindHidden(hide) {
+          this._blindHidden = !!hide;
+          this.activeMat.opacity = hide ? 0.14 : 1;
+          this.activeMat.transparent = hide;
+          this.activeMat.needsUpdate = true;
+        }
+
+        // m1: Smoothly fade a rainbow hint arrow back to normal ink
+        unhint(stripId) {
+          if (!this.goldenStrips.has(stripId)) return;
+          this.goldenStrips.delete(stripId);
+          const mesh = this.stripMeshes.get(stripId);
+          if (!mesh) return;
+          mesh.material = this.activeMat;
+        }
+
+        // M93: Idle check for adaptive FPS throttling
+        isIdle() {
+          return this.anims.length === 0 && this.flying.length === 0 && this.bounceRigs.length === 0
+            && this.goldenStrips.size === 0 && !this.bombGroup && !this.blastGroup;
         }
 
         _applyCam() {
@@ -6402,6 +7256,7 @@
               this.group.scale.setScalar(1);
               this.group.position.y = 0;
               this.group.updateMatrixWorld(true);
+              this._lastMorphDoneAt = performance.now();
               if (onDone) onDone();
             },
           });
@@ -6690,16 +7545,21 @@
               mesh.userData.bouncing = false;
             };
             rig.clear = clear;
-            const bounceDist = cells.length === len ? 0.12 : 0.2;
+            const bounceDist = cells.length === len ? 0.14 : 0.24;
+            // M6 + m13: Elastic rubbery recoil with subtle side micro-jiggle
             this.anims.push({
               t: 0,
-              dur: 0.32,
+              dur: 0.42,
               tick: (u) => {
-                const k = u < 0.3 ? easeOutQuad(u / 0.3) : 1 - easeOutElastic((u - 0.3) / 0.7);
+                const k = u < 0.26 ? easeOutQuad(u / 0.26) : 1 - easeOutElastic((u - 0.26) / 0.74);
                 rig.prog = bounceDist * cellSize * k;
+                rig.mesh.position.x = Math.sin(u * Math.PI * 6) * 0.012 * (1 - u);
                 this._drawRig(rig);
               },
-              done: clear,
+              done: () => {
+                rig.mesh.position.x = 0;
+                clear();
+              },
             });
           }
           const blockerMesh = blockerId !== null && blockerId !== undefined ? this.stripMeshes.get(blockerId) : null;
@@ -6726,21 +7586,26 @@
           return this.goldenStrips.has(stripId);
         }
 
-        _makeGoldenScratchTexture() {
+        _makeGoldenScratchTexture(style = 'prism') {
           const size = 256;
           const c = document.createElement('canvas');
           c.width = c.height = size;
           const ctx = c.getContext('2d');
           ctx.clearRect(0, 0, size, size);
 
+          const styleMap = {
+            prism:    { edge: 'rgba(36,30,32,0.72)', stops: ['#ff416c', '#ffa600', '#22c55e', '#38bdf8', '#a855f7'] },
+            goldleaf: { edge: 'rgba(72,46,10,0.74)', stops: ['#fff3b0', '#f59e0b', '#fbbf24', '#b45309', '#fef08a'] },
+            inkbrush: { edge: 'rgba(15,15,18,0.88)', stops: ['#18181b', '#334155', '#0f172a', '#475569', '#1e293b'] },
+            graphite: { edge: 'rgba(65,65,72,0.62)', stops: ['#94a3b8', '#64748b', '#cbd5e1', '#475569', '#e2e8f0'] },
+            silver:   { edge: 'rgba(51,65,85,0.68)', stops: ['#f8fafc', '#94a3b8', '#e2e8f0', '#64748b', '#cbd5e1'] },
+          };
+          const cfg = styleMap[style] || styleMap.prism;
+
           const drawHairline = (x0, y0, cx, cy, x1, y1, maxW, seed = 1) => {
             const steps = 26;
-            const ptsL = [];
-            const ptsR = [];
-            const coreL = [];
-            const coreR = [];
+            const ptsL = [], ptsR = [], coreL = [], coreR = [];
             const jitter = (k) => Math.sin(k * 9.1 + seed * 3.7) * 0.22 + Math.cos(k * 15.3 + seed * 2.1) * 0.1;
-
             for (let i = 0; i <= steps; i++) {
               const t = i / steps;
               const mt = 1 - t;
@@ -6749,19 +7614,15 @@
               const tx = 2 * mt * (cx - x0) + 2 * t * (x1 - cx);
               const ty = 2 * mt * (cy - y0) + 2 * t * (y1 - cy);
               const tl = Math.hypot(tx, ty) || 1;
-              const nx = -ty / tl;
-              const ny = tx / tl;
-
+              const nx = -ty / tl, ny = tx / tl;
               const env = Math.pow(Math.sin(t * Math.PI), 0.85);
               const w = Math.max(0.25, maxW * env * (1 + jitter(i) * 0.25));
               const sh = jitter(i + 4) * maxW * 0.18 * env;
-
               ptsL.push([px + nx * (w + sh), py + ny * (w + sh)]);
               ptsR.push([px - nx * (w - sh), py - ny * (w - sh)]);
-              coreL.push([px + nx * (w * 0.36 + sh), py + ny * (w * 0.36 + sh)]);
-              coreR.push([px - nx * (w * 0.36 - sh), py - ny * (w * 0.36 - sh)]);
+              coreL.push([px + nx * (w * 0.4 + sh), py + ny * (w * 0.4 + sh)]);
+              coreR.push([px - nx * (w * 0.4 - sh), py - ny * (w * 0.4 - sh)]);
             }
-
             const fillPoly = (left, right, fill) => {
               ctx.beginPath();
               ctx.moveTo(left[0][0], left[0][1]);
@@ -6771,66 +7632,47 @@
               ctx.fillStyle = fill;
               ctx.fill();
             };
-
-            // Crisp realistic indented paper-scratch edge
-            fillPoly(ptsL, ptsR, 'rgba(36, 30, 32, 0.72)');
-
-            // Delicate iridescent rainbow glint inside the hairline scratch
+            fillPoly(ptsL, ptsR, cfg.edge);
             const g = ctx.createLinearGradient(x0, y0, x1, y1);
-            g.addColorStop(0.0, 'rgba(255, 65, 108, 0.22)');
-            g.addColorStop(0.22, 'rgba(255, 166, 0, 0.88)');
-            g.addColorStop(0.45, 'rgba(34, 197, 94, 0.88)');
-            g.addColorStop(0.68, 'rgba(56, 189, 248, 0.88)');
-            g.addColorStop(0.88, 'rgba(168, 85, 247, 0.78)');
-            g.addColorStop(1.0, 'rgba(236, 72, 153, 0.18)');
+            cfg.stops.forEach((col, idx) => g.addColorStop(idx / (cfg.stops.length - 1), col));
             fillPoly(coreL, coreR, g);
           };
 
-          // 3 crisp minimal realistic claw/scuff marks
-          drawHairline(58, 178, 128, 126, 198, 78, 6.8, 1.2);
+          drawHairline(58, 178, 128, 126, 198, 78, style === 'inkbrush' ? 8.2 : 6.8, 1.2);
           drawHairline(78, 192, 140, 144, 196, 104, 4.8, 2.8);
           drawHairline(66, 152, 118, 112, 172, 76, 3.4, 4.3);
 
-          // A few tiny realistic micro-specks (no chunky splatter dots)
-          const specks = [
-            [116, 134, 2.2, '#ef4444'],
-            [144, 114, 1.9, '#06b6d4'],
-            [162, 130, 1.8, '#a855f7'],
-            [96, 166, 1.6, '#f59e0b'],
-            [178, 92, 1.8, '#22c55e'],
-          ];
-          for (const [sx, sy, sr, col] of specks) {
-            ctx.fillStyle = col;
-            ctx.globalAlpha = 0.65;
+          const specks = [[116,134,2.2],[144,114,1.9],[162,130,1.8],[96,166,1.6],[178,92,1.8]];
+          specks.forEach(([sx, sy, sr], idx) => {
+            ctx.fillStyle = cfg.stops[idx % cfg.stops.length];
+            ctx.globalAlpha = 0.72;
             ctx.beginPath();
             ctx.arc(sx, sy, sr, 0, Math.PI * 2);
             ctx.fill();
-          }
+          });
           ctx.globalAlpha = 1;
 
           const tex = new THREE.CanvasTexture(c);
           tex.colorSpace = THREE.SRGBColorSpace;
-          tex.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+          tex.anisotropy = Math.min(this._gfxQuality === 'ultra' ? 16 : 8, this.renderer.capabilities.getMaxAnisotropy());
           return tex;
         }
 
-        _makeRainbowTexture() {
+        _makeRainbowTexture(palette = 'spectrum') {
           const w = 512, h = 4;
           const c = document.createElement('canvas');
           c.width = w; c.height = h;
           const ctx = c.getContext('2d');
-          const stops = [
-            [0.00, '#ff1744'], // vivid red
-            [0.14, '#ff6d00'], // bright orange
-            [0.28, '#ffd600'], // sunny yellow
-            [0.44, '#00e676'], // emerald green
-            [0.60, '#00e5ff'], // electric cyan
-            [0.74, '#2979ff'], // royal blue
-            [0.88, '#d500f9'], // neon magenta-violet
-            [1.00, '#ff1744'], // seamless wrap to red
-          ];
+          const pals = {
+            spectrum: ['#ff1744','#ff6d00','#ffd600','#00e676','#00e5ff','#2979ff','#d500f9','#ff1744'],
+            aurora:   ['#00f5d4','#00bbf9','#4361ee','#7209b7','#00f5a0','#00f5d4'],
+            thermal:  ['#4a044e','#b91c1c','#ea580c','#facc15','#fef08a','#ea580c','#4a044e'],
+            pastel:   ['#ff9aa2','#ffdac1','#e2f0cb','#b5ead7','#c7ceea','#f7b2e6','#ff9aa2'],
+            holi:     ['#ec4899','#f59e0b','#10b981','#06b6d4','#8b5cf6','#ef4444','#ec4899'],
+          };
+          const list = pals[palette] || pals.spectrum;
           const g = ctx.createLinearGradient(0, 0, w, 0);
-          for (const [t, col] of stops) g.addColorStop(t, col);
+          list.forEach((col, i) => g.addColorStop(i / (list.length - 1), col));
           ctx.fillStyle = g;
           ctx.fillRect(0, 0, w, h);
           const tex = new THREE.CanvasTexture(c);
@@ -7172,10 +8014,19 @@
 
         update(dt) {
           if (this.timeScale !== undefined) dt *= this.timeScale;
-          // Continuously flow rainbow texture along hinted arrows
+          // Continuously flow rainbow texture + holographic foil shimmer (M49 & m2)
           if (this.goldenStrips.size > 0 || this.flying.some((r) => r.rainbow)) {
             this._rainbowPhase = ((this._rainbowPhase || 0) + dt * 0.42) % 1;
             if (this.rainbowTex) this.rainbowTex.offset.x = -this._rainbowPhase;
+            const q = this.group.quaternion;
+            const foilShift = Math.abs(Math.sin(q.y * 3.1 + q.x * 2.7 + this._rainbowPhase * Math.PI * 2));
+            this.goldMat.emissiveIntensity = 0.22 + 0.34 * foilShift;
+            this.goldMat.emissive.setHSL((this._rainbowPhase + Math.abs(q.y)) % 1, 0.72, 0.28);
+          }
+          // M52: smooth dynamic camera auto-framing on morphs
+          if (!this._zoomed && this.baseDist && Math.abs(this.camDist - this.baseDist) > 0.01) {
+            this.camDist += (this.baseDist - this.camDist) * Math.min(1, dt * 6);
+            this._applyCam();
           }
           for (const anim of this.anims.slice()) {
             anim.t += dt;
@@ -7772,14 +8623,15 @@
           }
         }
 
+        // m39: Used freeze dots crystallize into frosty craters
         setFreezeDotUsed(dotId) {
           const rec = this.freezeDots.get(dotId);
           if (!rec) return;
           rec.used = true;
-          rec.coreMat.color.setHex(0x22c55e);
-          rec.haloMat.color.setHex(0x4ade80);
-          rec.haloMat.opacity = 0.22;
-          rec.group.scale.setScalar(1.0);
+          rec.coreMat.color.setHex(0xbae6fd);
+          rec.haloMat.color.setHex(0x67e8f9);
+          rec.haloMat.opacity = 0.38;
+          rec.group.scale.setScalar(0.82);
         }
 
         raycastFreezeDot(ndcX, ndcY) {
@@ -8016,21 +8868,28 @@
           if (ctx) ctx.clearRect(0, 0, w, h);
         }
 
+        let maxParts = 160;
+        let trailStyle = 'sparkle';
+        function setCap(n) { maxParts = Math.max(40, Math.min(320, Number(n) || 160)); }
+        function setTrailStyle(s) { trailStyle = s || 'sparkle'; }
+
         function trail(x, y, color, alphaMul = 1) {
-          if (!ctx || alphaMul <= 0.05) return;
-          if (parts.length > 260) parts.splice(0, parts.length - 200);
-          for (let i = 0; i < 2; i++) {
+          if (!ctx || alphaMul <= 0.05 || trailStyle === 'none') return;
+          if (parts.length > maxParts) parts.splice(0, parts.length - Math.floor(maxParts * 0.75));
+          const count = trailStyle === 'ribbon' ? 3 : 2;
+          for (let i = 0; i < count; i++) {
+            const inkCol = trailStyle === 'inkdrops' ? '#151515' : (i === 0 ? color : '#ffd166');
             parts.push({
-              x: x + (Math.random() - 0.5) * 6,
-              y: y + (Math.random() - 0.5) * 6,
-              vx: (Math.random() - 0.5) * 34,
-              vy: (Math.random() - 0.5) * 34 - 8,
-              size: i === 0 ? (6.5 + Math.random() * 4.5) : (3 + Math.random() * 3.2),
+              x: x + (Math.random() - 0.5) * (trailStyle === 'ribbon' ? 3 : 6),
+              y: y + (Math.random() - 0.5) * (trailStyle === 'ribbon' ? 3 : 6),
+              vx: (Math.random() - 0.5) * (trailStyle === 'inkdrops' ? 18 : 34),
+              vy: trailStyle === 'inkdrops' ? (24 + Math.random() * 28) : ((Math.random() - 0.5) * 34 - 8),
+              size: trailStyle === 'ribbon' ? (7 + Math.random() * 4) : (i === 0 ? (6.5 + Math.random() * 4.5) : (3 + Math.random() * 3.2)),
               life: 0,
-              maxLife: i === 0 ? 0.34 : 0.48,
-              color: i === 0 ? color : '#ffd166',
+              maxLife: trailStyle === 'inkdrops' ? 0.52 : (i === 0 ? 0.34 : 0.48),
+              color: inkCol,
               alphaMul,
-              ring: i === 0,
+              ring: trailStyle === 'sparkle' && i === 0,
             });
           }
         }
@@ -8066,7 +8925,7 @@
           if (!parts.length) ctx.clearRect(0, 0, w, h);
         }
 
-        return { init, resize, clear, trail, update };
+        return { init, resize, clear, trail, update, setCap, setTrailStyle };
       })();
 
       /* =====================================================================
@@ -8504,6 +9363,7 @@
           this._show(null);
           $('hud').classList.remove('hidden');
           $('chipLevel').textContent = label;
+          if (!opts.lives) $('chipLevel').classList.remove('new-record');
           const shapeChip = $('chipShape');
           if (shapeName) {
             shapeChip.textContent = shapeName;
@@ -8920,7 +9780,7 @@
         // Mythic hollow shapes carry an active ticking Time Bomb (never in Non-Stop)
         const hasBomb = !!level.hasBomb && mode !== 'e';
         const timeLimit = mode === 'i'
-          ? 120
+          ? 180
           : hasBomb
             ? Math.round(Math.max(55, 22 + total * 1.9))
             : (mode === 'c' ? Levels.timeLimitFor(idx, total, rarityRank, evo) : 0);
@@ -9155,6 +10015,8 @@
           return;
         }
         if (cur.busy) return;
+        // m85: 200ms post-morph tap guard to prevent accidental mis-taps during ASMR swaps
+        if (R._lastMorphDoneAt && performance.now() - R._lastMorphDoneAt < 200) return;
 
         // Mythic Time Bomb: check red glowing freeze dots FIRST!
         if (cur.hasBomb && cur.freezeDots && cur.freezeDots.length) {
@@ -9184,11 +10046,18 @@
 
         const res = Engine.pull(state, stripId);
         if (!res.ok) {
+          save.totalTaps = (save.totalTaps || 0) + 1;
           cur.blocked++;
           combo = 0;
           cur.comboTimes = [];
           AudioSFX.thunk();
           R.bounce(stripId, res.blocker);
+          // M25: One-Heart Ironman Mode restarts campaign level immediately on 1 wrong tap
+          if (save.ironman && cur.mode === 'c') {
+            ui.showBanner('💔 Ironman: 1 wrong tap! Restarting...', 'penalty', 2500);
+            setTimeout(() => { if (cur && cur.mode === 'c') start('c', cur.idx); }, 420);
+            return;
+          }
           // Mythic Time Bomb penalty:
           // 2-layer Impossible: Layer 1 = -1s, Layer 2 = -2s.
           // 3-layer Impossible & other bomb levels: -1s.
@@ -9201,7 +10070,20 @@
             const frozen = cur.bombFreezeTimer > 0;
             ui.setTimer(sec, { bomb: true, frozen, penalty: true });
             R.updateBombVisual(sec, frozen, true);
-            ui.showBanner(I18n.t('bombPenaltyBanner').replace('{s}', String(penaltySec)), 'penalty', 4000);
+            // m74: Flash timer pill edge red
+            const tEl = $('chipTimer');
+            if (tEl) { tEl.classList.remove('pen-flash'); void tEl.offsetWidth; tEl.classList.add('pen-flash'); }
+            // m75: Floating -1s/-2s micro-pop near tapped arrow
+            const pop = document.createElement('div');
+            pop.className = 'pen-pop';
+            pop.textContent = '-' + penaltySec + 's';
+            pop.style.left = (((ndcX + 1) * 0.5) * window.innerWidth) + 'px';
+            pop.style.top = (((1 - ndcY) * 0.5) * window.innerHeight) + 'px';
+            document.body.appendChild(pop);
+            setTimeout(() => pop.remove(), 900);
+            // m101: Funny Impossible roast line
+            const roast = cur.mode === 'i' ? ' · ' + I18n.pickLine('impRoastLines') : '';
+            ui.showBanner(I18n.t('bombPenaltyBanner').replace('{s}', String(penaltySec)) + roast, 'penalty', 4000);
             if (cur.timeLeft <= 0) {
               setTimeout(() => triggerGameOver('bomb'), 260);
               return;
@@ -9213,15 +10095,21 @@
           }
           // Non-Stop Mode: carry over 5 hearts across layers; Game Over only at 0 hearts
           if (cur.mode === 'e' && cur.lives !== null) {
-            cur.lives = Math.max(0, cur.lives - 1);
+            const lostIdx = Math.max(0, cur.lives - 1);
+            cur.lives = lostIdx;
             if (endlessRun) endlessRun.hearts = cur.lives;
             ui.setLives(cur.lives, true);
+            // m67: Cracked heart shatter animation
+            const hEl = document.querySelector('#chipLives .heart[data-h="' + lostIdx + '"]');
+            if (hEl) { hEl.classList.remove('shatter'); void hEl.offsetWidth; hEl.classList.add('shatter'); }
             if (cur.lives <= 0) {
               setTimeout(() => triggerGameOver('lives'), 320);
             }
           }
           return;
         }
+        save.totalTaps = (save.totalTaps || 0) + 1;
+        save.validTaps = (save.validTaps || 0) + 1;
 
         const now = performance.now();
         if (now - lastPullAt > 2500) combo = 0;
@@ -9236,9 +10124,25 @@
         }
 
         AudioSFX.slide(res.strip.cells.length);
+        const newCombo = combo + 1;
         AudioSFX.plink(combo++);
+        if (newCombo > (save.bestCombo || 0)) save.bestCombo = newCombo;
         cur.removed++;
         save.stripsPeeled++;
+        // M64: ASMR slow-motion finish swoosh on final arrow of a layer
+        if (cur.removed === cur.total) {
+          AudioSFX.slowFinish();
+          if (cur.startedAt) {
+            const elapsed = performance.now() - cur.startedAt;
+            if (elapsed > 800 && (!save.fastestLayerMs || elapsed < save.fastestLayerMs)) {
+              save.fastestLayerMs = Math.round(elapsed);
+            }
+          }
+        }
+        // m84: Pre-generate next Non-Stop layer silently when 3 strips remain
+        if (cur.mode === 'e' && cur.total - cur.removed === 3 && !cur._preNextLevel) {
+          try { cur._preNextLevel = Levels.endlessParams(cur.idx + 1); } catch {}
+        }
         ui.setProgress(cur.removed, cur.total);
         if (cur.mode === 'c' && cur.idx === 1 && cur.removed === 1) ui.tutorial(I18n.t('tut3'));
         if (cur.mode === 'c' && cur.idx === 1 && cur.removed === 2) ui.tutorial('');
@@ -9368,6 +10272,8 @@
           if (cur.idx > (save.endlessBest || 0)) {
             save.endlessBest = cur.idx;
             save.clearedTotal++;
+            const lvlChip = $('chipLevel');
+            if (lvlChip && endlessRun && cur.idx > (endlessRun.prevBest || 0)) lvlChip.classList.add('new-record');
           }
           if (isEndlessBonusLevel(cur.idx) && endlessRun && endlessRun.hearts < ENDLESS_MAX_HEARTS) {
             endlessRun.hearts = Math.min(ENDLESS_MAX_HEARTS, endlessRun.hearts + 1);
@@ -9501,8 +10407,10 @@
           }
         }
         if (chosen !== null) {
+          save.hintsUsed = (save.hintsUsed || 0) + 1;
           AudioSFX.goldHint();
           R.hint(chosen);
+          persist();
         } else {
           AudioSFX.click();
         }
@@ -9748,13 +10656,35 @@
               }
             }
           }
+          // M93: adaptive idle check + smooth rendering (throttles when idle behind overlays)
+          let overlayOpen = false;
+          for (const oid of ['creditsModal', 'streakModal', 'shareModal', 'iosInstallModal', 'settingsScreen', 'levels', 'builderScreen', 'stickersScreen', 'stats', 'clear', 'gameover']) {
+            const el = $(oid);
+            if (el && !el.classList.contains('hidden')) { overlayOpen = true; break; }
+          }
           IN.update(dt, now);
           R.update(dt);
-          R.render();
+          if (typeof tick._lastR !== 'number') tick._lastR = 0;
+          const sinceRender = now - tick._lastR;
+          const activePlay = document.body.dataset.state === 'playing' && !overlayOpen;
+          const needRender = !R.isIdle() || (IN && IN.dragging) || (activePlay && sinceRender >= 33) || (!overlayOpen && sinceRender >= 120) || (overlayOpen && sinceRender >= 600);
+          if (needRender) {
+            R.render();
+            tick._lastR = now;
+          }
           FX.update(dt);
+          // m77: Frost glow on timer pill while 3-layer freeze active & L2 amber warning
+          const tChip = $('chipTimer');
+          if (tChip && cur && cur.hasBomb) {
+            tChip.classList.toggle('frost-glow', (cur.bombFreezeTimer || 0) > 0);
+            tChip.classList.toggle('l2-warn', cur.mode === 'i' && cur.level.shells.length === 2 && cur.active >= 1);
+          }
           scheduleNext(tick);
         }
         requestAnimationFrame(tick);
+
+        // ---------- MEGA UPGRADE WIRING (M23–M93, m1–m149) ----------
+        wireMegaFeatures();
 
         window.__render = R;
         window.__game = {
@@ -9805,6 +10735,529 @@
           },
           spin: (dx, dy) => IN._rotate(dx, dy),
         };
+      }
+
+      /* =====================================================================
+       * Mega Upgrade Controller (M23–M93, m3–m150)
+       * ===================================================================== */
+      function wireMegaFeatures() {
+        const EVENT_BGS = {
+          none:    null,
+          monsoon: 'radial-gradient(120% 90% at 50% 35%, #dbeafe 0%, #93c5fd 52%, #475569 100%)',
+          diwali:  'radial-gradient(120% 90% at 50% 35%, #fef3c7 0%, #f59e0b 52%, #7c2d12 100%)',
+          winter:  'radial-gradient(120% 90% at 50% 35%, #f0f9ff 0%, #bae6fd 52%, #64748b 100%)',
+          holi:    'radial-gradient(120% 90% at 50% 35%, #fce7f3 0%, #fbcfe8 36%, #bae6fd 68%, #fef08a 100%)',
+        };
+        const STAMP_LABELS = {
+          classic: 'CLEAN PEEL',
+          lotus:   '✿ LOTUS CLEAN',
+          crane:   '✦ CRANE CLEAN',
+          dragon:  '◈ DRAGON CLEAN',
+          crown:   '♛ CROWN CLEAN',
+          star:    '★ STAR CLEAN',
+        };
+        const CHAPTERS = [
+          { name: 'Ch 1: First Folds',   from: 1,   to: 25 },
+          { name: 'Ch 2: Paper Steps',   from: 26,  to: 50 },
+          { name: 'Ch 3: Twin Towers',   from: 51,  to: 75 },
+          { name: 'Ch 4: Hidden Lanes',  from: 76,  to: 100 },
+          { name: 'Ch 5: Arch Masters',  from: 101, to: 125 },
+          { name: 'Ch 6: Crown Vault',   from: 126, to: 150 },
+          { name: 'Ch 7: Hollow Core',   from: 151, to: 175 },
+          { name: 'Ch 8: Grand Origami', from: 176, to: 200 },
+        ];
+        const RARE_EMOJI = { common: '📦', rare: '🔷', hard: '⚔️', legendary: '👑', mythic: '🔥', impossible: '☠️' };
+
+        function renderPills(containerId, items, activeId, onPick) {
+          const el = $(containerId);
+          if (!el) return;
+          el.innerHTML = '';
+          for (const it of items) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'opt-pill' + (it.id === activeId ? ' active' : '');
+            b.textContent = it.label;
+            b.disabled = !!it.locked;
+            b.addEventListener('click', () => {
+              AudioSFX.click();
+              onPick(it.id);
+              renderPills(containerId, items, it.id, onPick);
+            });
+            el.appendChild(b);
+          }
+        }
+
+        function applyEventBg() {
+          const bg = EVENT_BGS[save.eventTheme];
+          if (bg) document.documentElement.style.setProperty('--bg', bg);
+          else applyThemePalette(Themes.resolve(save.theme, save.customTheme));
+        }
+
+        function applySavedVisuals() {
+          R.setRainbowPalette(save.rainbowPalette || 'spectrum');
+          R.setScratchStyle(save.scratchStyle || 'prism');
+          R.setGraphicsQuality(save.gfxQuality || 'balanced');
+          FX.setTrailStyle(save.trailStyle || 'sparkle');
+          applyEventBg();
+        }
+        applySavedVisuals();
+
+        // Grant 1 Streak Freeze token every 7 consecutive days (m126)
+        const sNow = Math.max(save.playStreak || 0, save.dailyStreak || 0);
+        if (sNow >= 7 && Math.floor(sNow / 7) > Math.floor((save.lastFreezeGrantStreak || 0) / 7)) {
+          save.streakFreezes = (save.streakFreezes || 0) + 1;
+          save.lastFreezeGrantStreak = sNow;
+          persist();
+        }
+
+        // Streak badge tiers (m60), sparkle (m130), done-today (m128), clickable modal (m129)
+        function refreshTitleBadges() {
+          const sb = $('streakBadge');
+          if (sb) {
+            sb.classList.toggle('tier-7', sNow >= 7 && sNow < 30);
+            sb.classList.toggle('tier-30', sNow >= 30);
+            sb.classList.toggle('done-today', save.dailyLast === todayNum());
+          }
+          const dd = $('dailyDot');
+          if (dd) {
+            dd.classList.remove('hidden', 'sparkle', 'check');
+            if (save.dailyLast === todayNum()) {
+              dd.classList.add('check');
+              dd.textContent = '✓';
+            } else {
+              dd.classList.add('sparkle');
+              dd.textContent = '★';
+            }
+          }
+        }
+        refreshTitleBadges();
+
+        // m129: Clickable Streak Badge -> Streak History & Milestones modal
+        const streakBadge = $('streakBadge');
+        if (streakBadge) {
+          streakBadge.addEventListener('click', () => {
+            AudioSFX.click();
+            const days = Math.max(save.playStreak || 0, save.dailyStreak || 0, 1);
+            $('streakModalDays').textContent = days + (days === 1 ? ' DAY' : ' DAYS');
+            const ms = I18n.t('streakMilestones') || {};
+            const keys = [100, 30, 14, 7, 3];
+            const hit = keys.find((k) => days >= k);
+            $('streakMilestone').textContent = hit && ms[hit] ? ms[hit] : (days + ' / 3 to first milestone!');
+            $('streakFreezeInfo').textContent = '❄ Freeze Tokens: ' + (save.streakFreezes || 0);
+            $('streakBestTxt').textContent = 'Best Streak: ' + (save.bestStreak || days) + ' days';
+            const dots = $('streakDots');
+            dots.innerHTML = '';
+            for (let i = 1; i <= 7; i++) {
+              const d = document.createElement('div');
+              d.className = 'streak-dot' + (i <= (days % 7 === 0 ? 7 : days % 7) ? ' lit' : '');
+              d.textContent = i;
+              dots.appendChild(d);
+            }
+            $('streakModal').classList.remove('hidden');
+          });
+        }
+        $('btnCloseStreak').addEventListener('click', () => $('streakModal').classList.add('hidden'));
+
+        // m59: Clickable Created by Pankaj Tiwari -> Credits/Instagram modal
+        $('creditBadge').addEventListener('click', () => {
+          AudioSFX.click();
+          $('creditsModal').classList.remove('hidden');
+        });
+        $('btnCloseCredits').addEventListener('click', () => $('creditsModal').classList.add('hidden'));
+
+        // Close any modal when clicking backdrop (m57)
+        for (const id of ['creditsModal', 'streakModal', 'shareModal', 'iosInstallModal']) {
+          const m = $(id);
+          if (m) m.addEventListener('click', (e) => { if (e.target === m) m.classList.add('hidden'); });
+        }
+
+        // m51 Randomize Palette & m52 Reset Default Colors
+        const randHex = () => '#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0');
+        $('btnRandPalette').addEventListener('click', () => {
+          AudioSFX.click();
+          const p = { paper: '#f7f3eb', ink: '#171717', primary: randHex(), accent: randHex() };
+          $('pickPaper').value = p.paper; $('pickInk').value = p.ink;
+          $('pickPri').value = p.primary; $('pickAcc').value = p.accent;
+          save.theme = 'custom'; save.customTheme = p; persist();
+          applyThemePalette(Themes.resolve('custom', p)); R.applyTheme();
+        });
+        $('btnResetPalette').addEventListener('click', () => {
+          AudioSFX.click();
+          const def = { paper: '#f5efe6', ink: '#1a1a1a', primary: '#c85a32', accent: '#f2b138' };
+          $('pickPaper').value = def.paper; $('pickInk').value = def.ink;
+          $('pickPri').value = def.primary; $('pickAcc').value = def.accent;
+          save.theme = 'classic'; save.customTheme = def; persist();
+          applyThemePalette(Themes.resolve('classic', def)); R.applyTheme();
+        });
+
+        // Settings customization pills (M33, M66, M67, M68, M72, M92)
+        function refreshSettingsPills() {
+          renderPills('eventPills', [
+            { id: 'none', label: 'Default' },
+            { id: 'monsoon', label: '🌧 Monsoon' },
+            { id: 'diwali', label: '🪔 Diwali' },
+            { id: 'winter', label: '❄ Winter' },
+            { id: 'holi', label: '🎨 Holi' },
+          ], save.eventTheme || 'none', (id) => { save.eventTheme = id; persist(); applyEventBg(); });
+
+          renderPills('rainbowPills', [
+            { id: 'spectrum', label: 'Spectrum' },
+            { id: 'aurora', label: 'Aurora' },
+            { id: 'thermal', label: 'Thermal' },
+            { id: 'pastel', label: 'Pastel' },
+            { id: 'holi', label: 'Holi' },
+          ], save.rainbowPalette || 'spectrum', (id) => { save.rainbowPalette = id; persist(); R.setRainbowPalette(id); });
+
+          renderPills('scratchPills', [
+            { id: 'prism', label: 'Prism' },
+            { id: 'goldleaf', label: 'Gold Leaf' },
+            { id: 'inkbrush', label: 'Ink Brush' },
+            { id: 'graphite', label: 'Graphite' },
+            { id: 'silver', label: 'Silver' },
+          ], save.scratchStyle || 'prism', (id) => { save.scratchStyle = id; persist(); R.setScratchStyle(id); });
+
+          renderPills('trailPills', [
+            { id: 'sparkle', label: 'Sparkle' },
+            { id: 'inkdrops', label: 'Ink Drops' },
+            { id: 'ribbon', label: 'Ribbon' },
+            { id: 'none', label: 'None' },
+          ], save.trailStyle || 'sparkle', (id) => { save.trailStyle = id; persist(); FX.setTrailStyle(id); });
+
+          renderPills('stampPills', [
+            { id: 'classic', label: 'Classic' },
+            { id: 'lotus', label: '✿ Lotus' },
+            { id: 'crane', label: '✦ Crane' },
+            { id: 'dragon', label: '◈ Dragon' },
+            { id: 'crown', label: '♛ Crown' },
+            { id: 'star', label: '★ Star' },
+          ], save.stampStyle || 'classic', (id) => {
+            save.stampStyle = id; persist();
+            if ($('stamp')) $('stamp').textContent = STAMP_LABELS[id] || 'CLEAN PEEL';
+          });
+
+          renderPills('gfxPills', [
+            { id: 'battery', label: 'Battery' },
+            { id: 'balanced', label: 'Balanced' },
+            { id: 'ultra', label: 'Ultra' },
+          ], save.gfxQuality || 'balanced', (id) => { save.gfxQuality = id; persist(); R.setGraphicsQuality(id); });
+        }
+        $('btnSettings').addEventListener('click', refreshSettingsPills);
+        refreshSettingsPills();
+
+        // M23: Campaign Chapters & World Map + M24 Blindfold + M25 Ironman toggles
+        let activeChapter = 0;
+        function syncModeToggles() {
+          const im = $('tglIronman');
+          if (im) { im.classList.toggle('on', !!save.ironman); im.textContent = '💔 1-Heart Ironman: ' + (save.ironman ? 'ON' : 'OFF'); }
+          const bl = $('tglBlindfold');
+          if (bl) { bl.classList.toggle('on', !!save.blindfold); bl.textContent = '👁 Blindfold (5s): ' + (save.blindfold ? 'ON' : 'OFF'); }
+          const bb = $('bldBlind');
+          if (bb) { bb.classList.toggle('on', !!save.blindfold); bb.textContent = '👁 Blindfold (5s): ' + (save.blindfold ? 'ON' : 'OFF'); }
+        }
+        syncModeToggles();
+        $('tglIronman').addEventListener('click', () => { AudioSFX.click(); save.ironman = !save.ironman; persist(); syncModeToggles(); });
+        $('tglBlindfold').addEventListener('click', () => { AudioSFX.click(); save.blindfold = !save.blindfold; persist(); syncModeToggles(); });
+        $('bldBlind').addEventListener('click', () => { AudioSFX.click(); save.blindfold = !save.blindfold; persist(); syncModeToggles(); });
+
+        function renderChapters() {
+          const tabs = $('chapterTabs');
+          if (!tabs) return;
+          tabs.innerHTML = '';
+          CHAPTERS.forEach((ch, idx) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'ch-tab' + (idx === activeChapter ? ' active' : '');
+            b.textContent = ch.name.split(':')[0];
+            b.addEventListener('click', () => {
+              AudioSFX.click();
+              activeChapter = idx;
+              renderChapters();
+              filterLevelGridByChapter();
+            });
+            tabs.appendChild(b);
+          });
+          const curCh = CHAPTERS[activeChapter];
+          let clearedInCh = 0;
+          for (let lv = curCh.from; lv <= curCh.to; lv++) if (lv < save.lv) clearedInCh++;
+          $('chBannerName').textContent = curCh.name;
+          $('chBannerProg').textContent = clearedInCh + ' / 25';
+        }
+        function filterLevelGridByChapter() {
+          const curCh = CHAPTERS[activeChapter];
+          const buttons = $('levelGrid').querySelectorAll('button');
+          buttons.forEach((btn, i) => {
+            const lv = i + 1;
+            btn.style.display = (lv >= curCh.from && lv <= curCh.to) ? '' : 'none';
+          });
+        }
+        $('btnLevels').addEventListener('click', () => {
+          activeChapter = Math.min(7, Math.floor((Math.max(1, save.lv) - 1) / 25));
+          renderChapters();
+          setTimeout(filterLevelGridByChapter, 10);
+        });
+
+        // M31: Custom Puzzle Builder & M79 Challenge Link Generator
+        const bldShape = $('bldShape');
+        if (bldShape) {
+          bldShape.innerHTML = '';
+          for (const t of ShapeGen.SHAPE_TYPES) {
+            const r = ShapeGen.rarityOf(t);
+            const opt = document.createElement('option');
+            opt.value = t;
+            opt.textContent = I18n.t(ShapeGen.SHAPE_NAME_KEYS[t] || 'shapeCube') + ' (' + r.id.toUpperCase() + ')';
+            bldShape.appendChild(opt);
+          }
+        }
+        function hashSeedStr(str) {
+          let h = 2166136261 >>> 0;
+          const s = String(str || 'ARROW');
+          for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+          return Math.max(1, h);
+        }
+        function buildChallengeUrl(shape, tier, seedStr, blind) {
+          const u = new URL(location.href);
+          u.searchParams.set('shape', shape);
+          u.searchParams.set('tier', String(tier));
+          u.searchParams.set('seed', String(seedStr || 'PANKAJ'));
+          if (blind) u.searchParams.set('blind', '1'); else u.searchParams.delete('blind');
+          return u.toString();
+        }
+        $('btnBuilder').addEventListener('click', () => {
+          AudioSFX.click();
+          $('title').classList.add('hidden');
+          $('builderScreen').classList.remove('hidden');
+          syncModeToggles();
+        });
+        $('btnBuilderBack').addEventListener('click', () => {
+          AudioSFX.click();
+          $('builderScreen').classList.add('hidden');
+          $('title').classList.remove('hidden');
+        });
+        $('btnBldPlay').addEventListener('click', () => {
+          AudioSFX.click();
+          const seed = hashSeedStr($('bldSeed').value || ('AC' + Math.floor(Math.random() * 9999)));
+          $('builderScreen').classList.add('hidden');
+          start('r', seed);
+          applyBlindfoldIfNeeded();
+        });
+        $('btnBldShare').addEventListener('click', async () => {
+          AudioSFX.click();
+          const link = buildChallengeUrl($('bldShape').value, $('bldTier').value, $('bldSeed').value || 'ARROW', save.blindfold);
+          try { await navigator.clipboard.writeText(link); ui.toast('Challenge Link Copied!', 1500); }
+          catch { ui.toast(link.slice(0, 40) + '...', 2000); }
+        });
+        $('btnClearLink').addEventListener('click', async () => {
+          AudioSFX.click();
+          const st = (cur && cur.level && cur.level.shape && cur.level.shape.type) || 'cube';
+          const link = buildChallengeUrl(st, 1, (cur ? cur.idx : 1), save.blindfold);
+          try { await navigator.clipboard.writeText(link); ui.toast('Challenge Link Copied!', 1500); }
+          catch { ui.toast('Link Ready!', 1200); }
+        });
+
+        // M71: Collectible Origami Sticker Book (all 72 sculptural shapes!)
+        function renderStickers() {
+          const grid = $('stickersGrid');
+          if (!grid) return;
+          const owned = new Set(save.clearedShapes || []);
+          $('stickersCount').textContent = owned.size + '/' + ShapeGen.SHAPE_TYPES.length;
+          grid.innerHTML = '';
+          for (const t of ShapeGen.SHAPE_TYPES) {
+            const rar = ShapeGen.rarityOf(t);
+            const has = owned.has(t);
+            const card = document.createElement('div');
+            card.className = 'sticker-card' + (has ? '' : ' locked');
+            card.innerHTML = '<div class="sticker-icon">' + (has ? (RARE_EMOJI[rar.id] || '📦') : '🔒') + '</div>'
+              + '<div class="sticker-name">' + I18n.t(ShapeGen.SHAPE_NAME_KEYS[t] || 'shapeCube') + '</div>'
+              + '<div class="sticker-rar">' + rar.id.toUpperCase() + '</div>';
+            grid.appendChild(card);
+          }
+        }
+        $('btnStickers').addEventListener('click', () => {
+          AudioSFX.click();
+          renderStickers();
+          $('title').classList.add('hidden');
+          $('stickersScreen').classList.remove('hidden');
+        });
+        $('btnStickersBack').addEventListener('click', () => {
+          AudioSFX.click();
+          $('stickersScreen').classList.add('hidden');
+          $('title').classList.remove('hidden');
+        });
+
+        // M24: Blindfold Memory Mode 5s reveal timer
+        let blindTimer = 0;
+        function applyBlindfoldIfNeeded() {
+          clearTimeout(blindTimer);
+          const chip = $('chipBlind');
+          R.setBlindHidden(false);
+          if (!save.blindfold || !cur) { if (chip) chip.classList.add('hidden'); return; }
+          if (chip) { chip.classList.remove('hidden'); chip.textContent = 'BLIND 5s'; }
+          let left = 5;
+          const step = () => {
+            if (!cur || cur.done || !save.blindfold) { R.setBlindHidden(false); if (chip) chip.classList.add('hidden'); return; }
+            if (left > 0) {
+              if (chip) chip.textContent = 'MEMORIZE ' + left + 's';
+              left--;
+              blindTimer = setTimeout(step, 1000);
+            } else {
+              R.setBlindHidden(true);
+              if (chip) chip.textContent = 'BLIND!';
+            }
+          };
+          step();
+        }
+        const origBtnPlay = $('btnPlay');
+        if (origBtnPlay) origBtnPlay.addEventListener('click', () => setTimeout(applyBlindfoldIfNeeded, 80));
+
+        // M77: Shareable Score Card PNG generator
+        function openShareCard() {
+          const cv = $('sharePreviewCanvas');
+          const ctx = cv.getContext('2d');
+          const w = cv.width, h = cv.height;
+          const g = ctx.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, '#eef5fc'); g.addColorStop(1, '#b8d1e6');
+          ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = '#151515'; ctx.lineWidth = 8; ctx.strokeRect(20, 20, w - 40, h - 40);
+          ctx.fillStyle = '#151515'; ctx.font = '900 44px Avenir Next, sans-serif';
+          ctx.fillText('ARROW CUBE', 54, 92);
+          ctx.font = '800 22px Avenir Next, sans-serif'; ctx.fillStyle = '#b45309';
+          ctx.fillText((cur ? levelLabel() : 'CAREER STATS'), 54, 134);
+          ctx.fillStyle = '#151515'; ctx.font = '800 26px Avenir Next, sans-serif';
+          ctx.fillText('Best Layer: ' + (save.endlessBest || 0), 54, 210);
+          ctx.fillText('Streak: ' + Math.max(save.playStreak || 0, save.dailyStreak || 0) + ' days 🔥', 54, 256);
+          const acc = save.totalTaps > 0 ? Math.round((save.validTaps / save.totalTaps) * 100) : 100;
+          ctx.fillText('Accuracy: ' + acc + '%  ·  Best Combo: ' + (save.bestCombo || 0) + 'x', 54, 302);
+          ctx.fillText('Stamp: ' + (STAMP_LABELS[save.stampStyle] || 'CLEAN PEEL'), 54, 348);
+          ctx.font = '700 18px Avenir Next, sans-serif'; ctx.fillStyle = '#334155';
+          ctx.fillText('Created by Pankaj Tiwari · IG: @pankaj_tiwari.0', 54, 396);
+          $('shareModal').classList.remove('hidden');
+        }
+        $('btnClearShare').addEventListener('click', () => { AudioSFX.click(); openShareCard(); });
+        $('btnGoShare').addEventListener('click', () => { AudioSFX.click(); openShareCard(); });
+        $('btnCloseShare').addEventListener('click', () => $('shareModal').classList.add('hidden'));
+        $('btnDownloadCard').addEventListener('click', () => {
+          const a = document.createElement('a');
+          a.download = 'arrow-cube-score.png';
+          a.href = $('sharePreviewCanvas').toDataURL('image/png');
+          a.click();
+        });
+
+        // Enhance Stats Screen with Accuracy %, Hints Used, Best Combo, Fastest Clear & Freeze Tokens (m116, m118, m121, m122, m124, m64)
+        $('btnStats').addEventListener('click', () => {
+          setTimeout(() => {
+            const grid = $('statsGrid');
+            if (grid) {
+              grid.querySelectorAll('.extra-stat').forEach((n) => n.remove());
+              const acc = save.totalTaps > 0 ? Math.round((save.validTaps / save.totalTaps) * 100) : 100;
+              const fast = save.fastestLayerMs ? (save.fastestLayerMs / 1000).toFixed(1) + 's' : '--';
+              const extras = [
+                ['ACCURACY', acc + '%'],
+                ['BEST COMBO', (save.bestCombo || 0) + 'x'],
+                ['RAINBOW HINTS', String(save.hintsUsed || 0)],
+                ['FASTEST CLEAR', fast],
+                ['FREEZE TOKENS', String(save.streakFreezes || 0)],
+                ['STICKERS', (save.clearedShapes || []).length + '/' + ShapeGen.SHAPE_TYPES.length],
+              ];
+              for (const [k, v] of extras) {
+                const c = document.createElement('div');
+                c.className = 'statcard extra-stat';
+                if (k === 'STICKERS') c.style.gridColumn = '1 / -1';
+                c.innerHTML = '<div class="statval">' + v + '</div><div class="statlbl">' + k + '</div>';
+                grid.appendChild(c);
+              }
+            }
+          }, 25);
+        });
+
+        // Stamp design + Boss 2L/3L badge + New Record stamp sync (M72, m80, m83)
+        if ($('stamp')) $('stamp').textContent = STAMP_LABELS[save.stampStyle] || 'CLEAN PEEL';
+        const clearObs = new MutationObserver(() => {
+          if (!$('clear').classList.contains('hidden') && cur) {
+            const st = cur.level && cur.level.shape && cur.level.shape.type;
+            if (st) {
+              if (!Array.isArray(save.clearedShapes)) save.clearedShapes = [];
+              if (!save.clearedShapes.includes(st)) { save.clearedShapes.push(st); persist(); }
+            }
+            const bb = $('clearBossBadge');
+            if (bb) {
+              if (cur.mode === 'i') {
+                bb.classList.remove('hidden');
+                bb.textContent = 'BOSS #' + cur.idx + ' · ' + cur.level.shells.length + 'L';
+              } else bb.classList.add('hidden');
+            }
+          }
+          if (!$('gameover').classList.contains('hidden') && cur) {
+            const gb = $('goBossBadge');
+            if (gb) {
+              if (cur.mode === 'i') {
+                gb.classList.remove('hidden');
+                gb.textContent = 'BOSS #' + cur.idx + ' · ' + cur.level.shells.length + 'L';
+              } else gb.classList.add('hidden');
+            }
+            const nr = $('goNewRec');
+            if (nr) nr.classList.toggle('hidden', !(cur.mode === 'e' && cur.idx >= (save.endlessBest || 0) && cur.idx > 1));
+          }
+        });
+        clearObs.observe($('clear'), { attributes: true, attributeFilter: ['class'] });
+        clearObs.observe($('gameover'), { attributes: true, attributeFilter: ['class'] });
+
+        // M91: PWA Install Prompt + iOS Safari Guide + Offline Status Indicator
+        let deferredInstall = null;
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        const isIOS = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+        const showInstallButtons = (show) => {
+          for (const id of ['btnInstallApp', 'btnSettingsInstall']) {
+            const b = $(id); if (b) b.classList.toggle('hidden', !show);
+          }
+        };
+        if (!isStandalone && isIOS) showInstallButtons(true);
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstall = e;
+          if (!isStandalone) showInstallButtons(true);
+        });
+        window.addEventListener('appinstalled', () => { deferredInstall = null; showInstallButtons(false); });
+        const handleInstallClick = async () => {
+          AudioSFX.click();
+          if (deferredInstall) {
+            await deferredInstall.prompt();
+            deferredInstall = null;
+            showInstallButtons(false);
+          } else if (isIOS) {
+            $('iosInstallModal').classList.remove('hidden');
+          }
+        };
+        $('btnInstallApp').addEventListener('click', handleInstallClick);
+        $('btnSettingsInstall').addEventListener('click', handleInstallClick);
+        $('btnCloseIosInstall').addEventListener('click', () => $('iosInstallModal').classList.add('hidden'));
+
+        const syncOnline = () => { $('offlinePill').classList.toggle('hidden', navigator.onLine); };
+        window.addEventListener('online', syncOnline);
+        window.addEventListener('offline', syncOnline);
+        syncOnline();
+
+        // Register Service Worker safely when a real JS /sw.js exists (M91)
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+          fetch('/sw.js', { method: 'HEAD' })
+            .then((res) => {
+              const ct = res.headers.get('content-type') || '';
+              if (res.ok && /javascript|ecmascript/i.test(ct)) {
+                return navigator.serviceWorker.register('/sw.js');
+              }
+            })
+            .catch(() => {});
+        }
+
+        // Handle incoming Challenge Link query params (?shape=...&seed=...&blind=1) (M79)
+        const qs = new URLSearchParams(location.search);
+        if (qs.get('seed')) {
+          if (qs.get('blind') === '1') save.blindfold = true;
+          const sd = hashSeedStr(qs.get('seed'));
+          setTimeout(() => { start('r', sd); applyBlindfoldIfNeeded(); }, 300);
+        }
+
+        // m140: Clean up on unload
+        window.addEventListener('beforeunload', () => clearTimeout(blindTimer));
       }
 
       boot();

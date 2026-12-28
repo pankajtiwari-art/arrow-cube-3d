@@ -1,36 +1,29 @@
 # Arrow Cube
 
-A minimalist 3D ink-on-paper puzzle game where you peel folded ribbon strips off a cube one pull at a time.
+A tactile 3D ink-on-paper puzzle game where you peel folded ribbon strips off sculptural shapes one pull at a time.
 
-**Created by Pankaj Tiwari**
-https://pankajtiwari-art.github.io/arrow-cube-3d/
+**Created by Pankaj Tiwari** · Instagram: **`@pankaj_tiwari.0`**
 
 ---
 
 ## Features
 
-- **Single Self-Contained `index.html`**: All game modules (geometry, peel engine, level generator, campaign/daily/endless levels, procedural Web Audio synthesizer, touch/mouse input, Three.js r180 renderer, theme engine, bilingual UI, and statistics) live inside a single `<script type="module">` tag with zero local module or CORS issues.
-- **200 Campaign Levels + Modes**:
-  - **Campaign**: 200 handcrafted progression stages from gentle introductions to single-thread chain puzzles.
-  - **Non-Stop Layers**: Unlocks at Level 13 with **5 hearts**, silky-smooth **ASMR rotation & shape-morph layer transitions**, **live mid-layer rotation morph on Legendary & Mythic shapes**, **zero mid-run popups** until all 5 hearts run out, and **Best Layer** high score tracking.
-  - **Impossible Mode**: Strictly isolated rank-5 challenge shapes with a **2-minute (`2:00`) timer** — **2-layer** levels deduct **`-1s`** on Layer 1 wrong taps and **`-2s`** on Layer 2 wrong taps; **3-layer** levels feature 3 layered arrows, freeze light / red freeze dots, and **`-1s`** wrong-tap penalties.
-  - **Random Cube**: Play a freshly generated seeded puzzle anytime.
-  - **Daily Challenge**: One shared daily cube with streak tracking.
-- **Rainbow Rotating Hint**: Tapping **HINT** smoothly rotates the 3D block to face a movable arrow, turns that arrow into a flowing **rainbow spectrum**, and leaves **minimal, ultra-fine realistic scratches** with a subtle iridescent glint on its vacated empty cells (visible in both live gameplay and win/loss preview replays).
-- **Daily Streak Fire Badge**: Prominent animated flame badge on the Title Screen tracking consecutive days played with ember spark effects.
-- **Theme Picker & Custom Palettes** (in **Settings**):
-  - 5 curated ink-and-paper presets (**Classic Paper**, **Matcha**, **Sakura**, **Blueprint**, **Midnight**).
-  - 4 live color pickers (**Paper**, **Ink**, **Primary**, **Accent**) to design and save your own cube ribbon palette with instant 3D preview.
-- **Statistics & Achievements** (saved locally via `localStorage`):
-  - Tracks **Total Cubes Peeled**, **Clean Peel Stamps**, **Time Played**, **Strips Peeled**, **Campaign Progress**, **Best Layer (Non-Stop)**, and **Best Daily Streak**.
-  - **Unlockable Achievements** with progress bars, ink-stamp badges, and unlock toast notifications.
-  - Inline two-tap **Reset Stats** control.
-- **Procedural 3D Visuals & Audio**:
-  - Ink-on-paper cube shader/texture with grid lines, edge shading, rim outline, contact shadow, and folded ribbon arrows.
-  - Procedural Web Audio foley (slide, thunk, plink combo scale, undo blip, rainbow hint chime, ASMR morph sweep, reveal chord, fanfare, click) with a dedicated **Volume Slider** (`0–100%`) in **Settings**.
-- **Undo Last Peel**: Revert the last peeled ribbon strip directly from the active gameplay HUD (`UNDO` / `WAPAS`) or with `Ctrl+Z` / `Cmd+Z`.
-- **Bilingual UI (English & Delhi Street Hinglish)**: Switch between English (`EN`) and playful Delhi street **Hinglish** (`CHAL BHAI`, `AAJ KA PANGA`, `HISAB & BHAUKAAL`) at any time.
-- **Offline Progress Persistence**: Saves unlocked levels, Clean Peel stamps, Best Layer, active theme/custom palette, SFX volume, daily play streak, settings, statistics, and achievements in `localStorage` under `arrowcube.save`.
+- **72 Sculptural 3D Shapes** — Classic cubes, architectural wonders, **10 new non-Impossible shapes** (*Gazebo, Obelisk, Gatehouse, Cloister, Paper Dome, Grand Hourglass, Cross Arch, Twin Spires, Royal Lantern, Skylight Vault*), and **15 Massive Hollow Impossible Bosses** (*including Mega Citadel, Fractal Cross, Crowned Monolith, Spiral Lattice, and Iron Vault Boss*).
+- **200 Campaign Levels in 8 Chapters** — Organized into themed paper-craft chapters with live progress counts, **One-Heart Ironman Mode**, and **Blindfold Memory Mode (5s reveal)**.
+- **Non-Stop ASMR Layers** — Unlocks at Level 13 with **5 hearts**, silky-smooth **rotation & shape-morph transitions**, **live mid-layer rotation morph on Legendary & Mythic shapes**, pre-generated next layers, **cracked-heart shatter FX**, **zero mid-run popups** until all 5 hearts run out, and **Best Layer** record tracking.
+- **Impossible Boss Mode (3:00 Timer)** — Strictly isolated rank-5 hollow bomb bosses with a **3-minute (`180s`) timer**:
+  - **2-Layer bosses**: `-1s` wrong-tap penalty on Layer 1, **`-2s`** penalty on Layer 2, with floating `-1s/-2s` micro-pops and timer edge flashes.
+  - **3-Layer bosses**: 3 layered arrows, red **freeze dots** that crystallize into frosted craters, frost-glow timer feedback, and `-1s` penalties.
+- **Rainbow Foil Hint & Minimal Scratches** — Tapping **HINT** rotates the shape to a free arrow, transforms it into a **per-pixel flowing holographic rainbow ribbon** (5 selectable palettes: *Spectrum, Aurora, Thermal, Pastel, Holi*), and leaves **minimal realistic hairline scratches** (5 styles: *Prism, Gold Leaf, Ink Brush, Graphite, Silver*) on vacated cells.
+- **Custom Puzzle Builder & Challenge Links** — Build puzzles by shape, size tier, arrow density, seed code, and blindfold toggle, then copy a shareable URL that opens the exact same challenge.
+- **Collectible Origami Sticker Book** — Gallery of all 72 shapes that unlocks as you clear them.
+- **Shareable Score Card PNG** — Generate and download a styled ink-on-paper PNG card from any Win or Game Over screen.
+- **Themes & Seasonal Paper Events** — 5 ink-and-paper presets, live custom color pickers with **Randomize** & **Reset Default**, **Seasonal Paper Events** (*Monsoon, Diwali, Winter, Holi*), **4 Peel Trail Styles**, **6 Clean Peel Stamp Designs**, and **Graphics Quality Presets** (*Battery, Balanced, Ultra*).
+- **Daily Streak & Freeze Tokens** — Animated flame badge with scaled ember tiers (`7+`, `30+`), clickable streak history & milestones modal, and **Streak Freeze Tokens** earned every 7 consecutive days.
+- **20 Achievements & Rich Statistics** — Tracks cubes peeled, Clean Peel stamps, time played, Accuracy %, Best Combo, Rainbow Hints used, Fastest Clear, Stickers collected, and achievement progress bars.
+- **English & Delhi Street Hinglish** — Full bilingual UI with creative Hinglish shape names, 15 Impossible roast lines, 10 Non-Stop hype lines, streak milestone titles, and localized reset prompts.
+- **PWA Offline Install Support** — Web App Manifest, custom PNG icons (192px, 512px, maskable 512px, Apple touch 180px), offline caching (including Three.js r180 CDN), in-app **Install App** button, iOS Safari guide, and offline status indicator.
+- **Procedural Web Audio & ASMR** — Slide, elastic recoil thunk, combo plink scale, undo blip, rainbow hint chime, freeze crystal chime, ASMR morph sweep, **ASMR slow-motion final-arrow finish**, and a dedicated **Volume Slider**.
 
 ---
 
@@ -38,18 +31,16 @@ https://pankajtiwari-art.github.io/arrow-cube-3d/
 
 | Action | Desktop | Mobile |
 | --- | --- | --- |
-| Pull a strip | Click a strip | Tap a strip |
-| Undo last peel | Click `UNDO` or press `Ctrl+Z` / `Cmd+Z` | Tap `UNDO` |
+| Peel a strip | Click a strip | Tap a strip |
 | Rotate shape | Click & drag anywhere | Drag with one finger |
 | Zoom | Mouse wheel | Pinch with two fingers |
-| Start from title | Click `PLAY` or press `Enter` / `Space` | Tap `PLAY` |
+| Undo last peel | Click `UNDO` or `Ctrl+Z` / `Cmd+Z` | Tap `UNDO` |
 | Rainbow Hint | Click `HINT` | Tap `HINT` |
+| Start from title | Click `PLAY` or press `Enter` / `Space` | Tap `PLAY` |
 
 ---
 
 ## How to Run
-
-Open `index.html` directly in any modern mobile or desktop browser (requires internet access once to load Three.js r180 from jsDelivr CDN), or serve it via Vite:
 
 ```bash
 npm install
@@ -66,4 +57,4 @@ npm run build
 
 ## Credits
 
-Created by **Pankaj Tiwari**.
+Created by **Pankaj Tiwari** · Instagram: **`@pankaj_tiwari.0`**
